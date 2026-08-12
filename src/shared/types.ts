@@ -103,6 +103,10 @@ export const IPC = {
   BANNER_HOVER_STATE: 'banner:hover-state',
   // 悬浮旗子：点击通知（渲染进程 → 主进程，未来扩展用）
   BANNER_CLICK: 'banner:click',
+  // 悬浮旗子：拖动开始（渲染进程 → 主进程）
+  BANNER_DRAG_START: 'banner:drag-start',
+  // 悬浮旗子：拖动结束（渲染进程 → 主进程）
+  BANNER_DRAG_END: 'banner:drag-end',
   // 图片
   IMAGE_PICK: 'image:pick'
 } as const

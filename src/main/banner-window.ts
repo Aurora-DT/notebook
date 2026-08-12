@@ -3,8 +3,9 @@
  * - 横幅旗子形状，半透明
  * - 默认半插在屏幕右边缘外（只露出一半）
  * - 鼠标靠近时全部露出，离开时收回
+ * - 可沿屏幕右边缘上下拖动，拖动结束后恢复收起态，触碰仍可展开
  */
-import { BrowserWindow, screen } from 'electron'
+import { BrowserWindow, screen, ipcMain } from 'electron'
 import { join } from 'path'
 import { IPC } from '@shared/types'
 
@@ -20,6 +21,12 @@ const ANIM_STEP = 2
 const ANIM_INTERVAL_MS = 8
 /** 鼠标位置轮询间隔（ms） */
 const POLL_INTERVAL_MS = 60
+/** 拖动时主进程轮询鼠标的间隔（ms），保证窗口能跟上快速移动 */
+const DRAG_INTERVAL_MS = 16
+/** 拖动结束后抑制展开的时长（ms），给用户时间把鼠标移开 */
+const DRAG_END_SUPPRESS_MS = 300
+/** 拖动时鼠标水平偏离窗口中心超过此值则认为鼠标已离开，自动结束拖动 */
+const DRAG_ESCAPE_PX = 200
 
 let bannerWindow: BrowserWindow | null = null
 /** 当前是否处于展开状态 */
@@ -28,6 +35,17 @@ let expanded = false
 let animating = false
 /** 鼠标轮询定时器 */
 let pollTimer: NodeJS.Timeout | null = null
+/** 展开/收起动画定时器（用于拖动开始时取消正在进行的动画） */
+let animTimer: NodeJS.Timeout | null = null
+
+/** 是否正在拖动（拖动期间暂停 hover 轮询） */
+let dragging = false
+/** 拖动起点鼠标 Y 与窗口 Y 的差值，保持鼠标相对位置不变 */
+let dragOffsetY = 0
+/** 主进程拖动轮询定时器 */
+let dragTimer: NodeJS.Timeout | null = null
+/** 拖动结束后的抑制计时器（延迟恢复 hover 轮询） */
+let dragEndTimer: NodeJS.Timeout | null = null
 
 /** 计算旗子默认垂直居中位置 */
 function getDefaultY(): number {
@@ -49,6 +67,15 @@ function getExpandedX(): number {
   return Math.round(display.workArea.x + display.workArea.width - BANNER_WIDTH)
 }
 
+/** 取消正在进行的展开/收起动画 */
+function stopAnimation(): void {
+  if (animTimer) {
+    clearInterval(animTimer)
+    animTimer = null
+  }
+  animating = false
+}
+
 /** 平滑移动窗口 X 坐标 */
 function animateToX(targetX: number): void {
   if (!bannerWindow || bannerWindow.isDestroyed()) return
@@ -63,10 +90,9 @@ function animateToX(targetX: number): void {
   }
   const step = Math.sign(diff) * Math.min(ANIM_STEP, Math.abs(diff))
   let current = startX
-  const timer = setInterval(() => {
+  animTimer = setInterval(() => {
     if (!bannerWindow || bannerWindow.isDestroyed()) {
-      clearInterval(timer)
-      animating = false
+      stopAnimation()
       return
     }
     current += step
@@ -75,14 +101,12 @@ function animateToX(targetX: number): void {
     try {
       bannerWindow.setPosition(current, posY, false)
     } catch (err) {
-      clearInterval(timer)
-      animating = false
+      stopAnimation()
       console.error('[banner] setPosition failed:', err)
       return
     }
     if (done) {
-      clearInterval(timer)
-      animating = false
+      stopAnimation()
     }
   }, ANIM_INTERVAL_MS)
 }
@@ -130,6 +154,8 @@ function startPolling(): void {
       stopPolling()
       return
     }
+    // 拖动期间不响应 hover 展开/收起
+    if (dragging) return
     const inside = isCursorInside()
     if (inside && !expanded) {
       expand()
@@ -145,6 +171,90 @@ function stopPolling(): void {
     pollTimer = null
   }
 }
+
+/** 拖动轮询：窗口 X 锁定在展开位置（完全可见），Y 跟随鼠标上下移动 */
+function dragTick(): void {
+  if (!bannerWindow || bannerWindow.isDestroyed()) {
+    stopDragTimer()
+    return
+  }
+  const cursor = screen.getCursorScreenPoint()
+  const expandedX = getExpandedX()
+  // 鼠标水平偏离过远 → 视为已离开窗口，自动结束拖动（兜底，正常靠 mouseup）
+  if (Math.abs(cursor.x - (expandedX + BANNER_WIDTH / 2)) > DRAG_ESCAPE_PX) {
+    endDrag()
+    return
+  }
+  const display = screen.getPrimaryDisplay()
+  const minY = display.workArea.y
+  const maxY = display.workArea.y + display.workArea.height - BANNER_HEIGHT
+  let newY = cursor.y - dragOffsetY
+  if (newY < minY) newY = minY
+  if (newY > maxY) newY = maxY
+  try {
+    bannerWindow.setPosition(expandedX, Math.round(newY), false)
+  } catch (err) {
+    console.error('[banner] dragTick setPosition failed:', err)
+    endDrag()
+  }
+}
+
+function startDragTimer(): void {
+  if (dragTimer) return
+  dragTimer = setInterval(dragTick, DRAG_INTERVAL_MS)
+}
+
+function stopDragTimer(): void {
+  if (dragTimer) {
+    clearInterval(dragTimer)
+    dragTimer = null
+  }
+}
+
+/** 结束拖动：停止轮询，收起窗口，延迟恢复 hover 轮询（给用户时间移开鼠标，避免立刻展开） */
+function endDrag(): void {
+  if (!dragging) return
+  stopDragTimer()
+  // 收起窗口（动画滑回边缘半插状态）
+  expanded = false
+  pushHoverState(false)
+  animateToX(getCollapsedX())
+  if (dragEndTimer) {
+    clearTimeout(dragEndTimer)
+  }
+  dragEndTimer = setTimeout(() => {
+    dragging = false
+    dragEndTimer = null
+  }, DRAG_END_SUPPRESS_MS)
+}
+
+// ===== 拖动 IPC 处理器（模块级注册，仅一次） =====
+ipcMain.on(IPC.BANNER_DRAG_START, () => {
+  if (!bannerWindow || bannerWindow.isDestroyed()) return
+  // 取消可能正在进行的"结束抑制"或展开/收起动画，避免与拖动打架
+  if (dragEndTimer) {
+    clearTimeout(dragEndTimer)
+    dragEndTimer = null
+  }
+  stopAnimation()
+  dragging = true
+  const cursor = screen.getCursorScreenPoint()
+  const [, winY] = bannerWindow.getPosition()
+  dragOffsetY = cursor.y - winY
+  // 拖动期间保持完全可见：X 锁定在展开位置，Y 不变
+  expanded = true
+  pushHoverState(true)
+  try {
+    bannerWindow.setPosition(getExpandedX(), winY, false)
+  } catch (err) {
+    console.error('[banner] dragStart setPosition failed:', err)
+  }
+  startDragTimer()
+})
+
+ipcMain.on(IPC.BANNER_DRAG_END, () => {
+  endDrag()
+})
 
 export function createBannerWindow(): BrowserWindow {
   if (bannerWindow && !bannerWindow.isDestroyed()) return bannerWindow
@@ -209,6 +319,12 @@ export function createBannerWindow(): BrowserWindow {
 
   bannerWindow.on('closed', () => {
     stopPolling()
+    stopDragTimer()
+    if (dragEndTimer) {
+      clearTimeout(dragEndTimer)
+      dragEndTimer = null
+    }
+    dragging = false
   })
 
   if (DEV_URL) {
@@ -222,6 +338,12 @@ export function createBannerWindow(): BrowserWindow {
 
 export function destroyBannerWindow(): void {
   stopPolling()
+  stopDragTimer()
+  if (dragEndTimer) {
+    clearTimeout(dragEndTimer)
+    dragEndTimer = null
+  }
+  dragging = false
   if (bannerWindow && !bannerWindow.isDestroyed()) {
     bannerWindow.destroy()
   }

@@ -3,10 +3,47 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ipc } from '../services/ipc'
 
 const hovering = ref(false)
+const dragging = ref(false)
 let unsubHover: (() => void) | null = null
+
+/** 拖动阈值：超过此像素才判定为拖动，避免点击产生抖动 */
+const DRAG_THRESHOLD = 3
+let pending = false
+let startScreenX = 0
+let startScreenY = 0
 
 function handleClick(): void {
   // 未来扩展：点击触发某些行为（目前无操作）
+}
+
+function handleMouseDown(e: MouseEvent): void {
+  if (e.button !== 0) return
+  pending = true
+  startScreenX = e.screenX
+  startScreenY = e.screenY
+  window.addEventListener('mousemove', handleMouseMove)
+  window.addEventListener('mouseup', handleMouseUp)
+}
+
+function handleMouseMove(e: MouseEvent): void {
+  if (pending && !dragging.value) {
+    const dx = e.screenX - startScreenX
+    const dy = e.screenY - startScreenY
+    if (Math.abs(dx) <= DRAG_THRESHOLD && Math.abs(dy) <= DRAG_THRESHOLD) return
+    pending = false
+    dragging.value = true
+    ipc.banner.dragStart()
+  }
+}
+
+function handleMouseUp(): void {
+  if (dragging.value) {
+    ipc.banner.dragEnd()
+  }
+  pending = false
+  dragging.value = false
+  window.removeEventListener('mousemove', handleMouseMove)
+  window.removeEventListener('mouseup', handleMouseUp)
 }
 
 onMounted(() => {
@@ -18,13 +55,17 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   unsubHover?.()
+  window.removeEventListener('mousemove', handleMouseMove)
+  window.removeEventListener('mouseup', handleMouseUp)
 })
 </script>
 
 <template>
   <div
     class="banner-root"
+    :class="{ 'is-dragging': dragging }"
     @click="handleClick"
+    @mousedown="handleMouseDown"
   >
     <!-- 便签纸：略微倾斜，带折角与横线纹理 -->
     <svg
@@ -117,7 +158,7 @@ onBeforeUnmount(() => {
   width: 34px;
   height: 50px;
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
   user-select: none;
   outline: none;
   border: none;
@@ -130,6 +171,10 @@ onBeforeUnmount(() => {
 
 .banner-root:focus {
   outline: none;
+}
+
+.banner-root.is-dragging {
+  cursor: grabbing;
 }
 
 .banner-flag {

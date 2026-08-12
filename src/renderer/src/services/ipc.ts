@@ -44,6 +44,8 @@ type NotepadApi = {
   }
   banner: {
     onHoverState: (cb: (hovering: boolean) => void) => () => void
+    dragStart: () => void
+    dragEnd: () => void
   }
 }
 
@@ -92,6 +94,8 @@ export const ipc = {
     pick: () => getApi().image.pick()
   },
   banner: {
-    onHoverState: (cb: (hovering: boolean) => void) => getApi().banner.onHoverState(cb)
+    onHoverState: (cb: (hovering: boolean) => void) => getApi().banner.onHoverState(cb),
+    dragStart: () => getApi().banner.dragStart(),
+    dragEnd: () => getApi().banner.dragEnd()
   }
 }

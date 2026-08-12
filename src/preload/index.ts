@@ -81,6 +81,12 @@ const api = {
       const handler = (_e: unknown, hovering: boolean) => cb(hovering)
       ipcRenderer.on(IPC.BANNER_HOVER_STATE, handler as any)
       return () => ipcRenderer.removeListener(IPC.BANNER_HOVER_STATE, handler as any)
+    },
+    dragStart: (): void => {
+      ipcRenderer.send(IPC.BANNER_DRAG_START)
+    },
+    dragEnd: (): void => {
+      ipcRenderer.send(IPC.BANNER_DRAG_END)
     }
   }
 }
