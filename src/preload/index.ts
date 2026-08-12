@@ -74,6 +74,14 @@ const api = {
   // ===== 图片 =====
   image: {
     pick: (): Promise<PickedImage | null> => ipcRenderer.invoke(IPC.IMAGE_PICK)
+  },
+  // ===== 悬浮旗子 =====
+  banner: {
+    onHoverState: (cb: (hovering: boolean) => void): (() => void) => {
+      const handler = (_e: unknown, hovering: boolean) => cb(hovering)
+      ipcRenderer.on(IPC.BANNER_HOVER_STATE, handler as any)
+      return () => ipcRenderer.removeListener(IPC.BANNER_HOVER_STATE, handler as any)
+    }
   }
 }
 

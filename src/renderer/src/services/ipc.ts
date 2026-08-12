@@ -42,6 +42,9 @@ type NotepadApi = {
   image: {
     pick: () => Promise<PickedImage | null>
   }
+  banner: {
+    onHoverState: (cb: (hovering: boolean) => void) => () => void
+  }
 }
 
 function getApi(): NotepadApi {
@@ -87,5 +90,8 @@ export const ipc = {
   },
   image: {
     pick: () => getApi().image.pick()
+  },
+  banner: {
+    onHoverState: (cb: (hovering: boolean) => void) => getApi().banner.onHoverState(cb)
   }
 }

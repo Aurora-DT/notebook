@@ -97,6 +97,12 @@ export const IPC = {
   WIN_CONFIRM_CLOSE: 'win:confirm-close',
   // 渲染进程确认可以关闭（渲染进程 → 主进程）
   WIN_PROCEED_CLOSE: 'win:proceed-close',
+  // 悬浮旗子：鼠标进入/离开通知（渲染进程 → 主进程）
+  BANNER_HOVER: 'banner:hover',
+  // 悬浮旗子：hover 状态推送（主进程 → 渲染进程）
+  BANNER_HOVER_STATE: 'banner:hover-state',
+  // 悬浮旗子：点击通知（渲染进程 → 主进程，未来扩展用）
+  BANNER_CLICK: 'banner:click',
   // 图片
   IMAGE_PICK: 'image:pick'
 } as const
