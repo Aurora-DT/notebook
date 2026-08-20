@@ -10,3 +10,4 @@ release
 .env
 .env.local
 .electron-cache
+coverage

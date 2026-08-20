@@ -19,9 +19,9 @@
 | 语言 | TypeScript | 主从语言 |
 | UI 渲染 | Vue 3 + Vite | 组合式 API，单文件组件 |
 | 构建 | Vite + electron-builder | 打包成 Windows 安装包 |
-| 状态/数据 | 本地 JSON 文件（lowdb / 自封装） | 无需数据库依赖 |
+| 状态/数据 | 本地 JSON 文件（自封装，原子写入） | 无需数据库依赖 |
 | 前端状态 | Pinia | Vue 3 官方推荐状态管理 |
-| 编辑器 | CodeMirror 6（推荐） | 支持 Markdown / 代码高亮 / 查找替换 |
+| 编辑器 | TipTap / ProseMirror | 富文本编辑，支持图片/任务列表/格式刷/查找替换 |
 | 代码规范 | ESLint + Prettier | 统一代码风格 |
 
 ## 二、功能需求
@@ -70,7 +70,7 @@
 - 回收站（删除后可恢复）
 
 #### F5. 自动保存
-- 输入停止 N 秒后自动保存（默认 2 秒）
+- 节流自动保存（当前实现为 10 分钟节流，异常退出/关闭时有确认与兜底保存）
 - 标题栏显示「已保存 / 保存中 / 未保存」状态
 - 异常退出后可恢复未保存内容
 
@@ -196,14 +196,16 @@ vibecoding/
 └── resources/                   # 图标、静态资源
 ```
 
+> 说明：上图为早期规划目录，与实际实现存在差异。实际结构见 `CODE_WIKI.md` 第三章——`views/` 尚未拆出（视图组件直接放在 `components/`），极简 hash 路由在 `renderer/src/router.ts`，数据层为自封装 `db/` 而非 lowdb，另含 `preload`、`shared`、悬浮旗子 `banner` 等模块。
+
 ### 3.3 关键技术点
 - **窗口置顶**：`BrowserWindow.setAlwaysOnTop(true, 'screen-saver')`
 - **侧边栏收缩**：CSS `transition` + 状态持久化到本地配置
 - **全局快捷键**：`globalShortcut.register()` 在主进程注册
-- **自动保存**：渲染进程 debounce → IPC → 主进程写入 JSON
-- **数据存储**：`app.getPath('userData')` 下建立 `notes.json`（lowdb）
+- **自动保存**：渲染进程 10 分钟节流 → IPC → 主进程仓库 400ms 防抖写入 JSON
+- **数据存储**：`app.getPath('userData')` 下建立 `notes.json` / `notebooks.json` / `config.json`（自封装，原子写入 tmp+rename）
 - **多窗口**：主进程维护 `Map<noteId, BrowserWindow>`，笔记变更后通过 `webContents.send()` 向所有打开该笔记的窗口广播更新
-- **编辑器集成**：CodeMirror 6 通过 npm 引入，在 Vue 组件中用 `onMounted` 初始化实例，按需加载 Markdown 语言包
+- **编辑器集成**：TipTap（ProseMirror）在 `Editor.vue` 中按 `noteId` 创建/复用实例，自定义扩展（字号/行距/多列表样式/三态任务项/图片块/查找替换）
 - **状态管理**：Pinia 管理 UI 状态（侧边栏、置顶、当前笔记等），IPC 数据通过 service 层注入 store
 
 ## 四、UI / UX 设计要点
@@ -259,33 +261,35 @@ vibecoding/
 ## 六、配置与环境
 
 ### 6.1 开发依赖
-- electron
-- electron-builder
-- typescript
-- vite
-- vue
-- pinia
+- electron / electron-builder
+- electron-vite / vite / typescript
+- vue / pinia
+- @tiptap/*（编辑器）
+- marked（旧 Markdown 数据迁移）
 - eslint / prettier
-- lowdb
 
-### 6.2 运行命令（预期）
+### 6.2 运行命令（已对应 package.json）
 ```bash
-npm run dev          # 启动开发
-npm run build        # 构建产物
-npm run package      # 打包可执行文件
+npm install          # 安装依赖（国内环境见 CODE_WIKI.md 6.3 镜像/证书处理）
+npm run dev          # 启动开发（electron-vite dev，渲染端口 5173）
+npm run build        # 构建三段产物到 out/
+npm run preview      # 预览构建产物
+npm run package      # 构建 + electron-builder 打包
+npm run package:win  # 打包 Windows 安装包
 npm run lint         # 代码检查
+npm run format       # 代码格式化
 ```
 
 ## 七、已确认决策
 | # | 决策项 | 选择 | 备注 |
 | --- | --- | --- | --- |
 | 1 | UI 框架 | Vue 3 + Vite | 组合式 API，单文件组件，搭配 Pinia 状态管理 |
-| 2 | 数据存储 | 本地 JSON 文件 | 使用 lowdb 或自封装，无数据库依赖 |
+| 2 | 数据存储 | 自封装 JSON 文件（原子写入） | notes.json / notebooks.json / config.json，无数据库依赖 |
 | 3 | 账号体系 | 无 | 纯本地工具，不涉及登录 |
-| 4 | 编辑器 | 集成 CodeMirror 6 | 支持 Markdown、代码高亮、查找替换 |
+| 4 | 编辑器 | 集成 TipTap / ProseMirror | 富文本编辑，支持图片/任务列表/格式刷/查找替换 |
 | 5 | 多窗口 | 支持 | 主窗口 + 独立笔记浮动窗口（见 F13） |
 
 ---
 
-> 文档版本：v0.3（UI 框架改为 Vue 3）
-> 更新日期：2026-07-31
+> 文档版本：v0.4（按源码校准：编辑器改为 TipTap、数据存储改为自封装 JSON、依赖/命令与 package.json 对齐）
+> 更新日期：2026-08-20
