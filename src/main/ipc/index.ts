@@ -101,6 +101,10 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.CONFIG_GET, async () => getConfig())
   ipcMain.handle(IPC.CONFIG_SET, async (_e, patch: Partial<AppConfig>) => {
     const cfg = await setConfig(patch)
+    // 置顶字段由配置层驱动（设置面板走 CONFIG_SET），落盘后同步应用到所有窗口
+    if (typeof patch.alwaysOnTop === 'boolean') {
+      windowManager.setAllAlwaysOnTop(patch.alwaysOnTop)
+    }
     windowManager.broadcastConfig(cfg)
     return cfg
   })

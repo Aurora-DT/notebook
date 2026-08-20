@@ -4,6 +4,7 @@
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { windowManager } from './window-manager'
+import { getConfig } from '@db/config'
 import { IPC } from '@shared/types'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
@@ -33,8 +34,8 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
     }
   })
 
-  // 无条件永远置顶
-  win.setAlwaysOnTop(true)
+  // 按配置决定置顶（默认关闭）
+  win.setAlwaysOnTop((await getConfig()).alwaysOnTop)
 
   win.on('ready-to-show', () => {
     win.show()

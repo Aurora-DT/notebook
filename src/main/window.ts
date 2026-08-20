@@ -32,8 +32,8 @@ export async function createMainWindow(): Promise<BrowserWindow> {
     }
   })
 
-  // 无条件永远置顶
-  win.setAlwaysOnTop(true)
+  // 按配置决定置顶（默认关闭）
+  win.setAlwaysOnTop(config.alwaysOnTop)
 
   win.on('ready-to-show', () => {
     win.show()
