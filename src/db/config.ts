@@ -11,8 +11,11 @@ import { readJson, writeJson } from './store'
 const FILE = 'config.json'
 
 let cache: AppConfig | null = null
+let initPromise: Promise<AppConfig> | null = null
 let writeTimer: NodeJS.Timeout | null = null
 let pendingPatch: Partial<AppConfig> | null = null
+// 防抖期间所有调用方的 resolver：最终落盘后统一 resolve，避免被清除的定时器留下悬垂 promise
+let pendingResolvers: Array<(cfg: AppConfig) => void> = []
 
 export async function getConfig(): Promise<AppConfig> {
   if (cache) return cache
@@ -21,10 +24,22 @@ export async function getConfig(): Promise<AppConfig> {
   return cache
 }
 
+/** 懒加载缓存：并发调用共享同一初始化 promise，避免两次调用在 await 处竞态导致后写覆盖前写 */
+function ensureCache(): Promise<AppConfig> {
+  if (cache) return Promise.resolve(cache)
+  if (!initPromise) {
+    initPromise = getConfig().then((c) => {
+      cache = c
+      return c
+    })
+  }
+  return initPromise
+}
+
 /** 立即写入 */
 export async function setConfig(patch: Partial<AppConfig>): Promise<AppConfig> {
-  if (!cache) cache = await getConfig()
-  const merged = { ...cache, ...patch }
+  await ensureCache()
+  const merged = { ...cache!, ...patch }
   cache = resolveConfig(merged)
   await writeJson(FILE, cache)
   return cache
@@ -35,12 +50,13 @@ export async function setConfigDebounced(
   patch: Partial<AppConfig>,
   delay = 300
 ): Promise<AppConfig> {
-  if (!cache) cache = await getConfig()
+  await ensureCache()
   pendingPatch = { ...pendingPatch, ...patch }
   // 合并 pending 到 cache 以便立即返回，落盘由定时器最终完成
-  cache = { ...cache, ...pendingPatch }
-  if (writeTimer) clearTimeout(writeTimer)
+  cache = { ...cache!, ...pendingPatch }
   return new Promise((resolve) => {
+    pendingResolvers.push(resolve)
+    if (writeTimer) clearTimeout(writeTimer)
     writeTimer = setTimeout(async () => {
       if (cache && pendingPatch) {
         const merged = { ...cache, ...pendingPatch }
@@ -49,7 +65,9 @@ export async function setConfigDebounced(
         pendingPatch = null
       }
       writeTimer = null
-      resolve(cache!)
+      const resolvers = pendingResolvers
+      pendingResolvers = []
+      resolvers.forEach((r) => r(cache!))
     }, delay)
   })
 }
