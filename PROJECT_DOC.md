@@ -70,7 +70,7 @@
 - 回收站（删除后可恢复）
 
 #### F5. 自动保存
-- 节流自动保存（当前实现为 10 分钟节流，异常退出/关闭时有确认与兜底保存）
+- 防抖自动保存（间隔由 `editor.autoSaveDelay` 配置驱动，默认 2s；异常退出/关闭时有确认与兜底保存）
 - 标题栏显示「已保存 / 保存中 / 未保存」状态
 - 异常退出后可恢复未保存内容
 
@@ -189,24 +189,30 @@ vibecoding/
 │   │   │   └── assets/
 │   │   └── tsconfig.json
 │   ├── shared/                  # 主/渲染共享类型
-│   │   └── types.ts
+│   │   ├── types.ts             # 共享类型 + IPC 通道常量（AppConfig 从 schema 推导）
+│   │   └── config/              # 配置 schema（单一事实来源）
+│   │       ├── types.ts         # ConfigField / InferConfig 类型工具
+│   │       ├── schema.ts        # configSchema + 默认值/校验/迁移/isTrackedKey
+│   │       └── config.test.ts   # schema 单元测试
 │   └── db/                      # 数据层（JSON）
-│       ├── store.ts             # lowdb 实例 / 文件读写
+│       ├── store.ts             # 文件读写
+│       ├── config.ts            # 配置读写（resolveConfig 校验/迁移/版本化 + 防抖）
 │       └── repository.ts        # 笔记 CRUD
 └── resources/                   # 图标、静态资源
 ```
 
-> 说明：上图为早期规划目录，与实际实现存在差异。实际结构见 `CODE_WIKI.md` 第三章——`views/` 尚未拆出（视图组件直接放在 `components/`），极简 hash 路由在 `renderer/src/router.ts`，数据层为自封装 `db/` 而非 lowdb，另含 `preload`、`shared`、悬浮旗子 `banner` 等模块。
+> 说明：上图为早期规划目录，与实际实现存在差异。实际结构见 `CODE_WIKI.md` 第三章——`views/` 尚未拆出（视图组件直接放在 `components/`，含 `Settings.vue`），极简 hash 路由在 `renderer/src/router.ts`，数据层为自封装 `db/` 而非 lowdb，另含 `preload`、`shared/config`、悬浮旗子 `banner` 等模块。
 
 ### 3.3 关键技术点
 - **窗口置顶**：`BrowserWindow.setAlwaysOnTop(true, 'screen-saver')`
 - **侧边栏收缩**：CSS `transition` + 状态持久化到本地配置
 - **全局快捷键**：`globalShortcut.register()` 在主进程注册
-- **自动保存**：渲染进程 10 分钟节流 → IPC → 主进程仓库 400ms 防抖写入 JSON
+- **自动保存**：渲染进程按 `editor.autoSaveDelay` 防抖（内容变更后重置计时）→ IPC → 主进程仓库防抖写入 JSON
 - **数据存储**：`app.getPath('userData')` 下建立 `notes.json` / `notebooks.json` / `config.json`（自封装，原子写入 tmp+rename）
+- **配置系统**：schema 驱动——`shared/config/schema.ts` 的 `configSchema` 是唯一事实来源，集中定义类型推导（`InferConfig`）、默认值、校验（`resolveConfig`）、版本迁移（`migrateConfig`）与 UI 元数据；高频字段（`sidebarWidth` 等 `track: true`）经 `config:set-debounced` IPC 防抖落盘；渲染层 `ui.ts` 以 `setConfigValue` 统一写入，设置面板 `Settings.vue` 按 schema 自动生成表单
 - **多窗口**：主进程维护 `Map<noteId, BrowserWindow>`，笔记变更后通过 `webContents.send()` 向所有打开该笔记的窗口广播更新
 - **编辑器集成**：TipTap（ProseMirror）在 `Editor.vue` 中按 `noteId` 创建/复用实例，自定义扩展（字号/行距/多列表样式/三态任务项/图片块/查找替换）
-- **状态管理**：Pinia 管理 UI 状态（侧边栏、置顶、当前笔记等），IPC 数据通过 service 层注入 store
+- **状态管理**：Pinia 管理 UI 状态（侧边栏、置顶、当前笔记、设置面板等），配置镜像状态（主题/字号/自动保存间隔）由 `ui.ts` 从主进程加载并即时生效，IPC 数据通过 service 层注入 store
 
 ## 四、UI / UX 设计要点
 
@@ -291,5 +297,5 @@ npm run format       # 代码格式化
 
 ---
 
-> 文档版本：v0.4（按源码校准：编辑器改为 TipTap、数据存储改为自封装 JSON、依赖/命令与 package.json 对齐）
+> 文档版本：v0.5（按源码校准：配置系统重构为 schema 驱动——`shared/config/` 单一事实来源、`config:set-debounced` 防抖写入、设置面板 `Settings.vue`、自动保存改读 `editor.autoSaveDelay` 防抖）
 > 更新日期：2026-08-20
