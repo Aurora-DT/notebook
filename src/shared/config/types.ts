@@ -34,6 +34,10 @@ export interface ConfigField {
   optionLabels?: Record<string, string>
   /** UI：number 字段渲染为滑块（配合 min/max） */
   slider?: boolean
+  /** UI：滑块的分步档位值（升序）。渲染为档位滑块，当前值吸附到最近档位 */
+  steps?: readonly number[]
+  /** UI：档位值 → 显示名（如 60000 → '1 分钟'） */
+  stepLabels?: Record<number, string>
   /** 仅主进程读写（渲染层不展示、不修改，如 windowBounds） */
   mainOnly?: boolean
   /** 高频写入：走防抖落盘 */

@@ -8,6 +8,7 @@
 import { ref, computed } from 'vue'
 import { useUiStore } from '../stores/ui'
 import { configSchema, GROUP_LABELS } from '@shared/config/schema'
+import type { ConfigField } from '@shared/config/types'
 import type { AppConfig } from '@shared/types'
 
 const ui = useUiStore()
@@ -58,6 +59,51 @@ const filteredGroups = computed(() => {
 function setValue(key: string, value: unknown): void {
   ui.setConfig({ [key]: value } as Partial<AppConfig>)
 }
+
+/**
+ * 滑块位置：
+ * - 分步（field.steps）：返回最近档位的索引（range 的 value 用索引）
+ * - 连续：直接返回数值
+ */
+function sliderPos(field: ConfigField, value: unknown): number {
+  if (!field.steps?.length) return Number(value) || 0
+  const v = Number(value)
+  let idx = 0
+  let best = Infinity
+  field.steps.forEach((s, i) => {
+    const d = Math.abs(s - v)
+    if (d < best) {
+      best = d
+      idx = i
+    }
+  })
+  return idx
+}
+
+/** 滑块输入：分步取档位值，连续取原始数值 */
+function onSliderInput(field: ConfigField, key: string, raw: string): void {
+  if (field.steps?.length) {
+    const step = field.steps[Number(raw)]
+    if (step !== undefined) setValue(key, step)
+  } else {
+    setValue(key, Number(raw))
+  }
+}
+
+/** 滑块右侧显示文本：分步用 stepLabels 人性化，连续显示数值 */
+function sliderDisplay(field: ConfigField, value: unknown): string {
+  const v = Number(value)
+  if (field.steps?.length) return field.stepLabels?.[v] ?? String(v)
+  return String(v)
+}
+
+/** 侧边栏宽度 → 预览条侧边栏占比（18%~50%，随宽度线性变化） */
+const sidebarPreviewPct = computed(() => {
+  const min = configSchema.sidebar.sidebarWidth.min ?? 108
+  const max = configSchema.sidebar.sidebarWidth.max ?? 360
+  const v = Math.max(min, Math.min(max, ui.sidebarWidth))
+  return Math.round(((v - min) / (max - min)) * 32 + 18)
+})
 </script>
 
 <template>
@@ -121,7 +167,7 @@ function setValue(key: string, value: unknown): void {
                     v-for="[key, field] in group.entries"
                     :key="key"
                     class="settings-field"
-                    :class="{ 'settings-field-block': key === 'theme' }"
+                    :class="{ 'settings-field-block': key === 'theme' || key === 'sidebarWidth' }"
                   >
                     <div class="settings-field-label">
                       <span class="settings-field-name">{{ field.label ?? key }}</span>
@@ -201,7 +247,7 @@ function setValue(key: string, value: unknown): void {
                       </span>
                     </button>
 
-                    <!-- number + slider：滑块 -->
+                    <!-- number + slider：滑块（支持分步档位） -->
                     <div
                       v-else-if="field.type === 'number' && field.slider"
                       class="settings-slider"
@@ -209,13 +255,27 @@ function setValue(key: string, value: unknown): void {
                       <input
                         class="settings-range"
                         type="range"
-                        :min="field.min"
-                        :max="field.max"
+                        :min="field.steps?.length ? 0 : field.min"
+                        :max="field.steps?.length ? field.steps.length - 1 : field.max"
                         step="1"
-                        :value="getValue(key)"
-                        @input="setValue(key, Number(($event.target as HTMLInputElement).value))"
+                        :value="sliderPos(field, getValue(key))"
+                        @input="onSliderInput(field, key, ($event.target as HTMLInputElement).value)"
                       >
-                      <span class="settings-slider-value">{{ getValue(key) }}</span>
+                      <span class="settings-slider-value">{{ sliderDisplay(field, getValue(key)) }}</span>
+                    </div>
+
+                    <!-- sidebarWidth：实时联动预览条（随滑块宽度实时变化） -->
+                    <div
+                      v-if="key === 'sidebarWidth'"
+                      class="sidebar-layout-preview"
+                    >
+                      <span
+                        class="slp-side"
+                        :style="{ width: sidebarPreviewPct + '%' }"
+                      >
+                        侧边栏
+                      </span>
+                      <span class="slp-main">编辑区</span>
                     </div>
 
                     <!-- number：数值输入 -->
@@ -449,11 +509,41 @@ function setValue(key: string, value: unknown): void {
 }
 .settings-slider-value {
   flex-shrink: 0;
-  width: 24px;
+  min-width: 52px;
   text-align: right;
   font-size: 12px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* 侧边栏宽度实时联动预览条 */
+.sidebar-layout-preview {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.slp-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-active);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  transition: width 0.15s ease;
+}
+.slp-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  white-space: nowrap;
 }
 
 /* Number input */
