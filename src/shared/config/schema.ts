@@ -41,6 +41,8 @@ export const configSchema = {
       default: 15,
       min: 12,
       max: 28,
+      slider: true,
+      track: true,
       label: '编辑区字号',
       description: '编辑区基础字号（像素）'
     }
@@ -66,6 +68,7 @@ export const configSchema = {
       min: 108,
       max: 360,
       track: true,
+      slider: true,
       label: '侧边栏宽度',
       description: '侧边栏宽度（像素）'
     },

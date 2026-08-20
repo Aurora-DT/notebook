@@ -32,6 +32,8 @@ export interface ConfigField {
   description?: string
   /** UI：enum 选项显示名映射 */
   optionLabels?: Record<string, string>
+  /** UI：number 字段渲染为滑块（配合 min/max） */
+  slider?: boolean
   /** 仅主进程读写（渲染层不展示、不修改，如 windowBounds） */
   mainOnly?: boolean
   /** 高频写入：走防抖落盘 */

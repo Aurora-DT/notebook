@@ -13,6 +13,12 @@ import type { AppConfig } from '@shared/types'
 const ui = useUiStore()
 
 const searchQuery = ref('')
+/** 分组的折叠状态（默认展开） */
+const collapsedGroups = ref<Record<string, boolean>>({})
+
+function toggleGroup(key: string): void {
+  collapsedGroups.value[key] = !collapsedGroups.value[key]
+}
 
 /** store 中所有配置镜像值的扁平映射（key → 当前值） */
 const valueMap = computed<Record<string, unknown>>(() => ({
@@ -94,63 +100,151 @@ function setValue(key: string, value: unknown): void {
                 :key="group.key"
                 class="settings-group"
               >
-                <h3 class="settings-group-title">
-                  {{ group.label }}
-                </h3>
-                <div
-                  v-for="[key, field] in group.entries"
-                  :key="key"
-                  class="settings-field"
+                <button
+                  class="settings-group-title"
+                  :aria-expanded="!collapsedGroups[group.key]"
+                  @click="toggleGroup(group.key)"
                 >
-                  <div class="settings-field-label">
-                    <span class="settings-field-name">{{ field.label ?? key }}</span>
-                    <span
-                      v-if="field.description"
-                      class="settings-field-desc"
+                  <span
+                    class="settings-group-chevron"
+                    :class="{ collapsed: collapsedGroups[group.key] }"
+                  >
+                    ▾
+                  </span>
+                  {{ group.label }}
+                </button>
+                <div
+                  v-show="!collapsedGroups[group.key]"
+                  class="settings-group-body"
+                >
+                  <div
+                    v-for="[key, field] in group.entries"
+                    :key="key"
+                    class="settings-field"
+                    :class="{ 'settings-field-block': key === 'theme' }"
+                  >
+                    <div class="settings-field-label">
+                      <span class="settings-field-name">{{ field.label ?? key }}</span>
+                      <span
+                        v-if="field.description"
+                        class="settings-field-desc"
+                      >
+                        {{ field.description }}
+                      </span>
+                    </div>
+
+                    <!-- theme：主题预览卡片（替代下拉选择） -->
+                    <div
+                      v-if="key === 'theme'"
+                      class="theme-cards"
                     >
-                      {{ field.description }}
-                    </span>
+                      <button
+                        v-for="opt in field.options ?? []"
+                        :key="opt"
+                        class="theme-card"
+                        :class="{ active: getValue(key) === opt }"
+                        :aria-pressed="getValue(key) === opt"
+                        @click="setValue(key, opt)"
+                      >
+                        <span
+                          class="theme-swatch"
+                          :class="`theme-${opt}`"
+                        >
+                          <!-- 跟随系统：左右分栏展示浅色/深色 -->
+                          <template v-if="opt === 'system'">
+                            <span class="sw-half sw-light">
+                              <span class="sw-bar" />
+                              <span class="sw-row">
+                                <span class="sw-side" />
+                                <span class="sw-content">
+                                  <span class="sw-line" />
+                                  <span class="sw-line half" />
+                                </span>
+                              </span>
+                            </span>
+                            <span class="sw-half sw-dark">
+                              <span class="sw-bar" />
+                              <span class="sw-row">
+                                <span class="sw-side" />
+                                <span class="sw-content">
+                                  <span class="sw-line" />
+                                  <span class="sw-line half" />
+                                </span>
+                              </span>
+                            </span>
+                          </template>
+                          <template v-else>
+                            <span class="sw-bar" />
+                            <span class="sw-row">
+                              <span class="sw-side" />
+                              <span class="sw-content">
+                                <span class="sw-line" />
+                                <span class="sw-line half" />
+                              </span>
+                            </span>
+                          </template>
+                        </span>
+                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
+                      </button>
+                    </div>
+
+                    <!-- boolean：开关 -->
+                    <button
+                      v-else-if="field.type === 'boolean'"
+                      class="settings-toggle"
+                      :class="{ active: getValue(key) === true }"
+                      :aria-pressed="getValue(key) === true"
+                      @click="setValue(key, !getValue(key))"
+                    >
+                      <span class="toggle-track">
+                        <span class="toggle-thumb" />
+                      </span>
+                    </button>
+
+                    <!-- number + slider：滑块 -->
+                    <div
+                      v-else-if="field.type === 'number' && field.slider"
+                      class="settings-slider"
+                    >
+                      <input
+                        class="settings-range"
+                        type="range"
+                        :min="field.min"
+                        :max="field.max"
+                        step="1"
+                        :value="getValue(key)"
+                        @input="setValue(key, Number(($event.target as HTMLInputElement).value))"
+                      >
+                      <span class="settings-slider-value">{{ getValue(key) }}</span>
+                    </div>
+
+                    <!-- number：数值输入 -->
+                    <input
+                      v-else-if="field.type === 'number'"
+                      class="settings-number-input"
+                      type="number"
+                      :value="getValue(key)"
+                      :min="field.min"
+                      :max="field.max"
+                      @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
+                    >
+
+                    <!-- enum：下拉选择 -->
+                    <select
+                      v-else-if="field.type === 'enum'"
+                      class="settings-select"
+                      :value="getValue(key)"
+                      @change="setValue(key, ($event.target as HTMLSelectElement).value)"
+                    >
+                      <option
+                        v-for="opt in field.options"
+                        :key="opt"
+                        :value="opt"
+                      >
+                        {{ field.optionLabels?.[opt] ?? opt }}
+                      </option>
+                    </select>
                   </div>
-
-                  <!-- boolean：开关 -->
-                  <button
-                    v-if="field.type === 'boolean'"
-                    class="settings-toggle"
-                    :class="{ active: getValue(key) === true }"
-                    :aria-pressed="getValue(key) === true"
-                    @click="setValue(key, !getValue(key))"
-                  >
-                    <span class="toggle-track">
-                      <span class="toggle-thumb" />
-                    </span>
-                  </button>
-
-                  <!-- number：数值输入 -->
-                  <input
-                    v-else-if="field.type === 'number'"
-                    class="settings-number-input"
-                    type="number"
-                    :value="getValue(key)"
-                    :min="field.min"
-                    :max="field.max"
-                    @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
-                  >
-
-                  <!-- enum：下拉选择 -->
-                  <select
-                    v-else-if="field.type === 'enum'"
-                    class="settings-select"
-                    :value="getValue(key)"
-                    @change="setValue(key, ($event.target as HTMLSelectElement).value)"
-                  >
-                    <option
-                      v-for="opt in field.options"
-                      :key="opt"
-                      :value="opt"
-                    >
-                      {{ field.optionLabels?.[opt] ?? opt }}
-                    </option>
-                  </select>
                 </div>
               </div>
 
@@ -249,12 +343,32 @@ function setValue(key: string, value: unknown): void {
   margin-bottom: 4px;
 }
 .settings-group-title {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 8px 0;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--text-muted);
   letter-spacing: 0.5px;
-  margin: 12px 0 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.settings-group-title:hover {
+  color: var(--text);
+}
+.settings-group-chevron {
+  display: inline-block;
+  font-size: 9px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+.settings-group-chevron.collapsed {
+  transform: rotate(-90deg);
 }
 
 .settings-field {
@@ -319,6 +433,29 @@ function setValue(key: string, value: unknown): void {
   transform: translateX(16px);
 }
 
+/* Slider */
+.settings-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.settings-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.settings-slider-value {
+  flex-shrink: 0;
+  width: 24px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Number input */
 .settings-number-input {
   width: 90px;
@@ -358,6 +495,152 @@ function setValue(key: string, value: unknown): void {
   padding: 32px 16px;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* Theme 预览卡片 */
+.settings-field-block {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.theme-cards {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.theme-card:hover {
+  border-color: var(--text-muted);
+}
+.theme-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-card.active .theme-swatch {
+  border-color: transparent;
+}
+.theme-card-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.theme-card.active .theme-card-label {
+  color: var(--accent);
+}
+
+/* 预览小窗口（色板来自各主题的 CSS 变量，与真实 UI 一致） */
+.theme-swatch {
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--sw-bg);
+}
+.theme-swatch.theme-light {
+  --sw-bg: #ffffff;
+  --sw-elev: #f3f3f3;
+  --sw-line: #e0e0e0;
+  --sw-muted: #c8c8c8;
+  --sw-accent: #0288d1;
+}
+.theme-swatch.theme-dark {
+  --sw-bg: #1e1e1e;
+  --sw-elev: #252526;
+  --sw-line: #3c3c3c;
+  --sw-muted: #5a5a5a;
+  --sw-accent: #4fc3f7;
+}
+/* 跟随系统：左右分栏各展示一种主题 */
+.theme-swatch.theme-system {
+  flex-direction: row;
+  background: none;
+}
+.sw-half {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  min-width: 0;
+  overflow: hidden;
+}
+.sw-half.sw-light {
+  --sw-bg: #ffffff;
+  --sw-elev: #f3f3f3;
+  --sw-line: #e0e0e0;
+  --sw-muted: #c8c8c8;
+  --sw-accent: #0288d1;
+  background: var(--sw-bg);
+}
+.sw-half.sw-dark {
+  --sw-bg: #1e1e1e;
+  --sw-elev: #252526;
+  --sw-line: #3c3c3c;
+  --sw-muted: #5a5a5a;
+  --sw-accent: #4fc3f7;
+  background: var(--sw-bg);
+  border-left: 1px solid rgba(128, 128, 128, 0.45);
+}
+.sw-bar {
+  display: block;
+  flex-shrink: 0;
+  height: 9px;
+  background: var(--sw-elev);
+  border-bottom: 1px solid var(--sw-line);
+  position: relative;
+}
+.sw-bar::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-accent);
+}
+.sw-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.sw-side {
+  flex-shrink: 0;
+  width: 15px;
+  background: var(--sw-elev);
+  border-right: 1px solid var(--sw-line);
+}
+.sw-content {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sw-line {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-muted);
+  width: 75%;
+}
+.sw-line.half {
+  width: 45%;
+  background: var(--sw-accent);
 }
 
 /* Transition */
