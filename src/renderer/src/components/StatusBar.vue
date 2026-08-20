@@ -29,7 +29,10 @@ const statusText = computed(() => {
 
 <template>
   <div class="statusbar">
-    <span class="status-dot" :class="notes.saveStatus" />
+    <span
+      class="status-dot"
+      :class="notes.saveStatus"
+    />
     <span>{{ statusText }}</span>
     <span>·</span>
     <span>字数 {{ stats.chars }}</span>

@@ -91,7 +91,7 @@ describe('repository（笔记）数据层', () => {
   it('deleteNotesByNotebook 连带删除并将 id 返回', async () => {
     const repo = await loadNoteRepo()
     const a = await repo.createNote({ title: 'x' })
-    const removed = await repo.deleteNotesByNotebook(a.notebookId)
+    const removed = await repo.deleteNotesByNotebook(a.notebookId!)
     expect(removed).toContain(a.id)
   })
 

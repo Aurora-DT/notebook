@@ -40,19 +40,35 @@ function onKey(e: KeyboardEvent): void {
 </script>
 
 <template>
-  <div v-if="ui.promptState.visible" class="prompt-overlay" @click.self="onCancel">
+  <div
+    v-if="ui.promptState.visible"
+    class="prompt-overlay"
+    @click.self="onCancel"
+  >
     <div class="prompt-dialog">
-      <div class="prompt-title">{{ ui.promptState.title }}</div>
+      <div class="prompt-title">
+        {{ ui.promptState.title }}
+      </div>
       <input
         ref="inputRef"
         v-model="ui.promptState.value"
         :placeholder="ui.promptState.placeholder"
         class="prompt-input"
         @keydown="onKey"
-      />
+      >
       <div class="prompt-actions">
-        <button class="prompt-btn" @click="onCancel">取消</button>
-        <button class="prompt-btn primary" @click="onConfirm">确定</button>
+        <button
+          class="prompt-btn"
+          @click="onCancel"
+        >
+          取消
+        </button>
+        <button
+          class="prompt-btn primary"
+          @click="onConfirm"
+        >
+          确定
+        </button>
       </div>
     </div>
   </div>

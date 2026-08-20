@@ -243,11 +243,24 @@ async function onInsertImage(): Promise<void> {
 </script>
 
 <template>
-  <div ref="wrapRef" class="toolbar-wrap">
+  <div
+    ref="wrapRef"
+    class="toolbar-wrap"
+  >
     <!-- 一级主菜单栏 -->
     <div class="toolbar">
-      <button title="保存 (Ctrl+S)" @click="onSave">💾 保存</button>
-      <button title="查找 (Ctrl+F)" @click="onSearch">🔍 查找</button>
+      <button
+        title="保存 (Ctrl+S)"
+        @click="onSave"
+      >
+        💾 保存
+      </button>
+      <button
+        title="查找 (Ctrl+F)"
+        @click="onSearch"
+      >
+        🔍 查找
+      </button>
       <button
         title="编辑格式 (Ctrl+B/I/U 等)"
         :class="{ active: editMenuOpen }"
@@ -255,22 +268,47 @@ async function onInsertImage(): Promise<void> {
       >
         ✎ 编辑
       </button>
-      <button title="插入图片（从本地选择）" @click="onInsertImage">🖼️ 图片</button>
-      <button title="在新窗口打开" @click="onPopOut">⤴ 弹出</button>
+      <button
+        title="插入图片（从本地选择）"
+        @click="onInsertImage"
+      >
+        🖼️ 图片
+      </button>
+      <button
+        title="在新窗口打开"
+        @click="onPopOut"
+      >
+        ⤴ 弹出
+      </button>
       <span class="toolbar-divider" />
-      <button title="设置 (Ctrl+,)" @click="ui.openSettings">⚙ 设置</button>
+      <button
+        title="设置 (Ctrl+,)"
+        @click="ui.openSettings"
+      >
+        ⚙ 设置
+      </button>
     </div>
 
     <!-- 二级次级菜单栏：展开时出现在主菜单栏下方，样式与主菜单一致 -->
-    <div v-if="editMenuOpen" class="subtoolbar">
+    <div
+      v-if="editMenuOpen"
+      class="subtoolbar"
+    >
       <button
         title="格式刷：复制当前格式并应用到下一选区"
         class="painter"
         :class="{ active: painterState.active }"
         @click="togglePainter"
       >
-        <svg class="painter-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <path d="M18 4V3c0-.55-.45-1-1-1H5c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V6h1v4H9v11c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-9h8V4h-3z"/>
+        <svg
+          class="painter-icon"
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M18 4V3c0-.55-.45-1-1-1H5c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V6h1v4H9v11c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-9h8V4h-3z" />
         </svg>
       </button>
       <button
@@ -279,25 +317,55 @@ async function onInsertImage(): Promise<void> {
         class="color"
         :class="{ active: colorMenuOpen }"
         @click="toggleColorMenu"
-      ><span class="color-A">A</span></button>
-      <button title="粗体 (Ctrl+B)" class="bold" @click="runEdit(() => editor.toggleBold())">B</button>
-      <button title="斜体 (Ctrl+I)" class="italic" @click="runEdit(() => editor.toggleItalic())">I</button>
-      <button title="下划线 (Ctrl+U)" class="underline" @click="runEdit(() => editor.toggleUnderline())">U</button>
-      <button title="删除线 (Ctrl+Shift+X)" class="strikethrough" @click="runEdit(() => editor.toggleStrike())">S</button>
+      >
+        <span class="color-A">A</span>
+      </button>
+      <button
+        title="粗体 (Ctrl+B)"
+        class="bold"
+        @click="runEdit(() => editor.toggleBold())"
+      >
+        B
+      </button>
+      <button
+        title="斜体 (Ctrl+I)"
+        class="italic"
+        @click="runEdit(() => editor.toggleItalic())"
+      >
+        I
+      </button>
+      <button
+        title="下划线 (Ctrl+U)"
+        class="underline"
+        @click="runEdit(() => editor.toggleUnderline())"
+      >
+        U
+      </button>
+      <button
+        title="删除线 (Ctrl+Shift+X)"
+        class="strikethrough"
+        @click="runEdit(() => editor.toggleStrike())"
+      >
+        S
+      </button>
       <button
         ref="sizeBtnRef"
         title="切换文字大小"
         class="size"
         :class="{ active: sizeMenuOpen }"
         @click="toggleSizeMenu"
-      >Aa</button>
+      >
+        Aa
+      </button>
       <button
         ref="spacingBtnRef"
         title="行间距"
         class="spacing"
         :class="{ active: spacingMenuOpen }"
         @click="toggleSpacingMenu"
-      >↕</button>
+      >
+        ↕
+      </button>
 
       <span class="toolbar-divider" />
 
@@ -307,9 +375,21 @@ async function onInsertImage(): Promise<void> {
         class="bullet"
         :class="{ active: bulletMenuOpen }"
         @click="toggleBulletMenu"
-      >☰</button>
-      <button title="勾选框" @click="runEdit(() => editor.toggleTaskList())">☑</button>
-      <button title="引用 (Ctrl+Q)" @click="runEdit(() => editor.toggleBlockquote())">❝</button>
+      >
+        ☰
+      </button>
+      <button
+        title="勾选框"
+        @click="runEdit(() => editor.toggleTaskList())"
+      >
+        ☑
+      </button>
+      <button
+        title="引用 (Ctrl+Q)"
+        @click="runEdit(() => editor.toggleBlockquote())"
+      >
+        ❝
+      </button>
     </div>
 
     <!-- 项目符号下拉菜单：与字号菜单风格一致 -->
@@ -318,22 +398,40 @@ async function onInsertImage(): Promise<void> {
       class="ctx-menu bullet-menu"
       :style="{ left: bulletMenuPos.x + 'px', top: bulletMenuPos.y + 'px' }"
     >
-      <div class="ctx-item bullet-item" @click="runBullet('disc')">
+      <div
+        class="ctx-item bullet-item"
+        @click="runBullet('disc')"
+      >
         <span class="bullet-preview bullet-disc">•</span>圆点
       </div>
-      <div class="ctx-item bullet-item" @click="runBullet('circle')">
+      <div
+        class="ctx-item bullet-item"
+        @click="runBullet('circle')"
+      >
         <span class="bullet-preview bullet-circle">○</span>圆圈
       </div>
-      <div class="ctx-item bullet-item" @click="runBullet('square')">
+      <div
+        class="ctx-item bullet-item"
+        @click="runBullet('square')"
+      >
         <span class="bullet-preview bullet-square">▪</span>方块
       </div>
-      <div class="ctx-item bullet-item" @click="runBullet('dash')">
+      <div
+        class="ctx-item bullet-item"
+        @click="runBullet('dash')"
+      >
         <span class="bullet-preview bullet-dash">—</span>短横
       </div>
-      <div class="ctx-item bullet-item" @click="runBullet('check')">
+      <div
+        class="ctx-item bullet-item"
+        @click="runBullet('check')"
+      >
         <span class="bullet-preview bullet-check">✓</span>对勾
       </div>
-      <div class="ctx-item bullet-item" @click="runOrdered">
+      <div
+        class="ctx-item bullet-item"
+        @click="runOrdered"
+      >
         <span class="bullet-preview bullet-ordered">1.</span>数字
       </div>
     </div>
@@ -344,11 +442,36 @@ async function onInsertImage(): Promise<void> {
       class="ctx-menu size-menu"
       :style="{ left: sizeMenuPos.x + 'px', top: sizeMenuPos.y + 'px' }"
     >
-      <div class="ctx-item" @click="runSize('huge')">超大</div>
-      <div class="ctx-item" @click="runSize('big')">大</div>
-      <div class="ctx-item" @click="runSize('normal')">正常</div>
-      <div class="ctx-item" @click="runSize('small')">小</div>
-      <div class="ctx-item" @click="runSize('tiny')">超小</div>
+      <div
+        class="ctx-item"
+        @click="runSize('huge')"
+      >
+        超大
+      </div>
+      <div
+        class="ctx-item"
+        @click="runSize('big')"
+      >
+        大
+      </div>
+      <div
+        class="ctx-item"
+        @click="runSize('normal')"
+      >
+        正常
+      </div>
+      <div
+        class="ctx-item"
+        @click="runSize('small')"
+      >
+        小
+      </div>
+      <div
+        class="ctx-item"
+        @click="runSize('tiny')"
+      >
+        超小
+      </div>
     </div>
 
     <!-- 行间距下拉菜单：与字号菜单风格一致 -->
@@ -363,7 +486,9 @@ async function onInsertImage(): Promise<void> {
         class="ctx-item spacing-item"
         :style="{ lineHeight: s.value === 'compact' ? 1.1 : s.value === 'loose' ? 1.8 : s.value === 'wide' ? 2.0 : s.value === 'extra' ? 2.4 : 'normal' }"
         @click="runSpacing(s.value)"
-      >{{ s.label }}</div>
+      >
+        {{ s.label }}
+      </div>
     </div>
 
     <!-- 字体颜色下拉菜单：色板网格，与右键菜单风格一致 -->
@@ -382,7 +507,7 @@ async function onInsertImage(): Promise<void> {
           class="color-swatch"
           :class="{ 'color-swatch-default': c.value === null, 'color-swatch-rainbow': c.value === 'rainbow' }"
           :style="c.value && c.value !== 'rainbow' ? { background: c.value } : {}"
-        ></span>
+        />
         <span class="color-label">{{ c.label }}</span>
       </div>
     </div>

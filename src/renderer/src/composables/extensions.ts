@@ -613,7 +613,7 @@ export const ImageBlock = Node.create({
           wrapper.classList.remove('selected')
         },
         update(updatedNode: any) {
-          if (updatedNode.type !== this.type) return false
+          if (updatedNode.type !== node.type) return false
           if (updatedNode.attrs.src !== node.attrs.src) {
             img.src = updatedNode.attrs.src
           }
@@ -774,7 +774,7 @@ function openCropDialog(
 
     // ===== 4 角调整大小 =====
     selBox.querySelectorAll('.crop-handle').forEach((el) => {
-      el.addEventListener('mousedown', (e) => {
+      el.addEventListener('mousedown', (e: MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
         const corner = (el as HTMLElement).dataset.corner as 'tl' | 'tr' | 'bl' | 'br'

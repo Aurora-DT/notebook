@@ -23,14 +23,28 @@ function onKey(e: KeyboardEvent): void {
 </script>
 
 <template>
-  <div v-if="ui.confirmState.visible" class="confirm-overlay" @click.self="onCancel">
+  <div
+    v-if="ui.confirmState.visible"
+    class="confirm-overlay"
+    @click.self="onCancel"
+  >
     <div class="confirm-dialog">
-      <div class="confirm-title">{{ ui.confirmState.title }}</div>
-      <div v-if="ui.confirmState.message" class="confirm-message">
+      <div class="confirm-title">
+        {{ ui.confirmState.title }}
+      </div>
+      <div
+        v-if="ui.confirmState.message"
+        class="confirm-message"
+      >
         {{ ui.confirmState.message }}
       </div>
       <div class="confirm-actions">
-        <button class="confirm-btn" @click="onCancel">取消</button>
+        <button
+          class="confirm-btn"
+          @click="onCancel"
+        >
+          取消
+        </button>
         <button
           class="confirm-btn"
           :class="{ danger: ui.confirmState.danger }"

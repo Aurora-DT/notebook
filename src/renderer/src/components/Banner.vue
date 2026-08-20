@@ -76,20 +76,66 @@ onBeforeUnmount(() => {
     >
       <defs>
         <!-- 便签正面渐变：暖黄到淡橙 -->
-        <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffe27a" stop-opacity="0.92" />
-          <stop offset="55%" stop-color="#ffd24c" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="#ffb347" stop-opacity="0.82" />
+        <linearGradient
+          id="noteGrad"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+        >
+          <stop
+            offset="0%"
+            stop-color="#ffe27a"
+            stop-opacity="0.92"
+          />
+          <stop
+            offset="55%"
+            stop-color="#ffd24c"
+            stop-opacity="0.88"
+          />
+          <stop
+            offset="100%"
+            stop-color="#ffb347"
+            stop-opacity="0.82"
+          />
         </linearGradient>
         <!-- 折角背面渐变：更深一点 -->
-        <linearGradient id="foldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#e6a93a" stop-opacity="0.9" />
-          <stop offset="100%" stop-color="#c8862b" stop-opacity="0.9" />
+        <linearGradient
+          id="foldGrad"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+        >
+          <stop
+            offset="0%"
+            stop-color="#e6a93a"
+            stop-opacity="0.9"
+          />
+          <stop
+            offset="100%"
+            stop-color="#c8862b"
+            stop-opacity="0.9"
+          />
         </linearGradient>
         <!-- 顶部高光 -->
-        <linearGradient id="topGloss" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#fff" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+        <linearGradient
+          id="topGloss"
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop
+            offset="0%"
+            stop-color="#fff"
+            stop-opacity="0.55"
+          />
+          <stop
+            offset="100%"
+            stop-color="#fff"
+            stop-opacity="0"
+          />
         </linearGradient>
       </defs>
 
@@ -130,21 +176,72 @@ onBeforeUnmount(() => {
         />
 
         <!-- 顶部高光带 -->
-        <rect x="11" y="13" width="58" height="6" rx="2" fill="url(#topGloss)" />
+        <rect
+          x="11"
+          y="13"
+          width="58"
+          height="6"
+          rx="2"
+          fill="url(#topGloss)"
+        />
 
         <!-- 横线纹理（书写线） -->
-        <g stroke="rgba(150,90,20,0.32)" stroke-width="0.7" stroke-linecap="round">
-          <line x1="18" y1="34" x2="62" y2="34" />
-          <line x1="18" y1="44" x2="62" y2="44" />
-          <line x1="18" y1="54" x2="62" y2="54" />
-          <line x1="18" y1="64" x2="62" y2="64" />
-          <line x1="18" y1="74" x2="62" y2="74" />
-          <line x1="18" y1="84" x2="62" y2="84" />
-          <line x1="18" y1="94" x2="50" y2="94" />
+        <g
+          stroke="rgba(150,90,20,0.32)"
+          stroke-width="0.7"
+          stroke-linecap="round"
+        >
+          <line
+            x1="18"
+            y1="34"
+            x2="62"
+            y2="34"
+          />
+          <line
+            x1="18"
+            y1="44"
+            x2="62"
+            y2="44"
+          />
+          <line
+            x1="18"
+            y1="54"
+            x2="62"
+            y2="54"
+          />
+          <line
+            x1="18"
+            y1="64"
+            x2="62"
+            y2="64"
+          />
+          <line
+            x1="18"
+            y1="74"
+            x2="62"
+            y2="74"
+          />
+          <line
+            x1="18"
+            y1="84"
+            x2="62"
+            y2="84"
+          />
+          <line
+            x1="18"
+            y1="94"
+            x2="50"
+            y2="94"
+          />
         </g>
 
         <!-- 顶部回形针装饰 -->
-        <g stroke="rgba(120,120,140,0.85)" stroke-width="1.4" fill="none" stroke-linecap="round">
+        <g
+          stroke="rgba(120,120,140,0.85)"
+          stroke-width="1.4"
+          fill="none"
+          stroke-linecap="round"
+        >
           <path d="M 30 8 L 30 20 Q 30 24 34 24 L 38 24 Q 42 24 42 20 L 42 8" />
         </g>
       </g>

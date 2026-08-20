@@ -57,21 +57,46 @@ function setValue(key: string, value: unknown): void {
 <template>
   <Teleport to="body">
     <Transition name="settings-fade">
-      <div v-if="ui.settingsOpen" class="settings-overlay" @click.self="ui.closeSettings">
-        <Transition name="settings-slide" appear>
-          <div v-if="ui.settingsOpen" class="settings-drawer">
+      <div
+        v-if="ui.settingsOpen"
+        class="settings-overlay"
+        @click.self="ui.closeSettings"
+      >
+        <Transition
+          name="settings-slide"
+          appear
+        >
+          <div
+            v-if="ui.settingsOpen"
+            class="settings-drawer"
+          >
             <div class="settings-header">
               <h2>设置</h2>
-              <button class="settings-close" @click="ui.closeSettings" title="关闭 (Esc)">✕</button>
+              <button
+                class="settings-close"
+                title="关闭 (Esc)"
+                @click="ui.closeSettings"
+              >
+                ✕
+              </button>
             </div>
 
             <div class="settings-search">
-              <input v-model="searchQuery" placeholder="搜索设置..." />
+              <input
+                v-model="searchQuery"
+                placeholder="搜索设置..."
+              >
             </div>
 
             <div class="settings-body">
-              <div v-for="group in filteredGroups" :key="group.key" class="settings-group">
-                <h3 class="settings-group-title">{{ group.label }}</h3>
+              <div
+                v-for="group in filteredGroups"
+                :key="group.key"
+                class="settings-group"
+              >
+                <h3 class="settings-group-title">
+                  {{ group.label }}
+                </h3>
                 <div
                   v-for="[key, field] in group.entries"
                   :key="key"
@@ -79,7 +104,10 @@ function setValue(key: string, value: unknown): void {
                 >
                   <div class="settings-field-label">
                     <span class="settings-field-name">{{ field.label ?? key }}</span>
-                    <span v-if="field.description" class="settings-field-desc">
+                    <span
+                      v-if="field.description"
+                      class="settings-field-desc"
+                    >
                       {{ field.description }}
                     </span>
                   </div>
@@ -89,8 +117,8 @@ function setValue(key: string, value: unknown): void {
                     v-if="field.type === 'boolean'"
                     class="settings-toggle"
                     :class="{ active: getValue(key) === true }"
-                    @click="setValue(key, !getValue(key))"
                     :aria-pressed="getValue(key) === true"
+                    @click="setValue(key, !getValue(key))"
                   >
                     <span class="toggle-track">
                       <span class="toggle-thumb" />
@@ -106,7 +134,7 @@ function setValue(key: string, value: unknown): void {
                     :min="field.min"
                     :max="field.max"
                     @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
-                  />
+                  >
 
                   <!-- enum：下拉选择 -->
                   <select
@@ -115,14 +143,21 @@ function setValue(key: string, value: unknown): void {
                     :value="getValue(key)"
                     @change="setValue(key, ($event.target as HTMLSelectElement).value)"
                   >
-                    <option v-for="opt in field.options" :key="opt" :value="opt">
+                    <option
+                      v-for="opt in field.options"
+                      :key="opt"
+                      :value="opt"
+                    >
                       {{ field.optionLabels?.[opt] ?? opt }}
                     </option>
                   </select>
                 </div>
               </div>
 
-              <div v-if="filteredGroups.length === 0" class="settings-empty">
+              <div
+                v-if="filteredGroups.length === 0"
+                class="settings-empty"
+              >
                 无匹配的设置项
               </div>
             </div>

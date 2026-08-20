@@ -89,16 +89,33 @@ onBeforeUnmount(() => {
       @dblclick="openNotebook(nb.id)"
       @contextmenu="onContextMenu($event, nb.id)"
     >
-      <div class="nb-icon">📓</div>
+      <div class="nb-icon">
+        📓
+      </div>
       <div class="nb-meta">
-        <div class="nb-name">{{ nb.name }}</div>
-        <div class="nb-time">{{ formatTime(nb.updatedAt) }}</div>
+        <div class="nb-name">
+          {{ nb.name }}
+        </div>
+        <div class="nb-time">
+          {{ formatTime(nb.updatedAt) }}
+        </div>
       </div>
     </div>
-    <div v-if="notes.notebooks.length === 0" class="notebook-item" style="cursor: default">
-      <div class="nb-icon">📓</div>
+    <div
+      v-if="notes.notebooks.length === 0"
+      class="notebook-item"
+      style="cursor: default"
+    >
+      <div class="nb-icon">
+        📓
+      </div>
       <div class="nb-meta">
-        <div class="nb-name" style="color: var(--text-muted)">暂无笔记本</div>
+        <div
+          class="nb-name"
+          style="color: var(--text-muted)"
+        >
+          暂无笔记本
+        </div>
       </div>
     </div>
 
@@ -108,8 +125,18 @@ onBeforeUnmount(() => {
       class="ctx-menu"
       :style="{ left: ctxMenu.x + 'px', top: ctxMenu.y + 'px' }"
     >
-      <button class="ctx-item" @click="onCtxRename">✏ 重命名</button>
-      <button class="ctx-item danger" @click="onCtxDelete">🗑 删除笔记本</button>
+      <button
+        class="ctx-item"
+        @click="onCtxRename"
+      >
+        ✏ 重命名
+      </button>
+      <button
+        class="ctx-item danger"
+        @click="onCtxDelete"
+      >
+        🗑 删除笔记本
+      </button>
     </div>
   </div>
 </template>

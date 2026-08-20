@@ -68,13 +68,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="app-layout" :data-theme="ui.theme === 'system' ? '' : ui.theme">
+  <div
+    class="app-layout"
+    :data-theme="ui.theme === 'system' ? '' : ui.theme"
+  >
     <div class="app-body">
       <!-- 独立笔记窗口不显示侧边栏 -->
       <Sidebar v-if="!isNoteWindow" />
       <div class="editor-area">
         <Toolbar />
-        <div class="editor-host" style="position: relative">
+        <div
+          class="editor-host"
+          style="position: relative"
+        >
           <Editor :note-id="notes.currentId" />
           <SearchPanel v-if="ui.searchOpen" />
         </div>

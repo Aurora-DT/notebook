@@ -4,7 +4,7 @@
 import { ipcMain, BrowserWindow, app, dialog } from 'electron'
 import { readFile } from 'fs/promises'
 import { basename } from 'path'
-import { IPC, Note, Notebook, NoteChangePayload, NotebookChangePayload, AppConfig, PickedImage } from '@shared/types'
+import { IPC, Note, Notebook, NoteChangePayload, AppConfig, PickedImage } from '@shared/types'
 import {
   listNotes,
   listNotesByNotebook,

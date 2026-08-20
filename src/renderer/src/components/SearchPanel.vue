@@ -45,17 +45,52 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 <template>
   <div class="search-panel">
     <div class="row">
-      <input v-model="keyword" placeholder="查找..." @input="doSearch" autofocus />
-      <button class="close-btn" title="关闭 (Esc)" @click="close">×</button>
+      <input
+        v-model="keyword"
+        placeholder="查找..."
+        autofocus
+        @input="doSearch"
+      >
+      <button
+        class="close-btn"
+        title="关闭 (Esc)"
+        @click="close"
+      >
+        ×
+      </button>
     </div>
     <div class="row">
-      <input v-model="replaceText" placeholder="替换为..." />
-      <button title="替换当前" @click="doReplace">替换</button>
-      <button title="替换全部" @click="doReplaceAll">全部替换</button>
+      <input
+        v-model="replaceText"
+        placeholder="替换为..."
+      >
+      <button
+        title="替换当前"
+        @click="doReplace"
+      >
+        替换
+      </button>
+      <button
+        title="替换全部"
+        @click="doReplaceAll"
+      >
+        全部替换
+      </button>
     </div>
-    <div class="row" style="font-size: 11px; gap: 8px">
-      <label><input type="checkbox" v-model="caseSensitive" @change="doSearch" /> 区分大小写</label>
-      <label><input type="checkbox" v-model="useRegex" @change="doSearch" /> 正则</label>
+    <div
+      class="row"
+      style="font-size: 11px; gap: 8px"
+    >
+      <label><input
+        v-model="caseSensitive"
+        type="checkbox"
+        @change="doSearch"
+      > 区分大小写</label>
+      <label><input
+        v-model="useRegex"
+        type="checkbox"
+        @change="doSearch"
+      > 正则</label>
     </div>
   </div>
 </template>

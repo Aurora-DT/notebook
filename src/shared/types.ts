@@ -3,7 +3,6 @@
  */
 import { configSchema, getDefaultConfig } from './config/schema'
 import type { InferConfig } from './config/types'
-import type { WindowBounds } from './config/types'
 
 export type { WindowBounds } from './config/types'
 

@@ -127,7 +127,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <aside class="sidebar" :class="sidebarClass" :style="sidebarStyle">
+  <aside
+    class="sidebar"
+    :class="sidebarClass"
+    :style="sidebarStyle"
+  >
     <div class="sidebar-header">
       <!-- 左侧：切换到笔记本 / 新建笔记本 -->
       <button
@@ -137,7 +141,10 @@ onUnmounted(() => {
         @click="onSwitchToNotebooks"
       >
         <span class="ico">📓</span>
-        <span v-if="!ui.sidebarCollapsed" class="label">切换到笔记本</span>
+        <span
+          v-if="!ui.sidebarCollapsed"
+          class="label"
+        >切换到笔记本</span>
       </button>
       <button
         v-else
@@ -146,7 +153,10 @@ onUnmounted(() => {
         @click="onCreateNotebook"
       >
         <span class="ico">＋</span>
-        <span v-if="!ui.sidebarCollapsed" class="label">新建笔记本</span>
+        <span
+          v-if="!ui.sidebarCollapsed"
+          class="label"
+        >新建笔记本</span>
       </button>
       <!-- 中间：排序按钮（仅笔记视图） -->
       <button
@@ -157,24 +167,46 @@ onUnmounted(() => {
         @click="onSortClick"
       >
         <span class="ico">{{ sortIcon }}</span>
-        <span v-if="ui.noteSortOrder === 'desc'" class="sort-dir">↓</span>
-        <span v-else class="sort-dir">↑</span>
+        <span
+          v-if="ui.noteSortOrder === 'desc'"
+          class="sort-dir"
+        >↓</span>
+        <span
+          v-else
+          class="sort-dir"
+        >↑</span>
       </button>
       <!-- 右侧：收缩 -->
-      <button class="tb-btn" :title="ui.sidebarCollapsed ? '展开' : '收缩'" @click="ui.toggleSidebar()">
+      <button
+        class="tb-btn"
+        :title="ui.sidebarCollapsed ? '展开' : '收缩'"
+        @click="ui.toggleSidebar()"
+      >
         {{ ui.sidebarCollapsed ? '»' : '«' }}
       </button>
     </div>
     <!-- 主级：笔记本列表；次级：笔记列表 -->
     <NotebookList v-if="ui.sidebarView === 'notebooks'" />
     <NoteList v-else />
-    <div v-if="ui.sidebarView === 'notes'" class="sidebar-footer">
-      <button class="tb-btn" style="width: 100%; justify-content: center" title="新建笔记" @click="onCreateNote">
+    <div
+      v-if="ui.sidebarView === 'notes'"
+      class="sidebar-footer"
+    >
+      <button
+        class="tb-btn"
+        style="width: 100%; justify-content: center"
+        title="新建笔记"
+        @click="onCreateNote"
+      >
         ＋ {{ ui.sidebarCollapsed ? '' : '新建笔记' }}
       </button>
     </div>
     <!-- 拖拽调整宽度 -->
-    <div class="sidebar-resizer" :class="{ active: dragging }" @mousedown="onResizeStart" />
+    <div
+      class="sidebar-resizer"
+      :class="{ active: dragging }"
+      @mousedown="onResizeStart"
+    />
 
     <!-- 排序下拉菜单 -->
     <div
@@ -190,7 +222,10 @@ onUnmounted(() => {
         @click="onSortSelect(opt.field)"
       >
         <span class="sort-label">{{ opt.label }}</span>
-        <span v-if="ui.noteSortField === opt.field" class="sort-arrow">
+        <span
+          v-if="ui.noteSortField === opt.field"
+          class="sort-arrow"
+        >
           {{ ui.noteSortOrder === 'desc' ? '↓' : '↑' }}
         </span>
       </button>

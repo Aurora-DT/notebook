@@ -97,11 +97,24 @@ onBeforeUnmount(() => {
       @click="notes.select(n.id)"
       @contextmenu="onContextMenu($event, n.id)"
     >
-      <div class="ni-title">{{ n.title || '无标题' }}</div>
-      <div class="ni-meta">{{ formatTime(n.updatedAt) }}</div>
+      <div class="ni-title">
+        {{ n.title || '无标题' }}
+      </div>
+      <div class="ni-meta">
+        {{ formatTime(n.updatedAt) }}
+      </div>
     </div>
-    <div v-if="sortedList.length === 0" class="note-item" style="cursor: default">
-      <div class="ni-title" style="color: var(--text-muted)">暂无笔记</div>
+    <div
+      v-if="sortedList.length === 0"
+      class="note-item"
+      style="cursor: default"
+    >
+      <div
+        class="ni-title"
+        style="color: var(--text-muted)"
+      >
+        暂无笔记
+      </div>
     </div>
 
     <!-- 右键上下文菜单 -->
@@ -110,8 +123,18 @@ onBeforeUnmount(() => {
       class="ctx-menu"
       :style="{ left: ctxMenu.x + 'px', top: ctxMenu.y + 'px' }"
     >
-      <button class="ctx-item" @click="onCtxRename">✏ 重命名</button>
-      <button class="ctx-item danger" @click="onCtxDelete">🗑 删除笔记</button>
+      <button
+        class="ctx-item"
+        @click="onCtxRename"
+      >
+        ✏ 重命名
+      </button>
+      <button
+        class="ctx-item danger"
+        @click="onCtxDelete"
+      >
+        🗑 删除笔记
+      </button>
     </div>
   </div>
 </template>

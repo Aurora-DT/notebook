@@ -24,12 +24,10 @@ if (!gotLock) {
   })
 }
 
-let mainWindow: BrowserWindow | null = null
-
 async function bootstrap(): Promise<void> {
   registerIpc()
 
-  mainWindow = await createMainWindow()
+  await createMainWindow()
   // 启动时创建悬浮旗子小窗口（半插屏幕边缘）
   createBannerWindow()
   registerGlobalShortcuts()

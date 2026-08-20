@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mkdtempSync, existsSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const h = vi.hoisted(() => {
@@ -43,7 +42,7 @@ describe('store（文件存储基元）', () => {
   })
 
   it('损坏的 JSON 返回 fallback 而不是抛错', async () => {
-    const { readJson, writeJson } = await loadStore()
+    const { readJson } = await loadStore()
     const file = join(h.userData, 'bad.json')
     // 直接写入非法 JSON（绕过 writeJson 的 stringify）
     const { writeFileSync } = await import('node:fs')

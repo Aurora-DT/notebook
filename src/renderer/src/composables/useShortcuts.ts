@@ -4,7 +4,7 @@
  * - F11 全屏切换 / Esc 关闭弹层
  * - 编辑器内部按键（B/I/U、撤销重做等）由 TipTap 自身快捷键处理
  */
-import { onMounted, onBeforeUnmount } from 'vue'
+import { onBeforeUnmount } from 'vue'
 import { useNotesStore } from '../stores/notes'
 import { useUiStore } from '../stores/ui'
 import { useEditor } from './useEditor'
@@ -13,16 +13,6 @@ export function useShortcuts() {
   const notes = useNotesStore()
   const ui = useUiStore()
   const editor = useEditor()
-
-  function isEditableTarget(t: EventTarget | null): boolean {
-    const el = t as HTMLElement | null
-    if (!el) return false
-    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return true
-    if (el.isContentEditable) return true
-    // TipTap 的 contenteditable 容器
-    if (el.closest && el.closest('.ProseMirror')) return true
-    return false
-  }
 
   function onKey(e: KeyboardEvent): void {
     const ctrl = e.ctrlKey || e.metaKey

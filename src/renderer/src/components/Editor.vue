@@ -135,9 +135,21 @@ function onEditorMouseUp(): void {
 </script>
 
 <template>
-  <div class="editor-host-wrapper" style="flex: 1; min-height: 0; display: flex">
-    <div v-if="props.noteId" ref="host" class="editor-host tiptap-host" :style="{ flex: '1', fontSize: ui.fontSize + 'px' }" @mouseup="onEditorMouseUp" />
-    <div v-else class="empty-state">
+  <div
+    class="editor-host-wrapper"
+    style="flex: 1; min-height: 0; display: flex"
+  >
+    <div
+      v-if="props.noteId"
+      ref="host"
+      class="editor-host tiptap-host"
+      :style="{ flex: '1', fontSize: ui.fontSize + 'px' }"
+      @mouseup="onEditorMouseUp"
+    />
+    <div
+      v-else
+      class="empty-state"
+    >
       选择或新建一条笔记开始记录
     </div>
   </div>
