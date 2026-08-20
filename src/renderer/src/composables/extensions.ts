@@ -773,7 +773,7 @@ function openCropDialog(
     })
 
     // ===== 4 角调整大小 =====
-    selBox.querySelectorAll('.crop-handle').forEach((el) => {
+    selBox.querySelectorAll<HTMLElement>('.crop-handle').forEach((el) => {
       el.addEventListener('mousedown', (e: MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
