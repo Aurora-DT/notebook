@@ -128,8 +128,11 @@ export const useUiStore = defineStore('ui', () => {
   // 设置面板修改主题后即时生效（无需刷新）
   watch(theme, () => applyTheme())
 
-  async function loadConfig(): Promise<void> {
-    const cfg = await ipc.config.get()
+  /**
+   * 用一份完整配置同步本地镜像（启动加载与跨窗口广播共用）。
+   * 仅同步本 store 持有的渲染层字段，主题即时应用。
+   */
+  function syncConfig(cfg: AppConfig): void {
     alwaysOnTop.value = cfg.alwaysOnTop
     sidebarWidth.value = cfg.sidebarWidth
     sidebarCollapsed.value = cfg.sidebarCollapsed
@@ -140,6 +143,10 @@ export const useUiStore = defineStore('ui', () => {
     fontSize.value = cfg.fontSize
     autoSaveDelay.value = cfg.autoSaveDelay
     applyTheme()
+  }
+
+  async function loadConfig(): Promise<void> {
+    syncConfig(await ipc.config.get())
   }
 
   /**
@@ -250,6 +257,7 @@ export const useUiStore = defineStore('ui', () => {
     promptState,
     confirmState,
     loadConfig,
+    syncConfig,
     applyTheme,
     setConfig,
     toggleAlwaysOnTop,

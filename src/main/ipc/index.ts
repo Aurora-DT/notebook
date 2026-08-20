@@ -99,11 +99,17 @@ export function registerIpc(): void {
 
   // ===== 配置 =====
   ipcMain.handle(IPC.CONFIG_GET, async () => getConfig())
-  ipcMain.handle(IPC.CONFIG_SET, async (_e, patch: Partial<AppConfig>) => setConfig(patch))
+  ipcMain.handle(IPC.CONFIG_SET, async (_e, patch: Partial<AppConfig>) => {
+    const cfg = await setConfig(patch)
+    windowManager.broadcastConfig(cfg)
+    return cfg
+  })
   // 高频字段（如 sidebarWidth）防抖落盘
-  ipcMain.handle(IPC.CONFIG_SET_DEBOUNCED, async (_e, patch: Partial<AppConfig>) =>
-    setConfigDebounced(patch)
-  )
+  ipcMain.handle(IPC.CONFIG_SET_DEBOUNCED, async (_e, patch: Partial<AppConfig>) => {
+    const cfg = await setConfigDebounced(patch)
+    windowManager.broadcastConfig(cfg)
+    return cfg
+  })
 
   // ===== 窗口控制 =====
   ipcMain.handle(IPC.WIN_TOGGLE_TOP, async (e) => {

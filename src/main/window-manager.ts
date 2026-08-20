@@ -4,7 +4,7 @@
  * - 支持批量操作（全部置顶 / 全部收起）
  */
 import { BrowserWindow, BrowserWindowConstructorOptions } from 'electron'
-import { IPC, NoteChangePayload, NotebookChangePayload } from '@shared/types'
+import { IPC, AppConfig, NoteChangePayload, NotebookChangePayload } from '@shared/types'
 
 class WindowManager {
   private mainWindow: BrowserWindow | null = null
@@ -65,6 +65,16 @@ class WindowManager {
     }
     for (const win of this.noteWindows.values()) {
       if (!win.isDestroyed()) win.webContents.send(IPC.NOTEBOOK_BROADCAST, payload)
+    }
+  }
+
+  /** 广播配置变更到所有窗口（主题/字号/自动保存等即时生效） */
+  broadcastConfig(config: AppConfig): void {
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.webContents.send(IPC.CONFIG_BROADCAST, config)
+    }
+    for (const win of this.noteWindows.values()) {
+      if (!win.isDestroyed()) win.webContents.send(IPC.CONFIG_BROADCAST, config)
     }
   }
 

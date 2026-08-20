@@ -26,6 +26,7 @@ const noteWindowId = computed(() => route.value.params.id ?? null)
 
 let unsubConfirmClose: (() => void) | null = null
 let unsubFocusSearch: (() => void) | null = null
+let unsubConfig: (() => void) | null = null
 
 /** 关闭前确认：若有未保存内容，弹窗询问是否保存后退出 */
 async function handleConfirmClose(): Promise<void> {
@@ -58,12 +59,15 @@ onMounted(async () => {
   unsubFocusSearch = ipc.win.onFocusSearch(() => ui.focusSearch())
   // 监听主进程触发的「关闭前确认」
   unsubConfirmClose = ipc.win.onConfirmClose(handleConfirmClose)
+  // 监听主进程推送的配置变更（多窗口同步：主题/字号/自动保存等即时生效）
+  unsubConfig = ipc.config.onBroadcast((cfg) => ui.syncConfig(cfg))
   install()
 })
 
 onBeforeUnmount(() => {
   unsubFocusSearch?.()
   unsubConfirmClose?.()
+  unsubConfig?.()
 })
 </script>
 

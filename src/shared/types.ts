@@ -64,6 +64,7 @@ export const IPC = {
   CONFIG_GET: 'config:get',
   CONFIG_SET: 'config:set',
   CONFIG_SET_DEBOUNCED: 'config:set-debounced',
+  CONFIG_BROADCAST: 'config:broadcast',
   // 窗口
   WIN_TOGGLE_TOP: 'win:toggle-top',
   WIN_SET_TOP: 'win:set-top',

@@ -120,6 +120,7 @@
 - 各窗口状态独立（置顶、大小、位置），但共享同一份数据源
 - 关闭主窗口时可选择：退出应用 / 隐藏到托盘（独立笔记窗口不退出）
 - 多窗口间数据变更通过 IPC 实时同步（一窗口修改 → 其他窗口刷新）
+- 多窗口间配置变更通过 `config:broadcast` 实时同步（主题/字号/自动保存等即时生效）
 - 窗口管理器统一维护窗口列表，支持「全部置顶」「全部收起」等批量操作
 
 ### 2.3 后期可扩展功能（非本期）
@@ -210,7 +211,7 @@ vibecoding/
 - **自动保存**：渲染进程按 `editor.autoSaveDelay` 防抖（内容变更后重置计时）→ IPC → 主进程仓库防抖写入 JSON
 - **数据存储**：`app.getPath('userData')` 下建立 `notes.json` / `notebooks.json` / `config.json`（自封装，原子写入 tmp+rename）
 - **配置系统**：schema 驱动——`shared/config/schema.ts` 的 `configSchema` 是唯一事实来源，集中定义类型推导（`InferConfig`）、默认值、校验（`resolveConfig`）、版本迁移（`migrateConfig`）与 UI 元数据；高频字段（`sidebarWidth` 等 `track: true`）经 `config:set-debounced` IPC 防抖落盘；渲染层 `ui.ts` 以 `setConfigValue` 统一写入，设置面板 `Settings.vue` 按 schema 自动生成表单
-- **多窗口**：主进程维护 `Map<noteId, BrowserWindow>`，笔记变更后通过 `webContents.send()` 向所有打开该笔记的窗口广播更新
+- **多窗口**：主进程维护 `Map<noteId, BrowserWindow>`，笔记变更后通过 `webContents.send()` 向所有打开该笔记的窗口广播更新；配置写入（`config:set` / `config:set-debounced`）后经 `config:broadcast` 广播到全部窗口，渲染层 `ui.ts` 以 `syncConfig` 同步镜像（主题/字号/自动保存即时生效）
 - **编辑器集成**：TipTap（ProseMirror）在 `Editor.vue` 中按 `noteId` 创建/复用实例，自定义扩展（字号/行距/多列表样式/三态任务项/图片块/查找替换）
 - **状态管理**：Pinia 管理 UI 状态（侧边栏、置顶、当前笔记、设置面板等），配置镜像状态（主题/字号/自动保存间隔）由 `ui.ts` 从主进程加载并即时生效，IPC 数据通过 service 层注入 store
 
@@ -297,5 +298,5 @@ npm run format       # 代码格式化
 
 ---
 
-> 文档版本：v0.5（按源码校准：配置系统重构为 schema 驱动——`shared/config/` 单一事实来源、`config:set-debounced` 防抖写入、设置面板 `Settings.vue`、自动保存改读 `editor.autoSaveDelay` 防抖）
+> 文档版本：v0.6（按源码校准：新增多窗口配置同步——配置写入后主进程经 `config:broadcast` 广播到全部窗口，渲染层 `ui.ts` 以 `syncConfig` 同步镜像即时生效；含 schema 驱动配置系统、`config:set-debounced` 防抖写入、设置面板 `Settings.vue`、自动保存读 `editor.autoSaveDelay` 防抖）
 > 更新日期：2026-08-20

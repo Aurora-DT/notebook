@@ -42,7 +42,12 @@ const api = {
     set: (patch: Partial<AppConfig>): Promise<AppConfig> =>
       ipcRenderer.invoke(IPC.CONFIG_SET, patch),
     setDebounced: (patch: Partial<AppConfig>): Promise<AppConfig> =>
-      ipcRenderer.invoke(IPC.CONFIG_SET_DEBOUNCED, patch)
+      ipcRenderer.invoke(IPC.CONFIG_SET_DEBOUNCED, patch),
+    onBroadcast: (cb: (config: AppConfig) => void): (() => void) => {
+      const handler = (_e: unknown, config: AppConfig) => cb(config)
+      ipcRenderer.on(IPC.CONFIG_BROADCAST, handler as any)
+      return () => ipcRenderer.removeListener(IPC.CONFIG_BROADCAST, handler as any)
+    }
   },
   // ===== 窗口控制 =====
   win: {

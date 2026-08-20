@@ -17,6 +17,7 @@ interface NotepadApi {
     get: () => Promise<AppConfig>
     set: (patch: Partial<AppConfig>) => Promise<AppConfig>
     setDebounced: (patch: Partial<AppConfig>) => Promise<AppConfig>
+    onBroadcast: (cb: (config: AppConfig) => void) => () => void
   }
   win: {
     toggleTop: () => Promise<boolean>
