@@ -40,15 +40,15 @@ const api = {
   config: {
     get: (): Promise<AppConfig> => ipcRenderer.invoke(IPC.CONFIG_GET),
     set: (patch: Partial<AppConfig>): Promise<AppConfig> =>
-      ipcRenderer.invoke(IPC.CONFIG_SET, patch)
+      ipcRenderer.invoke(IPC.CONFIG_SET, patch),
+    setDebounced: (patch: Partial<AppConfig>): Promise<AppConfig> =>
+      ipcRenderer.invoke(IPC.CONFIG_SET_DEBOUNCED, patch)
   },
   // ===== 窗口控制 =====
   win: {
     toggleTop: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_TOGGLE_TOP),
     setTop: (value: boolean): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_SET_TOP, value),
     toggleSidebar: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_TOGGLE_SIDEBAR),
-    setSidebar: (patch: Partial<AppConfig>): Promise<AppConfig> =>
-      ipcRenderer.invoke(IPC.WIN_SET_SIDEBAR, patch),
     openNoteWindow: (noteId: string): Promise<boolean> =>
       ipcRenderer.invoke(IPC.WIN_OPEN_NOTE, noteId),
     closeNoteWindow: (noteId: string): Promise<boolean> =>

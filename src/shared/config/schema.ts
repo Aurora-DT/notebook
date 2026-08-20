@@ -1,0 +1,194 @@
+/**
+ * 配置 Schema（单一事实来源）
+ * - 一份 schema 同时产出：类型、默认值、校验规则、分组、防抖标识、UI 表单元数据
+ * - 主进程 ConfigManager 读盘 → resolveConfig（校验 + 补默认 + 丢弃未知字段 + 版本迁移）
+ */
+import type { ConfigField, ConfigSchema, InferConfig, WindowBounds } from './types'
+
+/** 当前配置结构版本（存于 config.json 的 version 字段） */
+export const CONFIG_VERSION = 1
+
+/**
+ * 版本迁移表：key 为目标版本号，value 为迁移函数。
+ * 未来变更配置结构时，追加一条即可，resolveConfig 会按版本逐级迁移。
+ */
+const migrations: {
+  toVersion: number
+  migrate: (raw: Record<string, unknown>) => Record<string, unknown>
+}[] = []
+
+export const configSchema = {
+  appearance: {
+    theme: {
+      type: 'enum',
+      options: ['light', 'dark', 'system'] as const,
+      default: 'system',
+      label: '主题',
+      optionLabels: { light: '浅色', dark: '深色', system: '跟随系统' }
+    }
+  },
+  editor: {
+    autoSaveDelay: {
+      type: 'number',
+      default: 2000,
+      min: 500,
+      max: 600000,
+      label: '自动保存间隔',
+      description: '编辑内容后多久自动落盘一次（毫秒）'
+    },
+    fontSize: {
+      type: 'number',
+      default: 15,
+      min: 12,
+      max: 28,
+      label: '编辑区字号',
+      description: '编辑区基础字号（像素）'
+    }
+  },
+  window: {
+    alwaysOnTop: {
+      type: 'boolean',
+      default: false,
+      label: '窗口置顶'
+    },
+    windowBounds: {
+      type: 'bounds',
+      default: undefined,
+      mainOnly: true,
+      track: true,
+      label: '窗口尺寸'
+    }
+  },
+  sidebar: {
+    sidebarWidth: {
+      type: 'number',
+      default: 220,
+      min: 108,
+      max: 360,
+      track: true,
+      label: '侧边栏宽度',
+      description: '侧边栏宽度（像素）'
+    },
+    sidebarCollapsed: {
+      type: 'boolean',
+      default: false,
+      label: '收缩侧边栏'
+    },
+    sidebarView: {
+      type: 'enum',
+      options: ['notebooks', 'notes'] as const,
+      default: 'notebooks',
+      label: '侧边栏视图',
+      optionLabels: { notebooks: '笔记本列表', notes: '笔记列表' }
+    },
+    noteSortField: {
+      type: 'enum',
+      options: ['updatedAt', 'createdAt', 'title'] as const,
+      default: 'updatedAt',
+      label: '排序字段',
+      optionLabels: { updatedAt: '更新时间', createdAt: '创建时间', title: '标题' }
+    },
+    noteSortOrder: {
+      type: 'enum',
+      options: ['asc', 'desc'] as const,
+      default: 'desc',
+      label: '排序方向',
+      optionLabels: { asc: '升序', desc: '降序' }
+    }
+  }
+} satisfies ConfigSchema
+
+/** 由 schema 推导的扁平配置类型 */
+export type AppConfig = InferConfig<typeof configSchema>
+
+/** 分组显示名（设置面板小节标题） */
+export const GROUP_LABELS: Record<string, string> = {
+  appearance: '外观',
+  editor: '编辑器',
+  window: '窗口',
+  sidebar: '侧边栏'
+}
+
+/** 依据 schema 生成全默认配置 */
+export function getDefaultConfig(): AppConfig {
+  const out: Record<string, unknown> = {}
+  for (const group of Object.values(configSchema)) {
+    for (const [key, field] of Object.entries(group)) {
+      out[key] = field.default
+    }
+  }
+  return out as AppConfig
+}
+
+/** 版本迁移：从磁盘原始对象逐级迁移到当前版本 */
+export function migrateConfig(raw: unknown): Record<string, unknown> {
+  const source = raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>) } : {}
+  const version = typeof source.version === 'number' ? source.version : 0
+  let data = source
+  let v = version
+  while (v < CONFIG_VERSION) {
+    const step = migrations.find((m) => m.toVersion === v + 1)
+    if (!step) break
+    data = step.migrate(data)
+    v = step.toVersion
+  }
+  return { ...data, version: CONFIG_VERSION }
+}
+
+/**
+ * 唯一入口：读盘/写入前的规范化
+ * - 版本迁移
+ * - 丢弃未知字段（只保留 schema 中的 key）
+ * - 缺省补默认值
+ * - 按 schema 校验（number 取 min/max 裁剪；enum 必须命中选项；bounds 校验形状）
+ */
+export function resolveConfig(raw: unknown): AppConfig {
+  const data = migrateConfig(raw)
+  const out: Record<string, unknown> = {}
+  for (const group of Object.values(configSchema)) {
+    for (const [key, field] of Object.entries(group)) {
+      out[key] = validateField(field, data[key])
+    }
+  }
+  return out as AppConfig
+}
+
+function validateField(field: ConfigField, value: unknown): unknown {
+  switch (field.type) {
+    case 'number': {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        const min = field.min ?? -Infinity
+        const max = field.max ?? Infinity
+        return Math.min(max, Math.max(min, value))
+      }
+      return field.default
+    }
+    case 'boolean':
+      return typeof value === 'boolean' ? value : field.default
+    case 'string':
+      return typeof value === 'string' ? value : field.default
+    case 'enum': {
+      const options = field.options ?? []
+      return typeof value === 'string' && options.includes(value) ? value : field.default
+    }
+    case 'bounds':
+      return isBounds(value) ? value : field.default
+    default:
+      return field.default
+  }
+}
+
+function isBounds(value: unknown): value is WindowBounds {
+  if (!value || typeof value !== 'object') return false
+  const b = value as Record<string, unknown>
+  return typeof b.width === 'number' && typeof b.height === 'number'
+}
+
+/** 字段是否标记为高频（track）——渲染层写入时决定是否走防抖 */
+export function isTrackedKey(key: string): boolean {
+  for (const group of Object.values(configSchema)) {
+    const field = (group as Record<string, ConfigField>)[key]
+    if (field) return field.track === true
+  }
+  return false
+}

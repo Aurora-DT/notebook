@@ -257,6 +257,8 @@ async function onInsertImage(): Promise<void> {
       </button>
       <button title="插入图片（从本地选择）" @click="onInsertImage">🖼️ 图片</button>
       <button title="在新窗口打开" @click="onPopOut">⤴ 弹出</button>
+      <span class="toolbar-divider" />
+      <button title="设置 (Ctrl+,)" @click="ui.openSettings">⚙ 设置</button>
     </div>
 
     <!-- 二级次级菜单栏：展开时出现在主菜单栏下方，样式与主菜单一致 -->

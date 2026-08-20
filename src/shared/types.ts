@@ -1,6 +1,11 @@
 /**
  * 主进程 / 渲染进程 / preload 共享的类型定义
  */
+import { configSchema, getDefaultConfig } from './config/schema'
+import type { InferConfig } from './config/types'
+import type { WindowBounds } from './config/types'
+
+export type { WindowBounds } from './config/types'
 
 export interface Note {
   id: string
@@ -31,39 +36,14 @@ export type NoteSortField = 'updatedAt' | 'createdAt' | 'title'
 /** 笔记列表排序方向 */
 export type NoteSortOrder = 'asc' | 'desc'
 
-export interface AppConfig {
-  /** 窗口置顶状态 */
-  alwaysOnTop: boolean
-  /** 侧边栏宽度（px） */
-  sidebarWidth: number
-  /** 侧边栏是否收缩（仅图标条） */
-  sidebarCollapsed: boolean
-  /** 自动保存延迟（ms） */
-  autoSaveDelay: number
-  /** 主题：light / dark / system */
-  theme: 'light' | 'dark' | 'system'
-  /** 窗口尺寸 */
-  windowBounds?: { width: number; height: number; x?: number; y?: number }
-  /** 当前激活的笔记本 ID */
-  currentNotebookId?: string
-  /** 侧边栏当前视图模式 */
-  sidebarView: SidebarView
-  /** 笔记列表排序字段 */
-  noteSortField?: NoteSortField
-  /** 笔记列表排序方向 */
-  noteSortOrder?: NoteSortOrder
-}
+/**
+ * 应用配置类型：从 configSchema 推导（单一事实来源）
+ * @see src/shared/config/schema.ts
+ */
+export type AppConfig = InferConfig<typeof configSchema>
 
-export const DEFAULT_CONFIG: AppConfig = {
-  alwaysOnTop: false,
-  sidebarWidth: 220,
-  sidebarCollapsed: false,
-  autoSaveDelay: 2000,
-  theme: 'system',
-  sidebarView: 'notebooks',
-  noteSortField: 'updatedAt',
-  noteSortOrder: 'desc'
-}
+/** 全默认配置（从 schema 推导） */
+export const DEFAULT_CONFIG: AppConfig = getDefaultConfig()
 
 /** IPC 通道名常量 */
 export const IPC = {
@@ -84,11 +64,11 @@ export const IPC = {
   // 配置
   CONFIG_GET: 'config:get',
   CONFIG_SET: 'config:set',
+  CONFIG_SET_DEBOUNCED: 'config:set-debounced',
   // 窗口
   WIN_TOGGLE_TOP: 'win:toggle-top',
   WIN_SET_TOP: 'win:set-top',
   WIN_TOGGLE_SIDEBAR: 'win:toggle-sidebar',
-  WIN_SET_SIDEBAR: 'win:set-sidebar',
   WIN_OPEN_NOTE: 'win:open-note',
   WIN_CLOSE_NOTE: 'win:close-note',
   WIN_FOCUS_SEARCH: 'win:focus-search',

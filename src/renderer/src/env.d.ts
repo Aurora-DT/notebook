@@ -16,12 +16,12 @@ interface NotepadApi {
   config: {
     get: () => Promise<AppConfig>
     set: (patch: Partial<AppConfig>) => Promise<AppConfig>
+    setDebounced: (patch: Partial<AppConfig>) => Promise<AppConfig>
   }
   win: {
     toggleTop: () => Promise<boolean>
     setTop: (value: boolean) => Promise<boolean>
     toggleSidebar: () => Promise<boolean>
-    setSidebar: (patch: Partial<AppConfig>) => Promise<AppConfig>
     openNoteWindow: (noteId: string) => Promise<boolean>
     closeNoteWindow: (noteId: string) => Promise<boolean>
     onFocusSearch: (cb: () => void) => () => void

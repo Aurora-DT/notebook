@@ -1,0 +1,346 @@
+<script setup lang="ts">
+/**
+ * 设置面板：右侧抽屉，根据 configSchema 自动生成表单
+ * - 仅渲染非 mainOnly 字段
+ * - 顶部搜索框可过滤分组/字段名
+ * - 修改即时生效（通过 ui.setConfig 统一写入）
+ */
+import { ref, computed } from 'vue'
+import { useUiStore } from '../stores/ui'
+import { configSchema, GROUP_LABELS } from '@shared/config/schema'
+import type { AppConfig } from '@shared/types'
+
+const ui = useUiStore()
+
+const searchQuery = ref('')
+
+/** store 中所有配置镜像值的扁平映射（key → 当前值） */
+const valueMap = computed<Record<string, unknown>>(() => ({
+  theme: ui.theme,
+  alwaysOnTop: ui.alwaysOnTop,
+  sidebarWidth: ui.sidebarWidth,
+  sidebarCollapsed: ui.sidebarCollapsed,
+  sidebarView: ui.sidebarView,
+  noteSortField: ui.noteSortField,
+  noteSortOrder: ui.noteSortOrder,
+  fontSize: ui.fontSize,
+  autoSaveDelay: ui.autoSaveDelay
+}))
+
+function getValue(key: string): unknown {
+  return valueMap.value[key]
+}
+
+/** 过滤后的分组列表 */
+const filteredGroups = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return Object.entries(configSchema)
+    .map(([groupKey, fields]) => {
+      const groupLabel = GROUP_LABELS[groupKey] ?? groupKey
+      const entries = Object.entries(fields).filter(([key, field]) => {
+        if (field.mainOnly) return false
+        if (!q) return true
+        const label = (field.label ?? key).toLowerCase()
+        return label.includes(q) || groupLabel.toLowerCase().includes(q)
+      })
+      return { key: groupKey, label: groupLabel, entries }
+    })
+    .filter((g) => g.entries.length > 0)
+})
+
+/** 通用字段值更新 */
+function setValue(key: string, value: unknown): void {
+  ui.setConfig({ [key]: value } as Partial<AppConfig>)
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <Transition name="settings-fade">
+      <div v-if="ui.settingsOpen" class="settings-overlay" @click.self="ui.closeSettings">
+        <Transition name="settings-slide" appear>
+          <div v-if="ui.settingsOpen" class="settings-drawer">
+            <div class="settings-header">
+              <h2>设置</h2>
+              <button class="settings-close" @click="ui.closeSettings" title="关闭 (Esc)">✕</button>
+            </div>
+
+            <div class="settings-search">
+              <input v-model="searchQuery" placeholder="搜索设置..." />
+            </div>
+
+            <div class="settings-body">
+              <div v-for="group in filteredGroups" :key="group.key" class="settings-group">
+                <h3 class="settings-group-title">{{ group.label }}</h3>
+                <div
+                  v-for="[key, field] in group.entries"
+                  :key="key"
+                  class="settings-field"
+                >
+                  <div class="settings-field-label">
+                    <span class="settings-field-name">{{ field.label ?? key }}</span>
+                    <span v-if="field.description" class="settings-field-desc">
+                      {{ field.description }}
+                    </span>
+                  </div>
+
+                  <!-- boolean：开关 -->
+                  <button
+                    v-if="field.type === 'boolean'"
+                    class="settings-toggle"
+                    :class="{ active: getValue(key) === true }"
+                    @click="setValue(key, !getValue(key))"
+                    :aria-pressed="getValue(key) === true"
+                  >
+                    <span class="toggle-track">
+                      <span class="toggle-thumb" />
+                    </span>
+                  </button>
+
+                  <!-- number：数值输入 -->
+                  <input
+                    v-else-if="field.type === 'number'"
+                    class="settings-number-input"
+                    type="number"
+                    :value="getValue(key)"
+                    :min="field.min"
+                    :max="field.max"
+                    @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
+                  />
+
+                  <!-- enum：下拉选择 -->
+                  <select
+                    v-else-if="field.type === 'enum'"
+                    class="settings-select"
+                    :value="getValue(key)"
+                    @change="setValue(key, ($event.target as HTMLSelectElement).value)"
+                  >
+                    <option v-for="opt in field.options" :key="opt" :value="opt">
+                      {{ field.optionLabels?.[opt] ?? opt }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div v-if="filteredGroups.length === 0" class="settings-empty">
+                无匹配的设置项
+              </div>
+            </div>
+          </div>
+        </Transition>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<style scoped>
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.settings-drawer {
+  width: 340px;
+  max-width: 90vw;
+  height: 100%;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.settings-header h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+.settings-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+}
+.settings-close:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.settings-search {
+  padding: 8px 16px;
+  flex-shrink: 0;
+}
+.settings-search input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.settings-search input:focus {
+  border-color: var(--accent);
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.settings-group {
+  padding: 0 16px;
+  margin-bottom: 4px;
+}
+.settings-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin: 12px 0 8px;
+}
+
+.settings-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  gap: 12px;
+}
+.settings-field + .settings-field {
+  border-top: 1px solid var(--border);
+}
+
+.settings-field-label {
+  flex: 1;
+  min-width: 0;
+}
+.settings-field-name {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.settings-field-desc {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Toggle switch */
+.settings-toggle {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.toggle-track {
+  display: block;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bg-active);
+  position: relative;
+  transition: background 0.2s;
+}
+.active .toggle-track {
+  background: var(--accent);
+}
+.toggle-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+}
+.active .toggle-thumb {
+  transform: translateX(16px);
+}
+
+/* Number input */
+.settings-number-input {
+  width: 90px;
+  text-align: center;
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.settings-number-input:focus {
+  border-color: var(--accent);
+}
+
+/* Select */
+.settings-select {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  max-width: 140px;
+}
+.settings-select:focus {
+  border-color: var(--accent);
+}
+
+.settings-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Transition */
+.settings-fade-enter-active,
+.settings-fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.settings-fade-enter-from,
+.settings-fade-leave-to {
+  opacity: 0;
+}
+
+.settings-slide-enter-active,
+.settings-slide-leave-active {
+  transition: transform 0.2s ease;
+}
+.settings-slide-enter-from,
+.settings-slide-leave-to {
+  transform: translateX(100%);
+}
+</style>

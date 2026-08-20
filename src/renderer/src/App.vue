@@ -11,6 +11,7 @@ import StatusBar from './components/StatusBar.vue'
 import SearchPanel from './components/SearchPanel.vue'
 import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import Settings from './components/Settings.vue'
 import { useShortcuts } from './composables/useShortcuts'
 import { ipc } from './services/ipc'
 
@@ -84,5 +85,7 @@ onBeforeUnmount(() => {
     <PromptDialog />
     <!-- 全局自定义 confirm 对话框 -->
     <ConfirmDialog />
+    <!-- 设置面板抽屉 -->
+    <Settings />
   </div>
 </template>

@@ -100,6 +100,10 @@ export function registerIpc(): void {
   // ===== 配置 =====
   ipcMain.handle(IPC.CONFIG_GET, async () => getConfig())
   ipcMain.handle(IPC.CONFIG_SET, async (_e, patch: Partial<AppConfig>) => setConfig(patch))
+  // 高频字段（如 sidebarWidth）防抖落盘
+  ipcMain.handle(IPC.CONFIG_SET_DEBOUNCED, async (_e, patch: Partial<AppConfig>) =>
+    setConfigDebounced(patch)
+  )
 
   // ===== 窗口控制 =====
   ipcMain.handle(IPC.WIN_TOGGLE_TOP, async (e) => {
@@ -124,12 +128,6 @@ export function registerIpc(): void {
     const next = !cfg.sidebarCollapsed
     await setConfig({ sidebarCollapsed: next })
     return next
-  })
-
-  ipcMain.handle(IPC.WIN_SET_SIDEBAR, async (_e, patch: Partial<AppConfig>) => {
-    // 高频拖拽：防抖写入
-    const cfg = await setConfigDebounced(patch)
-    return cfg
   })
 
   ipcMain.handle(IPC.WIN_OPEN_NOTE, async (_e, noteId: string) => {

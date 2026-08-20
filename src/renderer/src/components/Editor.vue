@@ -6,6 +6,7 @@ import Underline from '@tiptap/extension-underline'
 import Placeholder from '@tiptap/extension-placeholder'
 import TaskList from '@tiptap/extension-task-list'
 import { useNotesStore } from '../stores/notes'
+import { useUiStore } from '../stores/ui'
 import { useEditor } from '../composables/useEditor'
 import { useAutoSave } from '../composables/useAutoSave'
 import { ipc } from '../services/ipc'
@@ -17,6 +18,7 @@ const props = defineProps<{ noteId: string | null }>()
 const host = ref<HTMLDivElement | null>(null)
 const editorCtl = useEditor()
 const notes = useNotesStore()
+const ui = useUiStore()
 const autosave = useAutoSave()
 
 let editor: Editor | null = null
@@ -134,7 +136,7 @@ function onEditorMouseUp(): void {
 
 <template>
   <div class="editor-host-wrapper" style="flex: 1; min-height: 0; display: flex">
-    <div v-if="props.noteId" ref="host" class="editor-host tiptap-host" style="flex: 1" @mouseup="onEditorMouseUp" />
+    <div v-if="props.noteId" ref="host" class="editor-host tiptap-host" :style="{ flex: '1', fontSize: ui.fontSize + 'px' }" @mouseup="onEditorMouseUp" />
     <div v-else class="empty-state">
       选择或新建一条笔记开始记录
     </div>

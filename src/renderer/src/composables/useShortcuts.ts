@@ -74,10 +74,10 @@ export function useShortcuts() {
       return
     }
 
-    // Ctrl+,：打开设置（MVP 暂以提示代替）
+    // Ctrl+,：打开设置面板
     if (ctrl && e.key === ',') {
       e.preventDefault()
-      alert('设置面板将在阶段 3 推出')
+      ui.openSettings()
       return
     }
 
@@ -91,6 +91,10 @@ export function useShortcuts() {
 
     // Esc：关闭弹层
     if (e.key === 'Escape') {
+      if (ui.settingsOpen) {
+        ui.closeSettings()
+        return
+      }
       if (ui.searchOpen) {
         ui.searchOpen = false
         editor.closeSearch()

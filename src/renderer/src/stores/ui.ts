@@ -1,13 +1,17 @@
 /**
- * UI 状态：置顶、侧边栏宽度/收缩、主题、查找面板、侧边栏视图模式、自定义 prompt 对话框
+ * UI 状态：置顶、侧边栏宽度/收缩、主题、查找面板、侧边栏视图模式、自定义 prompt 对话框、设置面板
+ * - 配置相关的响应式状态是主进程配置在渲染层的本地镜像，启动时 loadConfig 灌入
+ * - 所有写操作统一走 setConfigValue：track 字段自动走 config:set-debounced，其余立即写
  */
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { ipc } from '../services/ipc'
 import { AppConfig, SidebarView, NoteSortField, NoteSortOrder } from '@shared/types'
+import { configSchema, isTrackedKey } from '@shared/config/schema'
 
-const SIDEBAR_MIN = 48
-const SIDEBAR_MAX = 360
+// 从 schema 推导侧边栏宽度边界（取代 SIDEBAR_MIN/MAX 魔法值）
+const SIDEBAR_MIN = configSchema.sidebar.sidebarWidth.min ?? 108
+const SIDEBAR_MAX = configSchema.sidebar.sidebarWidth.max ?? 360
 
 export const useUiStore = defineStore('ui', () => {
   const alwaysOnTop = ref(false)
@@ -21,6 +25,12 @@ export const useUiStore = defineStore('ui', () => {
   const noteSortField = ref<NoteSortField>('updatedAt')
   /** 笔记列表排序方向 */
   const noteSortOrder = ref<NoteSortOrder>('desc')
+  /** 编辑区字号（schema 默认 15px） */
+  const fontSize = ref(15)
+  /** 自动保存间隔（毫秒） */
+  const autoSaveDelay = ref(2000)
+  /** 设置面板抽屉 */
+  const settingsOpen = ref(false)
 
   /** 自定义 prompt 对话框状态（Electron 中原生 prompt 被禁用） */
   const promptState = ref<{
@@ -105,6 +115,19 @@ export const useUiStore = defineStore('ui', () => {
     if (resolve) resolve(value)
   }
 
+  /** 主题：切换时立即应用到根元素 */
+  function applyTheme(): void {
+    const root = document.documentElement
+    if (theme.value === 'system') {
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      root.setAttribute('data-theme', dark ? 'dark' : 'light')
+    } else {
+      root.setAttribute('data-theme', theme.value)
+    }
+  }
+  // 设置面板修改主题后即时生效（无需刷新）
+  watch(theme, () => applyTheme())
+
   async function loadConfig(): Promise<void> {
     const cfg = await ipc.config.get()
     alwaysOnTop.value = cfg.alwaysOnTop
@@ -114,7 +137,39 @@ export const useUiStore = defineStore('ui', () => {
     sidebarView.value = cfg.sidebarView ?? 'notebooks'
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
+    fontSize.value = cfg.fontSize
+    autoSaveDelay.value = cfg.autoSaveDelay
     applyTheme()
+  }
+
+  /**
+   * 配置写入入口：track 字段（如 sidebarWidth）走防抖，其余立即写。
+   * 所有配置变更必须经过此函数，保证主进程持有唯一 truth。
+   */
+  async function setConfigValue(patch: Partial<AppConfig>): Promise<void> {
+    const tracked = (Object.keys(patch) as string[]).some((k) => isTrackedKey(k))
+    if (tracked) {
+      await ipc.config.setDebounced(patch)
+    } else {
+      await ipc.config.set(patch)
+    }
+  }
+
+  /**
+   * 设置面板统一写入：先同步本地镜像（即时生效），再持久化。
+   * 仅处理本 store 持有的配置字段。
+   */
+  async function setConfig(patch: Partial<AppConfig>): Promise<void> {
+    if ('theme' in patch) theme.value = patch.theme!
+    if ('alwaysOnTop' in patch) alwaysOnTop.value = patch.alwaysOnTop!
+    if ('sidebarWidth' in patch) sidebarWidth.value = patch.sidebarWidth!
+    if ('sidebarCollapsed' in patch) sidebarCollapsed.value = patch.sidebarCollapsed!
+    if ('sidebarView' in patch) sidebarView.value = patch.sidebarView!
+    if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
+    if ('noteSortOrder' in patch) noteSortOrder.value = patch.noteSortOrder!
+    if ('fontSize' in patch) fontSize.value = patch.fontSize!
+    if ('autoSaveDelay' in patch) autoSaveDelay.value = patch.autoSaveDelay!
+    await setConfigValue(patch)
   }
 
   /**
@@ -129,20 +184,10 @@ export const useUiStore = defineStore('ui', () => {
       noteSortOrder.value = 'desc'
     }
     noteSortField.value = field
-    await ipc.config.set({
+    await setConfigValue({
       noteSortField: noteSortField.value,
       noteSortOrder: noteSortOrder.value
     })
-  }
-
-  function applyTheme(): void {
-    const root = document.documentElement
-    if (theme.value === 'system') {
-      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      root.setAttribute('data-theme', dark ? 'dark' : 'light')
-    } else {
-      root.setAttribute('data-theme', theme.value)
-    }
   }
 
   async function toggleAlwaysOnTop(): Promise<void> {
@@ -156,23 +201,22 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   async function setSidebarWidth(px: number): Promise<void> {
-    const clamped = Math.max(SIDEBAR_MIN + 60, Math.min(SIDEBAR_MAX, Math.round(px)))
+    const clamped = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(px)))
     sidebarWidth.value = clamped
-    // 高频拖拽：本地立即更新 + IPC 防抖落盘
-    // 主进程 WIN_SET_SIDEBAR 改为防抖写入
-    await ipc.win.setSidebar({ sidebarWidth: clamped })
+    // 高频拖拽：本地立即更新 + IPC 防抖落盘（track 字段）
+    await setConfigValue({ sidebarWidth: clamped })
   }
 
   /** 切换到笔记本列表（主级） */
   async function showNotebooksView(): Promise<void> {
     sidebarView.value = 'notebooks'
-    await ipc.config.set({ sidebarView: 'notebooks' })
+    await setConfigValue({ sidebarView: 'notebooks' })
   }
 
   /** 切换到笔记列表（次级） */
   async function showNotesView(): Promise<void> {
     sidebarView.value = 'notes'
-    await ipc.config.set({ sidebarView: 'notes' })
+    await setConfigValue({ sidebarView: 'notes' })
   }
 
   function toggleSearch(): void {
@@ -181,6 +225,14 @@ export const useUiStore = defineStore('ui', () => {
 
   function focusSearch(): void {
     searchOpen.value = true
+  }
+
+  function openSettings(): void {
+    settingsOpen.value = true
+  }
+
+  function closeSettings(): void {
+    settingsOpen.value = false
   }
 
   return {
@@ -192,12 +244,14 @@ export const useUiStore = defineStore('ui', () => {
     sidebarView,
     noteSortField,
     noteSortOrder,
+    fontSize,
+    autoSaveDelay,
+    settingsOpen,
     promptState,
     confirmState,
-    SIDEBAR_MIN,
-    SIDEBAR_MAX,
     loadConfig,
     applyTheme,
+    setConfig,
     toggleAlwaysOnTop,
     toggleSidebar,
     setSidebarWidth,
@@ -206,6 +260,8 @@ export const useUiStore = defineStore('ui', () => {
     setNoteSort,
     toggleSearch,
     focusSearch,
+    openSettings,
+    closeSettings,
     prompt,
     resolvePrompt,
     cancelPrompt,

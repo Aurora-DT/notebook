@@ -24,12 +24,12 @@ type NotepadApi = {
   config: {
     get: () => Promise<AppConfig>
     set: (patch: Partial<AppConfig>) => Promise<AppConfig>
+    setDebounced: (patch: Partial<AppConfig>) => Promise<AppConfig>
   }
   win: {
     toggleTop: () => Promise<boolean>
     setTop: (value: boolean) => Promise<boolean>
     toggleSidebar: () => Promise<boolean>
-    setSidebar: (patch: Partial<AppConfig>) => Promise<AppConfig>
     openNoteWindow: (noteId: string) => Promise<boolean>
     closeNoteWindow: (noteId: string) => Promise<boolean>
     onFocusSearch: (cb: () => void) => () => void
@@ -74,13 +74,13 @@ export const ipc = {
   },
   config: {
     get: () => getApi().config.get(),
-    set: (patch: Partial<AppConfig>) => getApi().config.set(patch)
+    set: (patch: Partial<AppConfig>) => getApi().config.set(patch),
+    setDebounced: (patch: Partial<AppConfig>) => getApi().config.setDebounced(patch)
   },
   win: {
     toggleTop: () => getApi().win.toggleTop(),
     setTop: (v: boolean) => getApi().win.setTop(v),
     toggleSidebar: () => getApi().win.toggleSidebar(),
-    setSidebar: (patch: Partial<AppConfig>) => getApi().win.setSidebar(patch),
     openNoteWindow: (id: string) => getApi().win.openNoteWindow(id),
     closeNoteWindow: (id: string) => getApi().win.closeNoteWindow(id),
     onFocusSearch: (cb: () => void) => getApi().win.onFocusSearch(cb),
