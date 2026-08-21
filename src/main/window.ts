@@ -36,6 +36,13 @@ export async function createMainWindow(): Promise<BrowserWindow> {
   // 按配置决定置顶（仅作用于主窗口自身）
   win.setAlwaysOnTop(config.alwaysOnTop)
 
+  // 允许渲染进程枚举系统字体（设置面板「更多字体」使用 queryLocalFonts）
+  const ses = win.webContents.session
+  ses.setPermissionCheckHandler((wc, permission) => permission === 'font-access')
+  ses.setPermissionRequestHandler((wc, permission, callback) =>
+    callback(permission === 'font-access')
+  )
+
   win.on('ready-to-show', () => {
     win.show()
   })

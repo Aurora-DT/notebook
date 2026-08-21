@@ -27,6 +27,8 @@ export function useAutoSave() {
 
   function onContentChange(id: string, content: string): void {
     notes.saveStatus = 'unsaved'
+    // 自动保存关闭：不调度定时保存（内容会在切换笔记/退出时落盘）
+    if (!ui.autoSave) return
     pending = { id, content }
     // 每次变更重置计时：停止输入 autoSaveDelay 毫秒后自动保存
     if (timer) clearTimeout(timer)

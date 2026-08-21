@@ -6,6 +6,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { ipc } from '../services/ipc'
 import { Note, Notebook, NoteChangePayload, NotebookChangePayload } from '@shared/types'
+import { useUiStore } from './ui'
 import { titleFromContent } from '../utils'
 
 export type SaveStatus = 'saved' | 'saving' | 'unsaved'
@@ -182,7 +183,8 @@ export const useNotesStore = defineStore('notes', () => {
     // 为避免误覆盖自定义标题，找不到时也不重生成标题（DB 中已有权威值）
     const existing = list.value.find((n) => n.id === id)
     const patch: Partial<Note> = { content }
-    if (existing && !existing.titleCustom) {
+    // 「自动生成标题」开启时，若非自定义标题则按内容重生成；关闭后保留成稿标题
+    if (existing && !existing.titleCustom && useUiStore().autoTitle) {
       patch.title = titleFromContent(content)
     }
     await ipc.note.update(id, patch)

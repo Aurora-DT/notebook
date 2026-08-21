@@ -58,6 +58,55 @@ export const configSchema = {
       track: true,
       label: '编辑区字号',
       description: '编辑区基础字号（像素）'
+    },
+    showLineNumbers: {
+      type: 'boolean',
+      default: false,
+      label: '显示行号',
+      description: '在文本左侧显示行号'
+    },
+    fontFamily: {
+      type: 'enum',
+      options: ['mono', 'system', 'sans', 'serif'] as const,
+      default: 'mono',
+      label: '编辑区字体',
+      optionLabels: { mono: '等宽', system: '系统默认', sans: '无衬线', serif: '衬线' }
+    },
+    customFont: {
+      type: 'string',
+      default: '',
+      mainOnly: true,
+      label: '自定义字体',
+      description: '系统字体全名（由设置面板「更多字体」选择后填充；非空时优先于上方字体预设）'
+    },
+    showWordCount: {
+      type: 'boolean',
+      default: true,
+      label: '状态栏显示字数',
+      description: '在底部状态栏显示字数与行数'
+    },
+    contentMaxWidth: {
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 1400,
+      slider: true,
+      steps: [0, 640, 800, 960, 1200, 1400],
+      stepLabels: { 0: '全宽', 640: '640', 800: '800', 960: '960', 1200: '1200', 1400: '1400' },
+      label: '编辑区最大宽度',
+      description: '内容居中限宽（0 = 全宽，不受限）'
+    },
+    autoTitle: {
+      type: 'boolean',
+      default: true,
+      label: '自动生成标题',
+      description: '根据内容首行自动生成标题'
+    },
+    autoSave: {
+      type: 'boolean',
+      default: true,
+      label: '自动保存',
+      description: '停止输入后自动保存'
     }
   },
   window: {

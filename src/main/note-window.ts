@@ -39,6 +39,13 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
   const note = await getNote(noteId)
   win.setAlwaysOnTop(!!note?.pinned)
 
+  // 允许渲染进程枚举系统字体（设置面板「更多字体」使用 queryLocalFonts）
+  const ses = win.webContents.session
+  ses.setPermissionCheckHandler((wc, permission) => permission === 'font-access')
+  ses.setPermissionRequestHandler((wc, permission, callback) =>
+    callback(permission === 'font-access')
+  )
+
   win.on('ready-to-show', () => {
     win.show()
   })

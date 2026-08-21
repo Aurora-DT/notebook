@@ -27,6 +27,20 @@ export const useUiStore = defineStore('ui', () => {
   const noteSortOrder = ref<NoteSortOrder>('desc')
   /** 编辑区字号（schema 默认 15px） */
   const fontSize = ref(15)
+  /** 编辑区是否显示行号 */
+  const showLineNumbers = ref(false)
+  /** 编辑区字体（枚举键：mono/system/sans/serif） */
+  const fontFamily = ref<'mono' | 'system' | 'sans' | 'serif'>('mono')
+  /** 自定义系统字体全名（非空时优先于 fontFamily 预设） */
+  const customFont = ref('')
+  /** 状态栏是否显示字数/行数 */
+  const showWordCount = ref(true)
+  /** 编辑区内容最大宽度（px，0 = 全宽） */
+  const contentMaxWidth = ref(0)
+  /** 是否根据内容自动生成标题 */
+  const autoTitle = ref(true)
+  /** 是否自动保存 */
+  const autoSave = ref(true)
   /** 自动保存间隔（毫秒） */
   const autoSaveDelay = ref(2000)
   /** 设置面板抽屉 */
@@ -141,6 +155,13 @@ export const useUiStore = defineStore('ui', () => {
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
     fontSize.value = cfg.fontSize
+    showLineNumbers.value = cfg.showLineNumbers
+    fontFamily.value = cfg.fontFamily
+    customFont.value = cfg.customFont
+    showWordCount.value = cfg.showWordCount
+    contentMaxWidth.value = cfg.contentMaxWidth
+    autoTitle.value = cfg.autoTitle
+    autoSave.value = cfg.autoSave
     autoSaveDelay.value = cfg.autoSaveDelay
     applyTheme()
   }
@@ -175,6 +196,13 @@ export const useUiStore = defineStore('ui', () => {
     if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
     if ('noteSortOrder' in patch) noteSortOrder.value = patch.noteSortOrder!
     if ('fontSize' in patch) fontSize.value = patch.fontSize!
+    if ('showLineNumbers' in patch) showLineNumbers.value = patch.showLineNumbers!
+    if ('fontFamily' in patch) fontFamily.value = patch.fontFamily ?? 'mono'
+    if ('customFont' in patch) customFont.value = patch.customFont ?? ''
+    if ('showWordCount' in patch) showWordCount.value = patch.showWordCount!
+    if ('showWordCount' in patch) showWordCount.value = patch.showWordCount!
+    if ('autoTitle' in patch) autoTitle.value = patch.autoTitle!
+    if ('autoSave' in patch) autoSave.value = patch.autoSave!
     if ('autoSaveDelay' in patch) autoSaveDelay.value = patch.autoSaveDelay!
     await setConfigValue(patch)
   }
@@ -254,6 +282,13 @@ export const useUiStore = defineStore('ui', () => {
     noteSortField,
     noteSortOrder,
     fontSize,
+    showLineNumbers,
+    fontFamily,
+    customFont,
+    showWordCount,
+    contentMaxWidth,
+    autoTitle,
+    autoSave,
     autoSaveDelay,
     settingsOpen,
     promptState,

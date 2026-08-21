@@ -863,3 +863,49 @@ function openCropDialog(
     }
   })
 }
+
+/* =========================================================================
+ * 行号 LineNumber
+ * - 为每个 textblock 元素打上 editor-line 类，配合 CSS counter 在左侧显示行号
+ * - 开关由宿主的 .show-line-numbers 类控制：此处始终挂载，CSS 决定显隐，
+ *   因此切换设置无需重建编辑器
+ * - 说明：按「块」计行（段落/列表项各一行），长文本折行后仍计为一行
+ * ========================================================================= */
+
+const lineNumberKey = new PluginKey('lineNumber')
+
+export const LineNumber = Extension.create({
+  name: 'lineNumber',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: lineNumberKey,
+        state: {
+          init: (_: unknown, state: any) => collectLineNumbers(state.doc),
+          apply(tr, old: DecorationSet) {
+            return tr.docChanged ? collectLineNumbers(tr.doc) : old
+          }
+        },
+        props: {
+          decorations(this: Plugin, state: any) {
+            return this.getState(state)
+          }
+        }
+      })
+    ]
+  }
+})
+
+function collectLineNumbers(doc: any): DecorationSet {
+  const decos: any[] = []
+  const walk = (node: any, pos: number) => {
+    if (node.isTextblock) {
+      decos.push(Decoration.node(pos, pos + node.nodeSize, { class: 'editor-line' }))
+    }
+    node.forEach((child: any, offset: number) => {
+      if (child.isBlock) walk(child, pos + offset)
+    })
+  }
+  walk(doc, 0)
+  return DecorationSet.create(doc, decos)
+}

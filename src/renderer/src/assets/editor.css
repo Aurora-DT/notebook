@@ -22,15 +22,45 @@
   width: 100%;
   padding: var(--space-4) 20px;
   box-sizing: border-box;
-  font-family: 'Cascadia Code', 'Consolas', 'Microsoft YaHei', sans-serif;
+  /* 字体跟随宿主内联 fontFamily 设置 */
+  font-family: inherit;
   /* 字号由宿主 .editor-host 的内联 ui.fontSize 控制，这里继承而非写死，
      否则「编辑区基础字号」设置会被覆盖不生效 */
   font-size: inherit;
   line-height: var(--lh-relaxed);
   outline: none;
+  /* 「编辑区最大宽度」：0 = 全宽；>0 时居中限宽 */
+  max-width: var(--content-max-width, none);
+  margin: 0 auto;
 }
 .editor-host .ProseMirror:focus {
   outline: none;
+}
+
+/* 行号：仅在启用时（宿主 .show-line-numbers）预留左栏并按文本块计数显示 */
+.editor-host .ProseMirror .editor-line {
+  position: relative;
+}
+.editor-host.show-line-numbers .ProseMirror {
+  padding-left: 46px;
+  counter-reset: editor-line;
+}
+.editor-host.show-line-numbers .ProseMirror .editor-line {
+  counter-increment: editor-line;
+}
+.editor-host.show-line-numbers .ProseMirror .editor-line::before {
+  content: counter(editor-line);
+  position: absolute;
+  top: 0.4em;
+  right: 100%;
+  margin-right: 10px;
+  width: 30px;
+  text-align: right;
+  color: var(--text-muted, #999);
+  font-size: 12px;
+  line-height: inherit;
+  user-select: none;
+  pointer-events: none;
 }
 .editor-host .ProseMirror > *:first-child {
   margin-top: 0;

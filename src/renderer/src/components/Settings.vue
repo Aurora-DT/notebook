@@ -7,6 +7,7 @@
  */
 import { ref, computed } from 'vue'
 import { useUiStore } from '../stores/ui'
+import FontPicker from './FontPicker.vue'
 import { configSchema, GROUP_LABELS } from '@shared/config/schema'
 import type { ConfigField } from '@shared/config/types'
 import type { AppConfig } from '@shared/types'
@@ -31,6 +32,12 @@ const valueMap = computed<Record<string, unknown>>(() => ({
   noteSortField: ui.noteSortField,
   noteSortOrder: ui.noteSortOrder,
   fontSize: ui.fontSize,
+  showLineNumbers: ui.showLineNumbers,
+  fontFamily: ui.fontFamily,
+  showWordCount: ui.showWordCount,
+  contentMaxWidth: ui.contentMaxWidth,
+  autoTitle: ui.autoTitle,
+  autoSave: ui.autoSave,
   autoSaveDelay: ui.autoSaveDelay
 }))
 
@@ -289,21 +296,26 @@ const sidebarPreviewPct = computed(() => {
                       @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
                     >
 
-                    <!-- enum：下拉选择 -->
-                    <select
+                    <!-- enum：下拉选择（fontFamily 额外提供「更多…」打开系统字体选择器） -->
+                    <div
                       v-else-if="field.type === 'enum'"
-                      class="settings-select"
-                      :value="getValue(key)"
-                      @change="setValue(key, ($event.target as HTMLSelectElement).value)"
+                      class="settings-select-wrap"
                     >
-                      <option
-                        v-for="opt in field.options"
-                        :key="opt"
-                        :value="opt"
+                      <select
+                        class="settings-select"
+                        :value="getValue(key)"
+                        @change="setValue(key, ($event.target as HTMLSelectElement).value)"
                       >
-                        {{ field.optionLabels?.[opt] ?? opt }}
-                      </option>
-                    </select>
+                        <option
+                          v-for="opt in field.options"
+                          :key="opt"
+                          :value="opt"
+                        >
+                          {{ field.optionLabels?.[opt] ?? opt }}
+                        </option>
+                      </select>
+                      <FontPicker v-if="key === 'fontFamily'" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -566,6 +578,11 @@ const sidebarPreviewPct = computed(() => {
 }
 
 /* Select */
+.settings-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .settings-select {
   flex-shrink: 0;
   padding: 4px 8px;

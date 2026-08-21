@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { Editor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
@@ -11,7 +11,7 @@ import { useEditor } from '../composables/useEditor'
 import { useAutoSave } from '../composables/useAutoSave'
 import { ipc } from '../services/ipc'
 import { isHTMLContent, markdownToHtml } from '../utils'
-import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock } from '../composables/extensions'
+import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock, LineNumber } from '../composables/extensions'
 import '../assets/editor.css'
 
 const props = defineProps<{ noteId: string | null }>()
@@ -23,6 +23,21 @@ const ui = useUiStore()
 const autosave = useAutoSave()
 
 let editor: Editor | null = null
+
+/** 字体枚举 → CSS font-family 栈 */
+const FONT_STACKS = {
+  mono: "'Cascadia Code','Consolas','JetBrains Mono','Microsoft YaHei',monospace",
+  system: "'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif",
+  sans: "'Segoe UI','Microsoft YaHei','PingFang SC',Arial,sans-serif",
+  serif: "Georgia,'Times New Roman','Songti SC','SimSun',serif"
+} as const
+const fontFamilyCss = computed(() => {
+  // 自定义系统字体优先；否则用预设栈（自定义字体为单个全名，加引号防空格截断）
+  if (ui.customFont) return `'${ui.customFont.replace(/"/g, '')}', ${FONT_STACKS.mono}`
+  return FONT_STACKS[ui.fontFamily] ?? FONT_STACKS.mono
+})
+/** 内容最大宽度：0 = 全宽不受限 */
+const contentMaxWidthCss = computed(() => (ui.contentMaxWidth > 0 ? `${ui.contentMaxWidth}px` : 'none'))
 
 function buildExtensions() {
   return [
@@ -48,7 +63,9 @@ function buildExtensions() {
     TristateTaskItem,
     // 图片块：可调整大小、拖拽移动、裁剪
     ImageBlock,
-    SearchReplace
+    SearchReplace,
+    // 行号：为每个文本块打类，由宿主 .show-line-numbers 控制显隐
+    LineNumber
   ]
 }
 
@@ -144,7 +161,8 @@ function onEditorMouseUp(): void {
       v-if="props.noteId"
       ref="host"
       class="editor-host tiptap-host"
-      :style="{ flex: '1', fontSize: ui.fontSize + 'px' }"
+      :class="{ 'show-line-numbers': ui.showLineNumbers }"
+      :style="{ flex: '1', fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
       @mouseup="onEditorMouseUp"
     />
     <div
