@@ -4,6 +4,7 @@ dist
 release
 *.log
 *.tsbuildinfo
+electron.vite.config.*.mjs
 .DS_Store
 .idea
 .vscode/*
