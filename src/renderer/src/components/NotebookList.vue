@@ -70,7 +70,7 @@ async function openNotebook(id: string): Promise<void> {
       class="notebook-item"
       :class="{ active: nb.id === notes.currentNotebookId }"
       :title="nb.name"
-      @dblclick="openNotebook(nb.id)"
+      @click="openNotebook(nb.id)"
       @contextmenu="onContextMenu($event, nb.id)"
     >
       <div class="nb-icon">

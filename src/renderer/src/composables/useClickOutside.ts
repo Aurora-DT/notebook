@@ -7,18 +7,19 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
 interface UseClickOutsideOptions {
-  active: boolean
-  /** 点击目标不在白名单元素内时触发（用于「再次点击按钮不关闭」等场景） */
-  ignored?: () => HTMLElement | null
+  /** 是否启用监听：传 getter，避免在 setup 阶段被值捕获而永远失效 */
+  active: () => boolean
+  /** 白名单元素 getter 列表：点击任一元素内部（或其自身）都不触发关闭 */
+  ignored?: (() => HTMLElement | null)[]
   onOutside: () => void
 }
 
 export function useClickOutside({ active, ignored, onOutside }: UseClickOutsideOptions): void {
   function onDocMouseDown(e: MouseEvent): void {
-    if (!active) return
+    if (!active()) return
     const target = e.target as Node | null
-    const ignoreEl = ignored?.()
-    if (ignoreEl && target && ignoreEl.contains(target)) return
+    const ignoredEls = (ignored?.map((f) => f()) ?? []).filter(Boolean) as HTMLElement[]
+    if (target && ignoredEls.some((el) => el.contains(target))) return
     onOutside()
   }
   function onDocKey(e: KeyboardEvent): void {

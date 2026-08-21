@@ -4,6 +4,7 @@
  * - fixed 定位（x, y），Teleport 到 body，避免被 overflow 截断
  * - 点击外部 / Esc 关闭（经 useClickOutside 统一处理，含 ignored 白名单）
  */
+import { ref } from 'vue'
 import { useClickOutside } from '../composables/useClickOutside'
 
 export interface MenuItem {
@@ -32,9 +33,14 @@ const emit = defineEmits<{
   (e: 'select', item: MenuItem): void
 }>()
 
+/** 菜单根节点：点击其内部（选中菜单项）不触发关闭 */
+const root = ref<HTMLElement | null>(null)
+
 useClickOutside({
-  active: props.visible,
-  ignored: props.ignored,
+  // active 传 getter，随 visible 实时更新，否则外部点击不会触发关闭
+  active: () => props.visible,
+  // 白名单：点击菜单项内部不关闭；同时保留调用方传入的 ignored（如排序按钮）
+  ignored: [props.ignored, () => root.value].filter((f): f is () => HTMLElement | null => !!f),
   onOutside: () => emit('close')
 })
 
@@ -49,6 +55,7 @@ function onPick(item: MenuItem): void {
   <Teleport to="body">
     <div
       v-if="visible"
+      ref="root"
       class="menu"
       :style="{ left: x + 'px', top: y + 'px' }"
     >

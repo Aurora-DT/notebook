@@ -58,7 +58,13 @@ async function onCreateNote() {
 async function onCreateNotebook() {
   const name = await ui.prompt('请输入笔记本名称', '新笔记本', '笔记本名称')
   if (name && name.trim()) {
-    await notes.createNotebook(name.trim())
+    const nb = await notes.createNotebook(name.trim())
+    if (nb) {
+      // 切换到新笔记本并自动创建一条欢迎笔记，避免新建后一片空白
+      await notes.selectNotebook(nb.id)
+      await notes.create()
+      await ui.showNotesView()
+    }
   }
 }
 
