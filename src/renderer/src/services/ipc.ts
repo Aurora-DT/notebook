@@ -51,6 +51,7 @@ type NotepadApi = {
     onHoverState: (cb: (hovering: boolean) => void) => () => void
     dragStart: () => void
     dragEnd: () => void
+    click: () => Promise<boolean>
   }
 }
 
@@ -106,6 +107,7 @@ export const ipc = {
   banner: {
     onHoverState: (cb: (hovering: boolean) => void) => getApi().banner.onHoverState(cb),
     dragStart: () => getApi().banner.dragStart(),
-    dragEnd: () => getApi().banner.dragEnd()
+    dragEnd: () => getApi().banner.dragEnd(),
+    click: () => getApi().banner.click()
   }
 }

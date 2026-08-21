@@ -25,6 +25,7 @@ import {
 import { getConfig, setConfig, setConfigDebounced } from '@db/config'
 import { windowManager } from '../window-manager'
 import { createNoteWindow } from '../note-window'
+import { syncBanner } from '../banner-window'
 
 export function registerIpc(): void {
   // ===== 笔记 =====
@@ -104,13 +105,26 @@ export function registerIpc(): void {
     // 置顶已改为各窗口独立（由 TitleBar 图钉控制，主窗口走 config、
     // 笔记窗口走 note.pinned），此处不再向所有窗口传播 alwaysOnTop
     windowManager.broadcastConfig(cfg)
+    // 速记入口开关即时生效
+    await syncBanner()
     return cfg
   })
   // 高频字段（如 sidebarWidth）防抖落盘
   ipcMain.handle(IPC.CONFIG_SET_DEBOUNCED, async (_e, patch: Partial<AppConfig>) => {
     const cfg = await setConfigDebounced(patch)
     windowManager.broadcastConfig(cfg)
+    await syncBanner()
     return cfg
+  })
+
+  // ===== 悬浮旗子：点击速记 =====
+  // 新建一条笔记（是否置顶由配置 quickNotePinned 决定）并打开独立窗口
+  ipcMain.handle(IPC.BANNER_CLICK, async () => {
+    const cfg = await getConfig()
+    const note = await createNote({ pinned: cfg.quickNotePinned })
+    windowManager.broadcast({ type: 'create', note })
+    await createNoteWindow(note.id)
+    return true
   })
 
   // ===== 窗口控制 =====

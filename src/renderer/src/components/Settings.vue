@@ -38,7 +38,9 @@ const valueMap = computed<Record<string, unknown>>(() => ({
   contentMaxWidth: ui.contentMaxWidth,
   autoTitle: ui.autoTitle,
   autoSave: ui.autoSave,
-  autoSaveDelay: ui.autoSaveDelay
+  autoSaveDelay: ui.autoSaveDelay,
+  showQuickNote: ui.showQuickNote,
+  quickNotePinned: ui.quickNotePinned
 }))
 
 function getValue(key: string): unknown {

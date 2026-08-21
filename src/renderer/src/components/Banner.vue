@@ -9,16 +9,20 @@ let unsubHover: (() => void) | null = null
 /** 拖动阈值：超过此像素才判定为拖动，避免点击产生抖动 */
 const DRAG_THRESHOLD = 3
 let pending = false
+let wasDrag = false
 let startScreenX = 0
 let startScreenY = 0
 
+/** 点击：速记 —— 新建一条笔记并打开独立窗口（置顶与否由配置决定） */
 function handleClick(): void {
-  // 未来扩展：点击触发某些行为（目前无操作）
+  if (wasDrag) return
+  ipc.banner.click()
 }
 
 function handleMouseDown(e: MouseEvent): void {
   if (e.button !== 0) return
   pending = true
+  wasDrag = false
   startScreenX = e.screenX
   startScreenY = e.screenY
   window.addEventListener('mousemove', handleMouseMove)
@@ -31,6 +35,7 @@ function handleMouseMove(e: MouseEvent): void {
     const dy = e.screenY - startScreenY
     if (Math.abs(dx) <= DRAG_THRESHOLD && Math.abs(dy) <= DRAG_THRESHOLD) return
     pending = false
+    wasDrag = true
     dragging.value = true
     ipc.banner.dragStart()
   }
@@ -44,6 +49,10 @@ function handleMouseUp(): void {
   dragging.value = false
   window.removeEventListener('mousemove', handleMouseMove)
   window.removeEventListener('mouseup', handleMouseUp)
+  // click 事件在 mouseup 之后触发，这里稍后复位 wasDrag
+  setTimeout(() => {
+    wasDrag = false
+  }, 0)
 }
 
 onMounted(() => {

@@ -3,7 +3,7 @@
  */
 import { app, BrowserWindow, Menu } from 'electron'
 import { createMainWindow } from './window'
-import { createBannerWindow } from './banner-window'
+import { syncBanner } from './banner-window'
 import { registerIpc } from './ipc'
 import { registerGlobalShortcuts, unregisterAll } from './shortcut'
 import { windowManager } from './window-manager'
@@ -28,8 +28,8 @@ async function bootstrap(): Promise<void> {
   registerIpc()
 
   await createMainWindow()
-  // 启动时创建悬浮旗子小窗口（半插屏幕边缘）
-  createBannerWindow()
+  // 启动时按配置创建悬浮旗子小窗口（半插屏幕边缘，速记入口）
+  await syncBanner()
   registerGlobalShortcuts()
   // 阶段 2 接入系统托盘（F9），届时取消下行注释
   // createTray()

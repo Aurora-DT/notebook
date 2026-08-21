@@ -43,6 +43,10 @@ export const useUiStore = defineStore('ui', () => {
   const autoSave = ref(true)
   /** 自动保存间隔（毫秒） */
   const autoSaveDelay = ref(2000)
+  /** 是否显示速记入口（屏幕边缘悬浮旗子） */
+  const showQuickNote = ref(true)
+  /** 通过速记入口新建的笔记是否默认置顶 */
+  const quickNotePinned = ref(true)
   /** 设置面板抽屉 */
   const settingsOpen = ref(false)
 
@@ -163,6 +167,8 @@ export const useUiStore = defineStore('ui', () => {
     autoTitle.value = cfg.autoTitle
     autoSave.value = cfg.autoSave
     autoSaveDelay.value = cfg.autoSaveDelay
+    showQuickNote.value = cfg.showQuickNote
+    quickNotePinned.value = cfg.quickNotePinned
     applyTheme()
   }
 
@@ -204,6 +210,8 @@ export const useUiStore = defineStore('ui', () => {
     if ('autoTitle' in patch) autoTitle.value = patch.autoTitle!
     if ('autoSave' in patch) autoSave.value = patch.autoSave!
     if ('autoSaveDelay' in patch) autoSaveDelay.value = patch.autoSaveDelay!
+    if ('showQuickNote' in patch) showQuickNote.value = patch.showQuickNote!
+    if ('quickNotePinned' in patch) quickNotePinned.value = patch.quickNotePinned!
     await setConfigValue(patch)
   }
 
@@ -290,6 +298,8 @@ export const useUiStore = defineStore('ui', () => {
     autoTitle,
     autoSave,
     autoSaveDelay,
+    showQuickNote,
+    quickNotePinned,
     settingsOpen,
     promptState,
     confirmState,

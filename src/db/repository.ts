@@ -106,7 +106,7 @@ export async function createNote(partial?: Partial<Note>): Promise<Note> {
     content: partial?.content ?? '',
     createdAt: now,
     updatedAt: now,
-    pinned: false,
+    pinned: partial?.pinned ?? false,
     tags: [],
     notebookId: partial?.notebookId ?? INITIAL_NOTEBOOK_ID
   }

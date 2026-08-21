@@ -8,6 +8,7 @@
 import { BrowserWindow, screen, ipcMain } from 'electron'
 import { join } from 'path'
 import { IPC } from '@shared/types'
+import { getConfig } from '@db/config'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
 
@@ -348,4 +349,17 @@ export function destroyBannerWindow(): void {
     bannerWindow.destroy()
   }
   bannerWindow = null
+}
+
+/**
+ * 按配置同步速记入口：showQuickNote 是否显示悬浮旗子。
+ * 启动时调用一次；配置变更时调用以即时显示/隐藏。
+ */
+export async function syncBanner(): Promise<void> {
+  const cfg = await getConfig()
+  if (cfg.showQuickNote) {
+    createBannerWindow()
+  } else {
+    destroyBannerWindow()
+  }
 }

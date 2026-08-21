@@ -100,7 +100,8 @@ const api = {
     },
     dragEnd: (): void => {
       ipcRenderer.send(IPC.BANNER_DRAG_END)
-    }
+    },
+    click: (): Promise<boolean> => ipcRenderer.invoke(IPC.BANNER_CLICK)
   }
 }
 

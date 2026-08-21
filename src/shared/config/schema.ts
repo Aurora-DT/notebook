@@ -125,6 +125,20 @@ export const configSchema = {
       label: '窗口尺寸'
     }
   },
+  quickNote: {
+    showQuickNote: {
+      type: 'boolean',
+      default: true,
+      label: '显示速记入口',
+      description: '在屏幕边缘显示悬浮旗子，点击可新建一条笔记'
+    },
+    quickNotePinned: {
+      type: 'boolean',
+      default: true,
+      label: '新笔记默认置顶',
+      description: '通过速记入口新建的笔记默认置顶'
+    }
+  },
   sidebar: {
     sidebarWidth: {
       type: 'number',
@@ -173,6 +187,7 @@ export const GROUP_LABELS: Record<string, string> = {
   appearance: '外观',
   editor: '编辑器',
   window: '窗口',
+  quickNote: '速记',
   sidebar: '侧边栏'
 }
 
