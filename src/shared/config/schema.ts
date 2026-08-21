@@ -36,6 +36,21 @@ export const configSchema = {
       default: 'system',
       label: '主题',
       optionLabels: { light: '浅色', dark: '深色', system: '跟随系统' }
+    },
+    palette: {
+      type: 'enum',
+      options: ['warm', 'classic'] as const,
+      default: 'warm',
+      label: '配色方案',
+      optionLabels: { warm: '暖琥珀', classic: '经典蓝' },
+      description: '整体配色风格：暖中性+琥珀，或经典灰阶+蓝'
+    },
+    cornerStyle: {
+      type: 'enum',
+      options: ['rounded', 'sharp'] as const,
+      default: 'rounded',
+      label: '圆角风格',
+      optionLabels: { rounded: '圆角', sharp: '尖角' }
     }
   },
   editor: {

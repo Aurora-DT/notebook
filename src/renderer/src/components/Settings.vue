@@ -25,6 +25,8 @@ function toggleGroup(key: string): void {
 /** store 中所有配置镜像值的扁平映射（key → 当前值） */
 const valueMap = computed<Record<string, unknown>>(() => ({
   theme: ui.theme,
+  palette: ui.palette,
+  cornerStyle: ui.cornerStyle,
   alwaysOnTop: ui.alwaysOnTop,
   sidebarWidth: ui.sidebarWidth,
   sidebarCollapsed: ui.sidebarCollapsed,
@@ -176,7 +178,7 @@ const sidebarPreviewPct = computed(() => {
                     v-for="[key, field] in group.entries"
                     :key="key"
                     class="settings-field"
-                    :class="{ 'settings-field-block': key === 'theme' || field.slider === true }"
+                    :class="{ 'settings-field-block': key === 'theme' || key === 'palette' || key === 'cornerStyle' || field.slider === true }"
                   >
                     <div class="settings-field-label">
                       <span class="settings-field-name">{{ field.label ?? key }}</span>
@@ -243,6 +245,60 @@ const sidebarPreviewPct = computed(() => {
                       </button>
                     </div>
 
+                    <!-- palette：配色方案卡片（暖琥珀/经典蓝，固定色板不随当前配色变化） -->
+                    <div
+                      v-else-if="key === 'palette'"
+                      class="theme-cards"
+                    >
+                      <button
+                        v-for="opt in field.options ?? []"
+                        :key="opt"
+                        class="theme-card"
+                        :class="{ active: getValue(key) === opt }"
+                        :aria-pressed="getValue(key) === opt"
+                        @click="setValue(key, opt)"
+                      >
+                        <span
+                          class="palette-swatch"
+                          :class="`palette-${opt}`"
+                        >
+                          <span class="ps-bar" />
+                          <span class="ps-row">
+                            <span class="ps-side" />
+                            <span class="ps-content">
+                              <span class="ps-line" />
+                              <span class="ps-line half" />
+                              <span class="ps-line ps-accent-line" />
+                            </span>
+                          </span>
+                        </span>
+                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
+                      </button>
+                    </div>
+
+                    <!-- cornerStyle：圆角风格卡片（圆角/尖角，实时预览形状） -->
+                    <div
+                      v-else-if="key === 'cornerStyle'"
+                      class="theme-cards"
+                    >
+                      <button
+                        v-for="opt in field.options ?? []"
+                        :key="opt"
+                        class="theme-card"
+                        :class="{ active: getValue(key) === opt }"
+                        :aria-pressed="getValue(key) === opt"
+                        @click="setValue(key, opt)"
+                      >
+                        <span
+                          class="corner-swatch"
+                          :class="`corner-${opt}`"
+                        >
+                          <span class="corner-box" />
+                        </span>
+                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
+                      </button>
+                    </div>
+
                     <!-- boolean：开关 -->
                     <button
                       v-else-if="field.type === 'boolean'"
@@ -271,20 +327,19 @@ const sidebarPreviewPct = computed(() => {
                         @input="onSliderInput(field, key, ($event.target as HTMLInputElement).value)"
                       >
                       <span class="settings-slider-value">{{ sliderDisplay(field, getValue(key)) }}</span>
-                    </div>
-
-                    <!-- sidebarWidth：实时联动预览条（随滑块宽度实时变化） -->
-                    <div
-                      v-if="key === 'sidebarWidth'"
-                      class="sidebar-layout-preview"
-                    >
-                      <span
-                        class="slp-side"
-                        :style="{ width: sidebarPreviewPct + '%' }"
+                      <!-- sidebarWidth：实时联动预览条（随滑块宽度实时变化） -->
+                      <div
+                        v-if="key === 'sidebarWidth'"
+                        class="sidebar-layout-preview"
                       >
-                        侧边栏
-                      </span>
-                      <span class="slp-main">编辑区</span>
+                        <span
+                          class="slp-side"
+                          :style="{ width: sidebarPreviewPct + '%' }"
+                        >
+                          侧边栏
+                        </span>
+                        <span class="slp-main">编辑区</span>
+                      </div>
                     </div>
 
                     <!-- number：数值输入 -->
@@ -511,6 +566,7 @@ const sidebarPreviewPct = computed(() => {
 .settings-slider {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
   min-width: 0;
@@ -535,6 +591,7 @@ const sidebarPreviewPct = computed(() => {
 /* 侧边栏宽度实时联动预览条 */
 .sidebar-layout-preview {
   display: flex;
+  flex-basis: 100%;
   width: 100%;
   height: 30px;
   border: 1px solid var(--border);
@@ -752,6 +809,106 @@ const sidebarPreviewPct = computed(() => {
 .sw-line.half {
   width: 45%;
   background: var(--sw-accent);
+}
+
+/* 配色方案预览（固定色板，不随当前配色变化） */
+.palette-swatch {
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--sw-bg);
+}
+.palette-swatch.palette-warm {
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
+}
+.palette-swatch.palette-classic {
+  --sw-bg: #ffffff;
+  --sw-elev: #f3f3f3;
+  --sw-line: #e0e0e0;
+  --sw-muted: #b8b8b8;
+  --sw-accent: #0288d1;
+}
+.ps-bar {
+  display: block;
+  flex-shrink: 0;
+  height: 9px;
+  background: var(--sw-elev);
+  border-bottom: 1px solid var(--sw-line);
+  position: relative;
+}
+.ps-bar::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-accent);
+}
+.ps-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.ps-side {
+  flex-shrink: 0;
+  width: 15px;
+  background: var(--sw-elev);
+  border-right: 1px solid var(--sw-line);
+}
+.ps-content {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ps-line {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-muted);
+  width: 75%;
+}
+.ps-line.half {
+  width: 45%;
+}
+.ps-line.ps-accent-line {
+  width: 60%;
+  background: var(--sw-accent);
+}
+
+/* 圆角风格预览：圆角 vs 尖角小方块 */
+.corner-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.corner-box {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+}
+.corner-swatch.corner-rounded .corner-box {
+  border-radius: 8px;
+}
+.corner-swatch.corner-sharp .corner-box {
+  border-radius: 0;
 }
 
 /* Transition */

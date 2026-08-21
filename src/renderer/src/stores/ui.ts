@@ -18,6 +18,10 @@ export const useUiStore = defineStore('ui', () => {
   const sidebarWidth = ref(220)
   const sidebarCollapsed = ref(false)
   const theme = ref<NonNullable<AppConfig['theme']>>('system')
+  /** 配色方案：warm 暖琥珀（默认）/ classic 经典蓝 */
+  const palette = ref<NonNullable<AppConfig['palette']>>('warm')
+  /** 圆角风格：rounded 圆角（默认）/ sharp 尖角 */
+  const cornerStyle = ref<NonNullable<AppConfig['cornerStyle']>>('rounded')
   const searchOpen = ref(false)
   /** 便签窗口皮肤：paper 纸色 / follow 跟随主题 */
   const noteWindowSkin = ref<NonNullable<AppConfig['noteWindowSkin']>>('paper')
@@ -135,7 +139,7 @@ export const useUiStore = defineStore('ui', () => {
     if (resolve) resolve(value)
   }
 
-  /** 主题：切换时立即应用到根元素 */
+  /** 主题/配色：切换时立即应用到根元素（data-theme 明暗 + data-palette 配色方案） */
   function applyTheme(): void {
     const root = document.documentElement
     if (theme.value === 'system') {
@@ -144,9 +148,11 @@ export const useUiStore = defineStore('ui', () => {
     } else {
       root.setAttribute('data-theme', theme.value)
     }
+    root.setAttribute('data-palette', palette.value)
+    root.setAttribute('data-corner', cornerStyle.value)
   }
-  // 设置面板修改主题后即时生效（无需刷新）
-  watch(theme, () => applyTheme())
+  // 设置面板修改主题/配色/圆角风格后即时生效（无需刷新）
+  watch([theme, palette, cornerStyle], () => applyTheme())
 
   /**
    * 用一份完整配置同步本地镜像（启动加载与跨窗口广播共用）。
@@ -157,6 +163,8 @@ export const useUiStore = defineStore('ui', () => {
     sidebarWidth.value = cfg.sidebarWidth
     sidebarCollapsed.value = cfg.sidebarCollapsed
     theme.value = cfg.theme
+    palette.value = cfg.palette ?? 'warm'
+    cornerStyle.value = cfg.cornerStyle ?? 'rounded'
     noteWindowSkin.value = cfg.noteWindowSkin ?? 'paper'
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
@@ -197,6 +205,8 @@ export const useUiStore = defineStore('ui', () => {
    */
   async function setConfig(patch: Partial<AppConfig>): Promise<void> {
     if ('theme' in patch) theme.value = patch.theme!
+    if ('palette' in patch) palette.value = patch.palette!
+    if ('cornerStyle' in patch) cornerStyle.value = patch.cornerStyle!
     if ('alwaysOnTop' in patch) alwaysOnTop.value = patch.alwaysOnTop!
     if ('sidebarWidth' in patch) sidebarWidth.value = patch.sidebarWidth!
     if ('sidebarCollapsed' in patch) sidebarCollapsed.value = patch.sidebarCollapsed!
@@ -285,6 +295,8 @@ export const useUiStore = defineStore('ui', () => {
     sidebarWidth,
     sidebarCollapsed,
     theme,
+    palette,
+    cornerStyle,
     searchOpen,
     noteWindowSkin,
     noteSortField,

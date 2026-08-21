@@ -11,7 +11,7 @@
 
 /* ===== 设计 token ===== */
 :root {
-  /* 深色主题（暖中性 + 琥珀 accent） */
+  /* 默认配色 warm：深色（暖中性 + 琥珀 accent） */
   --bg: #1b1917;
   --bg-elevated: #211e1b;
   --bg-hover: #2b2723;
@@ -51,9 +51,9 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.5);
   --z-menu: 30;
@@ -66,7 +66,7 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 亮色主题：仅覆盖颜色类 token */
+/* 亮色主题（warm 配色）：仅覆盖颜色类 token */
 [data-theme='light'] {
   --bg: #fbfaf7;
   --bg-elevated: #f3f1ec;
@@ -82,7 +82,64 @@
   --warning: #b8860b;
 }
 
-/* 便签窗口纸色皮肤：固定暖黄纸 + 深琥珀文字，不随主题切换（noteWindowSkin='paper'） */
+/* 配色方案 classic（经典灰阶 + 蓝 accent，即重设计前的旧配色） */
+[data-palette='classic'] {
+  --bg: #1e1e1e;
+  --bg-elevated: #252526;
+  --bg-hover: #2a2a2a;
+  --bg-active: #37373d;
+  --border: #3c3c3c;
+  --text: #d4d4d4;
+  --text-muted: #8a8a8a;
+  --accent: #4fc3f7;
+  --accent-hover: #29b6f6;
+  --danger: #f48771;
+  --success: #89d185;
+  --warning: #e2c08d;
+}
+[data-palette='classic'][data-theme='light'] {
+  --bg: #ffffff;
+  --bg-elevated: #f3f3f3;
+  --bg-hover: #e8e8e8;
+  --bg-active: #d6d6d6;
+  --border: #e0e0e0;
+  --text: #1e1e1e;
+  --text-muted: #6a6a6a;
+  --accent: #0288d1;
+  --accent-hover: #0277bd;
+  --danger: #f48771;
+  --success: #89d185;
+  --warning: #e2c08d;
+}
+
+/* 配色方案 classic：设置面板「主题/配色」预览色板（默认 warm 色板见 Settings.vue） */
+[data-palette='classic'] .theme-swatch.theme-light,
+[data-palette='classic'] .sw-half.sw-light {
+  --sw-bg: #ffffff;
+  --sw-elev: #f3f3f3;
+  --sw-line: #e0e0e0;
+  --sw-muted: #b8b8b8;
+  --sw-accent: #0288d1;
+}
+[data-palette='classic'] .theme-swatch.theme-dark,
+[data-palette='classic'] .sw-half.sw-dark {
+  --sw-bg: #1e1e1e;
+  --sw-elev: #252526;
+  --sw-line: #3c3c3c;
+  --sw-muted: #6e6e6e;
+  --sw-accent: #4fc3f7;
+}
+
+/* 圆角风格 cornerStyle：
+   - rounded（默认，:root 已定义）：柔和圆角，对应重设计概念稿
+   - sharp：方正尖角，控件/卡片/菜单一律直角 */
+[data-corner='sharp'] {
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+/* 便签窗口纸色皮肤：固定暖黄纸 + 深琥珀文字，不随主题/配色切换（noteWindowSkin='paper'） */
 .paper-skin {
   --bg: #fbf3dc;
   --bg-elevated: #f8edcf;

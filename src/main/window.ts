@@ -1,13 +1,24 @@
 /**
  * 主窗口创建与配置
  */
-import { BrowserWindow, shell, app } from 'electron'
+import { BrowserWindow, shell, app, nativeTheme } from 'electron'
 import { join } from 'path'
 import { windowManager } from './window-manager'
 import { getConfig, setConfigDebounced } from '@db/config'
 import { IPC } from '@shared/types'
+import type { AppConfig } from '@shared/types'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
+
+/** 根据配色方案+主题解析窗口初始背景色（避免首帧白闪/黑闪，渲染层 CSS 加载后接管） */
+export function resolveWindowBackground(config: Pick<AppConfig, 'theme' | 'palette'>): string {
+  const dark =
+    config.theme === 'dark' ||
+    (config.theme === 'system' && nativeTheme.shouldUseDarkColors)
+  const classic = config.palette === 'classic'
+  if (classic) return dark ? '#1e1e1e' : '#ffffff'
+  return dark ? '#1b1917' : '#fbfaf7'
+}
 
 export async function createMainWindow(): Promise<BrowserWindow> {
   const config = await getConfig()
@@ -23,7 +34,7 @@ export async function createMainWindow(): Promise<BrowserWindow> {
     autoHideMenuBar: true,
     frame: false,
     maximizable: true,
-    backgroundColor: '#1e1e1e',
+    backgroundColor: resolveWindowBackground(config),
     title: '桌面记事本',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

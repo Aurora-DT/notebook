@@ -4,7 +4,9 @@
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { windowManager } from './window-manager'
+import { resolveWindowBackground } from './window'
 import { getNote } from '@db/repository'
+import { getConfig } from '@db/config'
 import { IPC } from '@shared/types'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
@@ -15,6 +17,8 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
     return windowManager.getNoteWindow(noteId)!
   }
 
+  const config = await getConfig()
+
   const win = new BrowserWindow({
     width: 520,
     height: 600,
@@ -24,7 +28,7 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
     autoHideMenuBar: true,
     frame: false,
     maximizable: true,
-    backgroundColor: '#1e1e1e',
+    backgroundColor: resolveWindowBackground(config),
     title: '笔记窗口',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
