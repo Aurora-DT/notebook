@@ -23,8 +23,6 @@ export const useUiStore = defineStore('ui', () => {
   /** 圆角风格：rounded 圆角（默认）/ sharp 尖角 */
   const cornerStyle = ref<NonNullable<AppConfig['cornerStyle']>>('rounded')
   const searchOpen = ref(false)
-  /** 便签窗口皮肤：paper 纸色 / follow 跟随主题 */
-  const noteWindowSkin = ref<NonNullable<AppConfig['noteWindowSkin']>>('paper')
   /** 笔记列表排序字段 */
   const noteSortField = ref<NoteSortField>('updatedAt')
   /** 笔记列表排序方向 */
@@ -165,7 +163,6 @@ export const useUiStore = defineStore('ui', () => {
     theme.value = cfg.theme
     palette.value = cfg.palette ?? 'warm'
     cornerStyle.value = cfg.cornerStyle ?? 'rounded'
-    noteWindowSkin.value = cfg.noteWindowSkin ?? 'paper'
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
     fontSize.value = cfg.fontSize
@@ -210,7 +207,6 @@ export const useUiStore = defineStore('ui', () => {
     if ('alwaysOnTop' in patch) alwaysOnTop.value = patch.alwaysOnTop!
     if ('sidebarWidth' in patch) sidebarWidth.value = patch.sidebarWidth!
     if ('sidebarCollapsed' in patch) sidebarCollapsed.value = patch.sidebarCollapsed!
-    if ('noteWindowSkin' in patch) noteWindowSkin.value = patch.noteWindowSkin!
     if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
     if ('noteSortOrder' in patch) noteSortOrder.value = patch.noteSortOrder!
     if ('fontSize' in patch) fontSize.value = patch.fontSize!
@@ -298,7 +294,6 @@ export const useUiStore = defineStore('ui', () => {
     palette,
     cornerStyle,
     searchOpen,
-    noteWindowSkin,
     noteSortField,
     noteSortOrder,
     fontSize,

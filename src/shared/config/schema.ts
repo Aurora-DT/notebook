@@ -17,12 +17,11 @@ const migrations: {
   migrate: (raw: Record<string, unknown>) => Record<string, unknown>
 }[] = [
   {
-    // v2：树形侧栏取代「笔记本/笔记」双视图，删除 sidebarView；新增便签窗口皮肤 noteWindowSkin
+    // v2：树形侧栏取代「笔记本/笔记」双视图，删除 sidebarView
     toVersion: 2,
     migrate: (raw) => {
       const next = { ...raw }
       delete next.sidebarView
-      if (typeof next.noteWindowSkin !== 'string') next.noteWindowSkin = 'paper'
       return next
     }
   }
@@ -142,14 +141,6 @@ export const configSchema = {
       // 主窗口置顶已改由标题栏图钉控制，不再出现在设置面板
       mainOnly: true,
       label: '窗口置顶'
-    },
-    noteWindowSkin: {
-      type: 'enum',
-      options: ['paper', 'follow'] as const,
-      default: 'paper',
-      label: '便签窗口皮肤',
-      optionLabels: { paper: '纸色（默认）', follow: '跟随主题' },
-      description: '独立笔记窗口使用纸色皮肤，或跟随全局主题'
     },
     windowBounds: {
       type: 'bounds',

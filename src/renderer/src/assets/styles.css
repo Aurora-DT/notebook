@@ -139,22 +139,6 @@
   --radius-lg: 0px;
 }
 
-/* 便签窗口纸色皮肤：固定暖黄纸 + 深琥珀文字，不随主题/配色切换（noteWindowSkin='paper'） */
-.paper-skin {
-  --bg: #fbf3dc;
-  --bg-elevated: #f8edcf;
-  --bg-hover: #f3e6bf;
-  --bg-active: #ecd9a6;
-  --border: #e5d4a8;
-  --text: #4a3b1c;
-  --text-muted: #8a7444;
-  --accent: #b45309;
-  --accent-hover: #92400e;
-  --danger: #c1440e;
-  --success: #5f7a3d;
-  --warning: #b8860b;
-}
-
 /* ===== 元素 reset ===== */
 * {
   box-sizing: border-box;

@@ -18,7 +18,6 @@ describe('config schema', () => {
       alwaysOnTop: false,
       sidebarWidth: 220,
       sidebarCollapsed: false,
-      noteWindowSkin: 'paper',
       noteSortField: 'updatedAt',
       noteSortOrder: 'desc'
     })

@@ -75,7 +75,6 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="app-layout"
-    :class="{ 'paper-skin': isNoteWindow && ui.noteWindowSkin === 'paper' }"
     :data-theme="ui.theme === 'system' ? '' : ui.theme"
     :data-palette="ui.palette"
     :data-corner="ui.cornerStyle"

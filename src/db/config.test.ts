@@ -33,7 +33,6 @@ describe('config 数据层', () => {
     expect(cfg).toMatchObject({
       alwaysOnTop: false,
       theme: 'system',
-      noteWindowSkin: 'paper',
       noteSortField: 'updatedAt'
     })
   })
@@ -45,7 +44,7 @@ describe('config 数据层', () => {
     expect(cfg.alwaysOnTop).toBe(true)
     expect(cfg.theme).toBe('dark')
     // 未覆盖字段保持默认
-    expect(cfg.noteWindowSkin).toBe('paper')
+    expect(cfg.noteSortField).toBe('updatedAt')
   })
 
   it('setConfigDebounced 合并多次高频写入为一次落盘', async () => {
@@ -62,9 +61,9 @@ describe('config 数据层', () => {
 })
 
 describe('config schema v2 迁移', () => {
-  it('v1 配置对象迁移到 v2：sidebarView 被丢弃、noteWindowSkin 补默认', async () => {
+  it('v1 配置对象迁移到 v2：sidebarView 被丢弃', async () => {
     const { migrateConfig } = await import('@shared/config/schema')
-    // v1 旧结构：含 sidebarView，无 noteWindowSkin
+    // v1 旧结构：含 sidebarView
     const v1 = {
       version: 1,
       theme: 'dark',
@@ -74,7 +73,6 @@ describe('config schema v2 迁移', () => {
     const migrated = migrateConfig(v1)
     expect(migrated.version).toBe(2)
     expect(migrated).not.toHaveProperty('sidebarView')
-    expect(migrated.noteWindowSkin).toBe('paper')
     // 其余字段原样保留
     expect(migrated.theme).toBe('dark')
     expect(migrated.noteSortField).toBe('title')
@@ -84,7 +82,6 @@ describe('config schema v2 迁移', () => {
     const { resolveConfig } = await import('@shared/config/schema')
     const cfg = resolveConfig({ version: 1, sidebarView: 'notes', theme: 'light' })
     expect(cfg.theme).toBe('light')
-    expect(cfg.noteWindowSkin).toBe('paper')
     // sidebarView 不存在于 schema，被 resolve 丢弃
     expect('sidebarView' in cfg).toBe(false)
   })
