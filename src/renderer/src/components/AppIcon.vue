@@ -31,19 +31,14 @@ const def = computed(() => ICON_PATHS[props.name])
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <template v-for="(d, i) in def.paths">
-      <path
-        v-if="def.style === 'stroke'"
-        :key="i"
-        :d="d"
-      />
-      <path
-        v-else
-        :key="i"
-        :d="d"
-        fill="currentColor"
-      />
-    </template>
+    <path
+      v-for="(d, i) in def.paths"
+      :key="i"
+      :d="d"
+      :fill="def.style === 'fill' ? 'currentColor' : 'none'"
+      :stroke="def.style === 'stroke' ? 'currentColor' : 'none'"
+      :stroke-width="def.style === 'stroke' ? def.strokeWidth : 0"
+    />
   </svg>
 </template>
 

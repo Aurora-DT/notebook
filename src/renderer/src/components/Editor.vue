@@ -12,6 +12,7 @@ import { useAutoSave } from '../composables/useAutoSave'
 import { ipc } from '../services/ipc'
 import { isHTMLContent, markdownToHtml } from '../utils'
 import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock, LineNumber } from '../composables/extensions'
+import FormatBubble from './FormatBubble.vue'
 import '../assets/editor.css'
 
 const props = defineProps<{ noteId: string | null }>()
@@ -171,5 +172,7 @@ function onEditorMouseUp(): void {
     >
       选择或新建一条笔记开始记录
     </div>
+    <!-- 选区气泡菜单（tippy 挂载到 body，位置无关） -->
+    <FormatBubble />
   </div>
 </template>

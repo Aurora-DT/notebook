@@ -76,6 +76,14 @@
   padding: 0;
 }
 
+/* tippy（气泡菜单）基础样式：不引入 tippy.css，自给自足避免默认深色背景 */
+.tippy-box[data-placement] {
+  display: inline-block;
+}
+.tippy-content {
+  padding: 0;
+}
+
 html, body, #app {
   height: 100%;
   width: 100%;
