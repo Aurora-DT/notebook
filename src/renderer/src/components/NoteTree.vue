@@ -133,6 +133,7 @@ function closeCtx(): void {
 }
 
 async function onNbClick(nbId: string): Promise<void> {
+  notes.setDeleteTarget({ type: 'nb', id: nbId })
   if (nbId === notes.currentNotebookId) {
     toggleExpand(nbId)
     return
@@ -144,6 +145,7 @@ async function onNbClick(nbId: string): Promise<void> {
 }
 
 async function onNoteClick(n: Note): Promise<void> {
+  notes.setDeleteTarget({ type: 'note', id: n.id })
   if (n.notebookId && n.notebookId !== notes.currentNotebookId) {
     await notes.selectNotebook(n.notebookId)
   }
@@ -276,7 +278,6 @@ async function onDeleteNote(id: string | null): Promise<void> {
   gap: 6px;
   padding: 6px var(--space-3, 12px);
   cursor: pointer;
-  border-radius: var(--radius-sm, 4px);
   color: var(--text-muted);
   font-size: var(--fs-small);
 }
@@ -284,8 +285,10 @@ async function onDeleteNote(id: string | null): Promise<void> {
   background: var(--bg-hover);
 }
 .nb-head.active {
-  color: var(--text);
-  background: var(--bg-active);
+  color: var(--accent);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .chev {
   width: 12px;

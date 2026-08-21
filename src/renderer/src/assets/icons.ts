@@ -19,6 +19,7 @@ export type IconName =
   | 'chevron-left'
   | 'image'
   | 'popout'
+  | 'palette'
   | 'save'
   | 'list'
   | 'sort'
@@ -119,6 +120,13 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
       'M14 4h6v6',
       'M20 4l-9 9',
       'M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5'
+    ]
+  },
+  palette: {
+    style: 'stroke',
+    strokeWidth: 1.6,
+    paths: [
+      'M12 3a9 9 0 0 0 0 18c1.66 0 3-1.34 3-3 0-.55-.22-1.05-.58-1.41C14.06 15.21 13.5 15 13.5 15c-1.1 0-2 .9-2 2a2 2 0 0 0 2 2c.64 0 1.68-.28 2.4-.85.6-.47 1.27-1.15 1.96-1.9C19.93 15.4 21 13.42 21 11 21 6.58 17.42 3 12 3zM7 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM19 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'
     ]
   },
   save: {

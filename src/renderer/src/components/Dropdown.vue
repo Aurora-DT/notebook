@@ -7,7 +7,7 @@
  */
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
-const props = withDefaults(defineProps<{ up?: boolean }>(), { up: false })
+const props = withDefaults(defineProps<{ up?: boolean; right?: boolean }>(), { up: false, right: false })
 
 const open = ref(false)
 const wrapRef = ref<HTMLElement | null>(null)
@@ -52,7 +52,7 @@ onBeforeUnmount(() => {
     <div
       v-if="open"
       class="dropdown-menu"
-      :class="{ up: props.up }"
+      :class="{ up: props.up, right: props.right }"
       @mousedown.stop
     >
       <slot :close="close" />
@@ -82,5 +82,10 @@ onBeforeUnmount(() => {
 .dropdown-menu.up {
   top: auto;
   bottom: calc(100% + 6px);
+}
+/* 靠右触发（如头部动作区右侧按钮）：菜单右缘对齐触发器，向左展开，避免窄窗口右缘裁剪 */
+.dropdown-menu.right {
+  left: auto;
+  right: 0;
 }
 </style>

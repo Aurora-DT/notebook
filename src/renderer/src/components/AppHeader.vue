@@ -2,7 +2,7 @@
 /**
  * 单行头部（44px）：合并原标题栏与工具栏
  * - 左侧面包屑：主窗口「笔记本 › 笔记标题」，独立笔记窗口仅标题；整行为拖拽区，双击最大化
- * - 动作区：新建（＋）/ 查找（🔍）/ 插入下拉（图片、在新窗口打开）/ 设置（⚙）
+ * - 动作区：新建（＋）/ 查找（🔍）/ 插入图片（🖼）/ 在新窗口打开 / 外观（🎨）/ 设置（⚙）
  * - 窗口控制：置顶图钉（每窗口独立持久化）/ 最小化 / 最大化还原 / 关闭
  * - 保存入口：Ctrl+S + 自动保存 + 状态栏保存指示器点击（头部不放保存按钮）
  */
@@ -90,6 +90,14 @@ function onPopOut(): void {
 function onSettings(): void {
   ui.openSettings()
 }
+
+/* 外观快速切换选项 */
+const themeOptions = ['light', 'dark', 'system']
+const themeLabels: Record<string, string> = { light: '浅色', dark: '深色', system: '跟随系统' }
+const paletteOptions = ['warm', 'classic']
+const paletteLabels: Record<string, string> = { warm: '暖琥珀', classic: '经典蓝' }
+const cornerOptions = ['rounded', 'sharp']
+const cornerLabels: Record<string, string> = { rounded: '圆角', sharp: '尖角' }
 
 let unsubMaximize: (() => void) | null = null
 
@@ -189,41 +197,134 @@ watch(
           :size="15"
         />
       </button>
-      <Dropdown>
+      <button
+        class="ib"
+        title="插入图片"
+        @click="onInsertImage"
+      >
+        <AppIcon
+          name="image"
+          :size="15"
+        />
+      </button>
+      <button
+        v-if="!isNoteWindow"
+        class="ib"
+        title="在新窗口打开"
+        @click="onPopOut"
+      >
+        <AppIcon name="popout" :size="15" />
+      </button>
+      <Dropdown right>
         <template #trigger="{ toggle, open }">
           <button
             class="ib"
             :class="{ active: open }"
-            title="插入"
+            title="外观"
             @click="toggle"
           >
-            <AppIcon
-              name="image"
-              :size="15"
-            />
+            <AppIcon name="palette" :size="15" />
           </button>
         </template>
-        <template #default="{ close }">
-          <div
-            class="ctx-item"
-            @click="onInsertImage(); close()"
-          >
-            <AppIcon
-              name="image"
-              :size="14"
-            />
-            <span>插入图片</span>
-          </div>
-          <div
-            v-if="!isNoteWindow"
-            class="ctx-item"
-            @click="onPopOut(); close()"
-          >
-            <AppIcon
-              name="popout"
-              :size="14"
-            />
-            <span>在新窗口打开</span>
+        <template #default>
+          <div class="appearance-panel">
+            <!-- 主题：预览卡片 -->
+            <div class="appear-sec">
+              <span class="appear-label">主题</span>
+              <div class="appear-cards">
+                <button
+                  v-for="opt in themeOptions"
+                  :key="opt"
+                  class="theme-card"
+                  :class="{ active: ui.theme === opt }"
+                  :aria-pressed="ui.theme === opt"
+                  @click="ui.setConfig({ theme: opt } as any)"
+                >
+                  <span class="theme-swatch" :class="`theme-${opt}`">
+                    <!-- 跟随系统：左右分栏展示浅色/深色 -->
+                    <template v-if="opt === 'system'">
+                      <span class="sw-half sw-light">
+                        <span class="sw-bar" />
+                        <span class="sw-row">
+                          <span class="sw-side" />
+                          <span class="sw-content">
+                            <span class="sw-line" />
+                            <span class="sw-line half" />
+                          </span>
+                        </span>
+                      </span>
+                      <span class="sw-half sw-dark">
+                        <span class="sw-bar" />
+                        <span class="sw-row">
+                          <span class="sw-side" />
+                          <span class="sw-content">
+                            <span class="sw-line" />
+                            <span class="sw-line half" />
+                          </span>
+                        </span>
+                      </span>
+                    </template>
+                    <template v-else>
+                      <span class="sw-bar" />
+                      <span class="sw-row">
+                        <span class="sw-side" />
+                        <span class="sw-content">
+                          <span class="sw-line" />
+                          <span class="sw-line half" />
+                        </span>
+                      </span>
+                    </template>
+                  </span>
+                  <span class="theme-card-label">{{ themeLabels[opt] }}</span>
+                </button>
+              </div>
+            </div>
+            <!-- 配色方案：预着色板卡片 -->
+            <div class="appear-sec">
+              <span class="appear-label">配色</span>
+              <div class="appear-cards">
+                <button
+                  v-for="opt in paletteOptions"
+                  :key="opt"
+                  class="theme-card"
+                  :class="{ active: ui.palette === opt }"
+                  :aria-pressed="ui.palette === opt"
+                  @click="ui.setConfig({ palette: opt } as any)"
+                >
+                  <span class="palette-swatch" :class="`palette-${opt}`">
+                    <span class="ps-bar" />
+                    <span class="ps-row">
+                      <span class="ps-side" />
+                      <span class="ps-content">
+                        <span class="ps-line" />
+                        <span class="ps-line half" />
+                        <span class="ps-line ps-accent-line" />
+                      </span>
+                    </span>
+                  </span>
+                  <span class="theme-card-label">{{ paletteLabels[opt] }}</span>
+                </button>
+              </div>
+            </div>
+            <!-- 圆角风格：形状预览卡片 -->
+            <div class="appear-sec">
+              <span class="appear-label">圆角</span>
+              <div class="appear-cards">
+                <button
+                  v-for="opt in cornerOptions"
+                  :key="opt"
+                  class="theme-card"
+                  :class="{ active: ui.cornerStyle === opt }"
+                  :aria-pressed="ui.cornerStyle === opt"
+                  @click="ui.setConfig({ cornerStyle: opt } as any)"
+                >
+                  <span class="corner-swatch" :class="`corner-${opt}`">
+                    <span class="corner-box" />
+                  </span>
+                  <span class="theme-card-label">{{ cornerLabels[opt] }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </template>
       </Dropdown>
@@ -232,10 +333,7 @@ watch(
         title="设置 (Ctrl+,)"
         @click="onSettings"
       >
-        <AppIcon
-          name="settings"
-          :size="15"
-        />
+        <AppIcon name="settings" :size="15" />
       </button>
     </div>
 
@@ -372,6 +470,262 @@ button {
 }
 .ctx-item:hover {
   background: var(--bg-hover);
+}
+/* 外观快速切换面板（主题/配色/圆角 预览卡片） */
+.appearance-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  padding: var(--space-2, 8px);
+  width: 252px;
+  /* 小窗口（独立笔记窗口）内超出可视高度时内部滚动，避免被窗口下缘裁切 */
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+}
+.appear-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.appear-label {
+  font-size: var(--fs-small, 12px);
+  color: var(--text-muted);
+}
+.appear-cards {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+}
+.theme-card:hover {
+  border-color: var(--text-muted);
+}
+.theme-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-card.active .theme-swatch,
+.theme-card.active .palette-swatch {
+  border-color: transparent;
+}
+.theme-card-label {
+  font-size: var(--fs-caption, 11px);
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.theme-card.active .theme-card-label {
+  color: var(--accent);
+}
+/* 预览小窗口（色板来自各主题 CSS 变量，与真实 UI 一致） */
+.theme-swatch {
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--sw-bg);
+}
+.theme-swatch.theme-light {
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
+}
+.theme-swatch.theme-dark {
+  --sw-bg: #1b1917;
+  --sw-elev: #211e1b;
+  --sw-line: #332f29;
+  --sw-muted: #5a544c;
+  --sw-accent: #f0a43c;
+}
+.theme-swatch.theme-system {
+  flex-direction: row;
+  background: none;
+}
+.sw-half {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  min-width: 0;
+  overflow: hidden;
+}
+.sw-half.sw-light {
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
+  background: var(--sw-bg);
+}
+.sw-half.sw-dark {
+  --sw-bg: #1b1917;
+  --sw-elev: #211e1b;
+  --sw-line: #332f29;
+  --sw-muted: #5a544c;
+  --sw-accent: #f0a43c;
+  background: var(--sw-bg);
+  border-left: 1px solid rgba(128, 128, 128, 0.45);
+}
+.sw-bar {
+  display: block;
+  flex-shrink: 0;
+  height: 9px;
+  background: var(--sw-elev);
+  border-bottom: 1px solid var(--sw-line);
+  position: relative;
+}
+.sw-bar::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-accent);
+}
+.sw-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.sw-side {
+  flex-shrink: 0;
+  width: 15px;
+  background: var(--sw-elev);
+  border-right: 1px solid var(--sw-line);
+}
+.sw-content {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sw-line {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-muted);
+  width: 75%;
+}
+.sw-line.half {
+  width: 45%;
+  background: var(--sw-accent);
+}
+/* 配色方案预览（固定色板，不随当前配色变化） */
+.palette-swatch {
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--sw-bg);
+}
+.palette-swatch.palette-warm {
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
+}
+.palette-swatch.palette-classic {
+  --sw-bg: #ffffff;
+  --sw-elev: #f3f3f3;
+  --sw-line: #e0e0e0;
+  --sw-muted: #b8b8b8;
+  --sw-accent: #0288d1;
+}
+.ps-bar {
+  display: block;
+  flex-shrink: 0;
+  height: 9px;
+  background: var(--sw-elev);
+  border-bottom: 1px solid var(--sw-line);
+  position: relative;
+}
+.ps-bar::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-accent);
+}
+.ps-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.ps-side {
+  flex-shrink: 0;
+  width: 15px;
+  background: var(--sw-elev);
+  border-right: 1px solid var(--sw-line);
+}
+.ps-content {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ps-line {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--sw-muted);
+  width: 75%;
+}
+.ps-line.half {
+  width: 45%;
+}
+.ps-line.ps-accent-line {
+  width: 60%;
+  background: var(--sw-accent);
+}
+/* 圆角风格预览：圆角 vs 尖角小方块 */
+.corner-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.corner-box {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+}
+.corner-swatch.corner-rounded .corner-box {
+  border-radius: 8px;
+}
+.corner-swatch.corner-sharp .corner-box {
+  border-radius: 0;
 }
 /* 窗口控制 */
 .win-ctl {

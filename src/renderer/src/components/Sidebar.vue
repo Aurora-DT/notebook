@@ -18,7 +18,9 @@ const sidebarClass = computed(() => ({
   expanded: !ui.sidebarCollapsed,
   collapsed: ui.sidebarCollapsed,
   /** 侧边栏较窄时隐藏排序文字，只保留图标（避免底部一行放不下） */
-  compact: !ui.sidebarCollapsed && ui.sidebarWidth < 180
+  compact: !ui.sidebarCollapsed && ui.sidebarWidth < 180,
+  /** 拖拽调整宽度期间禁用过渡，保证实时跟手 */
+  resizing: dragging.value
 }))
 const sidebarStyle = computed(() => ({
   '--sidebar-w': ui.sidebarWidth + 'px'
@@ -190,13 +192,17 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
   width: var(--sidebar-w, 220px);
   min-width: var(--sidebar-w, 220px);
 }
-/* 拖拽调整宽度 */
+/* 拖拽调整宽度期间关闭过渡，宽度实时跟随鼠标 */
+.sidebar.resizing {
+  transition: none;
+}
+/* 拖拽调整宽度：更宽的透明命中热区，hover 高亮提示 */
 .sidebar-resizer {
   position: absolute;
   top: 0;
-  right: -2px;
-  width: 4px;
-  height: 100%;
+  bottom: 0;
+  right: -5px;
+  width: 9px;
   cursor: col-resize;
   background: transparent;
   z-index: 5;
@@ -216,6 +222,7 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
 }
 .search {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-2, 8px);

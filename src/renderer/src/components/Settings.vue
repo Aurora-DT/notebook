@@ -51,7 +51,9 @@ function getValue(key: string): unknown {
 /** 过滤后的分组列表 */
 const filteredGroups = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
+  // 外观（主题/配色/圆角）已移至头部「外观」按钮，设置面板不再展示
   return Object.entries(configSchema)
+    .filter(([groupKey]) => groupKey !== 'appearance')
     .map(([groupKey, fields]) => {
       const groupLabel = GROUP_LABELS[groupKey] ?? groupKey
       const entries = Object.entries(fields).filter(([key, field]) => {

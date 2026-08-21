@@ -57,6 +57,40 @@ export function useShortcuts() {
       return
     }
 
+    // Delete：删除侧栏当前聚焦的行（笔记本或笔记），复用右键删除逻辑
+    // 正在输入时（编辑器/输入框/文本框）不拦截，交给原生删除角色
+    if (e.key === 'Delete') {
+      const ae = document.activeElement as HTMLElement | null
+      const typing = !!(
+        ae &&
+        (ae.isContentEditable ||
+          ae.closest?.('[contenteditable="true"]') ||
+          ae.tagName === 'INPUT' ||
+          ae.tagName === 'TEXTAREA' ||
+          ae.tagName === 'SELECT')
+      )
+      if (typing) return
+      const t = notes.deleteTarget
+      if (!t) return
+      e.preventDefault()
+      if (t.type === 'nb') {
+        const nb = notes.notebooks.find((x) => x.id === t.id)
+        const count = notes.allNotes.filter((x) => x.notebookId === t.id).length
+        const msg =
+          count > 0
+            ? `此操作将永久删除笔记本「${nb?.name ?? ''}」及其下的 ${count} 条笔记，且无法恢复。`
+            : `此操作将永久删除笔记本「${nb?.name ?? ''}」，且无法恢复。`
+        ui.confirm('删除笔记本', msg, true).then((ok) => {
+          if (ok) notes.removeNotebook(t.id)
+        })
+      } else {
+        ui.confirm('删除笔记', '此操作将永久删除该笔记，且无法恢复。', true).then((ok) => {
+          if (ok) notes.remove(t.id)
+        })
+      }
+      return
+    }
+
     // Ctrl+E / Ctrl+K：打开快速切换器（跨笔记本搜索全部笔记）
     if ((ctrl && e.key.toLowerCase() === 'e') || (ctrl && e.key.toLowerCase() === 'k')) {
       e.preventDefault()

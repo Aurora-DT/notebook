@@ -178,12 +178,16 @@ export const configSchema = {
     sidebarCollapsed: {
       type: 'boolean',
       default: false,
+      // 由侧边栏自身的收缩/展开按钮控制，不再出现在设置面板
+      mainOnly: true,
       label: '收缩侧边栏'
     },
     noteSortField: {
       type: 'enum',
       options: ['updatedAt', 'createdAt', 'title'] as const,
       default: 'updatedAt',
+      // 由侧边栏底部排序菜单控制，不再出现在设置面板
+      mainOnly: true,
       label: '排序字段',
       optionLabels: { updatedAt: '更新时间', createdAt: '创建时间', title: '标题' }
     },
@@ -191,6 +195,8 @@ export const configSchema = {
       type: 'enum',
       options: ['asc', 'desc'] as const,
       default: 'desc',
+      // 由侧边栏底部排序菜单控制，不再出现在设置面板
+      mainOnly: true,
       label: '排序方向',
       optionLabels: { asc: '升序', desc: '降序' }
     }

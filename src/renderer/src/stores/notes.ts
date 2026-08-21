@@ -28,6 +28,12 @@ export const useNotesStore = defineStore('notes', () => {
   /** 全量笔记（跨笔记本，供树形侧栏分组展示与快速切换器搜索） */
   const allNotes = ref<Note[]>([])
 
+  /** 侧栏当前聚焦的删除目标（最后点击的行），供 Delete 快捷键复用右键删除逻辑 */
+  const deleteTarget = ref<{ type: 'note' | 'nb'; id: string } | null>(null)
+  function setDeleteTarget(t: { type: 'note' | 'nb'; id: string } | null): void {
+    deleteTarget.value = t
+  }
+
   let unsubNote: (() => void) | null = null
   let unsubNotebook: (() => void) | null = null
 
@@ -211,6 +217,12 @@ export const useNotesStore = defineStore('notes', () => {
     if (existing && !existing.titleCustom && useUiStore().autoTitle) {
       patch.title = titleFromContent(content)
     }
+    // 内容与标题均未变化：跳过写入，避免无谓刷新 updatedAt（点击切换笔记时列表因此重排）
+    const titleSame = !patch.title || patch.title === existing?.title
+    if (existing && existing.content === content && titleSame) {
+      saveStatus.value = 'saved'
+      return
+    }
     await ipc.note.update(id, patch)
     patchLocal(id, patch)
     saveStatus.value = 'saved'
@@ -285,6 +297,8 @@ export const useNotesStore = defineStore('notes', () => {
     forceSave,
     remove,
     openInNewWindow,
-    patchLocal
+    patchLocal,
+    deleteTarget,
+    setDeleteTarget
   }
 })
