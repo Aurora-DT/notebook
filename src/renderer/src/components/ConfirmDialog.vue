@@ -57,3 +57,57 @@ function onKey(e: KeyboardEvent): void {
     </div>
   </div>
 </template>
+
+<style scoped>
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-dialog, 101);
+}
+.confirm-dialog {
+  min-width: 320px;
+  max-width: 420px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  padding: var(--space-4, 16px);
+  box-shadow: var(--shadow-dialog, 0 16px 48px rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.confirm-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.confirm-message {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2, 8px);
+  margin-top: var(--space-1, 4px);
+}
+.confirm-btn {
+  padding: 6px var(--space-4, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  font-size: 12px;
+}
+.confirm-btn:hover { background: var(--bg-hover); }
+.confirm-btn.danger {
+  background: #e53935;
+  color: #fff;
+  border-color: #e53935;
+}
+.confirm-btn.danger:hover { background: #c62828; }
+</style>

@@ -12,6 +12,7 @@ import { useAutoSave } from '../composables/useAutoSave'
 import { ipc } from '../services/ipc'
 import { isHTMLContent, markdownToHtml } from '../utils'
 import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock } from '../composables/extensions'
+import '../assets/editor.css'
 
 const props = defineProps<{ noteId: string | null }>()
 

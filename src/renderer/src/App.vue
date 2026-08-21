@@ -99,3 +99,23 @@ onBeforeUnmount(() => {
     <Settings />
   </div>
 </template>
+
+<style scoped>
+/* 主布局：纵向堆叠工具栏/内容/状态栏 */
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.editor-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+</style>

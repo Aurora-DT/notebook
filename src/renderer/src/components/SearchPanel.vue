@@ -94,3 +94,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
   </div>
 </template>
+
+<style scoped>
+.search-panel {
+  position: absolute;
+  top: var(--toolbar-h);
+  right: var(--space-4, 16px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+  padding: var(--space-2, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  width: 320px;
+  box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
+  z-index: 10;
+}
+.row { display: flex; gap: 6px; align-items: center; }
+.search-panel input { flex: 1; }
+.close-btn { padding: 2px 6px; }
+</style>

@@ -5,6 +5,7 @@ import { useNotesStore } from '../stores/notes'
 import { NoteSortField } from '@shared/types'
 import NoteList from './NoteList.vue'
 import NotebookList from './NotebookList.vue'
+import Menu, { MenuItem } from './Menu.vue'
 
 const ui = useUiStore()
 const notes = useNotesStore()
@@ -74,6 +75,16 @@ const sortOptions: { field: NoteSortField; label: string }[] = [
   { field: 'title', label: '标题' }
 ]
 
+// 排序菜单项（选中标记用箭头表示升降序）
+const sortItems = computed<MenuItem[]>(() =>
+  sortOptions.map((opt) => ({
+    label: opt.label,
+    checked: ui.noteSortField === opt.field,
+    arrowDir: ui.noteSortField === opt.field ? ui.noteSortOrder : undefined,
+    onClick: () => onSortSelect(opt.field)
+  }))
+)
+
 const sortIcon = computed(() => {
   if (ui.noteSortField === 'title') return '🔤'
   return '↕'
@@ -100,30 +111,9 @@ function closeSortMenu() {
   sortMenu.value.visible = false
 }
 
-function onSortDocClick(e: MouseEvent): void {
-  if (!sortMenu.value.visible) return
-  const target = e.target as Node | null
-  const menu = document.querySelector('.sort-menu')
-  if (menu && target && menu.contains(target)) return
-  closeSortMenu()
-}
-function onSortKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') closeSortMenu()
-}
-
 async function onSortSelect(field: NoteSortField) {
   await ui.setNoteSort(field)
-  closeSortMenu()
 }
-
-onMounted(() => {
-  document.addEventListener('mousedown', onSortDocClick, true)
-  document.addEventListener('keydown', onSortKey, true)
-})
-onUnmounted(() => {
-  document.removeEventListener('mousedown', onSortDocClick, true)
-  document.removeEventListener('keydown', onSortKey, true)
-})
 </script>
 
 <template>
@@ -209,26 +199,110 @@ onUnmounted(() => {
     />
 
     <!-- 排序下拉菜单 -->
-    <div
-      v-if="sortMenu.visible"
-      class="ctx-menu sort-menu"
-      :style="{ left: sortMenu.x + 'px', top: sortMenu.y + 'px' }"
-    >
-      <button
-        v-for="opt in sortOptions"
-        :key="opt.field"
-        class="ctx-item sort-item"
-        :class="{ checked: ui.noteSortField === opt.field }"
-        @click="onSortSelect(opt.field)"
-      >
-        <span class="sort-label">{{ opt.label }}</span>
-        <span
-          v-if="ui.noteSortField === opt.field"
-          class="sort-arrow"
-        >
-          {{ ui.noteSortOrder === 'desc' ? '↓' : '↑' }}
-        </span>
-      </button>
-    </div>
+    <Menu
+      :visible="sortMenu.visible"
+      :x="sortMenu.x"
+      :y="sortMenu.y"
+      :items="sortItems"
+      :ignored="() => document.querySelector('.sort-btn')"
+      @close="closeSortMenu"
+    />
   </aside>
 </template>
+
+<style scoped>
+/* 侧边栏容器 */
+.sidebar {
+  width: var(--sidebar-min);
+  min-width: var(--sidebar-min);
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  transition: width 0.18s ease, min-width 0.18s ease;
+}
+.sidebar.expanded {
+  width: var(--sidebar-w, 220px);
+  min-width: var(--sidebar-w, 220px);
+}
+/* 拖拽调整宽度 */
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 5;
+}
+.sidebar-resizer:hover,
+.sidebar-resizer.active { background: var(--accent); }
+
+/* 头部 */
+.sidebar-header {
+  padding: var(--space-2, 8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1, 4px);
+  border-bottom: 1px solid var(--border);
+}
+.header-left {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.header-left .ico { font-size: 14px; }
+.header-left .label {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 右侧收缩按钮 */
+.tb-btn:not(.header-left) {
+  padding: 0 2px 0 6px;
+  line-height: 1;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+/* 排序按钮 */
+.sort-btn {
+  flex-shrink: 0;
+  padding: 0 3px;
+  line-height: 1;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--text-muted);
+}
+.sort-btn:hover { color: var(--text); }
+.sort-btn.active {
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+.sort-btn .sort-dir {
+  font-size: 10px;
+  line-height: 1;
+}
+/* 底部 */
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 6px var(--space-2, 8px);
+}
+
+/* 收缩态：只显示图标，居中 */
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+.sidebar.collapsed .sidebar-header .header-left {
+  flex: 0;
+}
+.sidebar.collapsed .sidebar-header .header-left .label { display: none; }
+.sidebar.collapsed .sort-btn { display: none; }
+</style>

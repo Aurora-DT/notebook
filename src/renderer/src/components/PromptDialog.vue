@@ -73,3 +73,54 @@ function onKey(e: KeyboardEvent): void {
     </div>
   </div>
 </template>
+
+<style scoped>
+.prompt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-dialog, 100);
+}
+.prompt-dialog {
+  min-width: 320px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  padding: var(--space-4, 16px);
+  box-shadow: var(--shadow-dialog, 0 16px 48px rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+.prompt-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.prompt-input {
+  width: 100%;
+  padding: var(--space-2, 8px) 10px;
+  font-size: 13px;
+}
+.prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2, 8px);
+}
+.prompt-btn {
+  padding: 6px var(--space-4, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  font-size: 12px;
+}
+.prompt-btn:hover { background: var(--bg-hover); }
+.prompt-btn.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.prompt-btn.primary:hover { background: var(--accent-hover); }
+</style>

@@ -214,6 +214,13 @@ vibecoding/
 - **多窗口**：主进程维护 `Map<noteId, BrowserWindow>`，笔记变更后通过 `webContents.send()` 向所有打开该笔记的窗口广播更新；配置写入（`config:set` / `config:set-debounced`）后经 `config:broadcast` 广播到全部窗口，渲染层 `ui.ts` 以 `syncConfig` 同步镜像（主题/字号/自动保存即时生效）
 - **编辑器集成**：TipTap（ProseMirror）在 `Editor.vue` 中按 `noteId` 创建/复用实例，自定义扩展（字号/行距/多列表样式/三态任务项/图片块/查找替换）
 - **状态管理**：Pinia 管理 UI 状态（侧边栏、置顶、当前笔记、设置面板等），配置镜像状态（主题/字号/自动保存间隔）由 `ui.ts` 从主进程加载并即时生效，IPC 数据通过 service 层注入 store
+- **菜单抽取**：`composables/useClickOutside.ts` 统一「点击外部关闭 + Esc 关闭 + 文档监听」逻辑；`components/Menu.vue`（Teleport 到 body 的 fixed 通用菜单，支持图标/危险项/选中态/升降序箭头）供右键菜单与排序下拉复用，避免各组件手写 document 监听与定位
+
+### 3.4 样式组织
+- **基础全局样式 `assets/styles.css`**：仅保留跨组件共享的内容——设计 token（颜色/间距 `--space-*`/圆角 `--radius-*`/阴影 `--shadow-*`/层级 `--z-*`）、元素级 reset、通用原子类（`.selectable`）
+- **组件专属样式**：写在各自 `<style scoped>`，通过 token 变量引用，禁止组件相关魔法值落在全局
+- **编辑器/图片/裁剪样式 `assets/editor.css`**：ProseMirror 节点与 `document.createElement` 动态 DOM 不在任何组件的模板作用域内，无法 scoped，故独立为全局文件，由 `Editor.vue` 引入
+- **跨组件联动**：侧边栏收缩态对列表项的影响（如 `.sidebar.collapsed .note-item`）写在列表组件 scoped 内，scoped 仅作用于末尾元素、祖先选择器保留全局匹配
 
 ## 四、UI / UX 设计要点
 
@@ -298,5 +305,5 @@ npm run format       # 代码格式化
 
 ---
 
-> 文档版本：v0.6（按源码校准：新增多窗口配置同步——配置写入后主进程经 `config:broadcast` 广播到全部窗口，渲染层 `ui.ts` 以 `syncConfig` 同步镜像即时生效；含 schema 驱动配置系统、`config:set-debounced` 防抖写入、设置面板 `Settings.vue`、自动保存读 `editor.autoSaveDelay` 防抖）
-> 更新日期：2026-08-20
+> 文档版本：v0.7（按源码校准：新增统一菜单抽取与样式组织——`components/Menu.vue` + `composables/useClickOutside.ts` 统一右键/下拉菜单，`styles.css` 收敛为基础 token 与 reset，组件专属样式归位 scoped，编辑器/图片/裁剪样式独立为 `editor.css`，新增 `--space-*`/`--radius-*`/`--shadow-*`/`--z-*` 设计 token）
+> 更新日期：2026-08-21

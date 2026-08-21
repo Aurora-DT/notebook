@@ -1,0 +1,350 @@
+/*
+ * 全局编辑器样式 —— 由 Editor.vue 引入
+ * 注意：这里的节点来自 TipTap/ProseMirror 渲染和 ImageBlock 的 document.createElement 动态 DOM，
+ * 不在任何 Vue 组件的模板作用域内，因此不能使用 scoped 样式，必须保留为全局。
+ * 与基础样式 styles.css 分离，便于按职责维护。
+ */
+
+/* 编辑区 */
+.editor-host {
+  flex: 1;
+  min-height: 0;
+  /* 由 editor-host 统一承担文本窗口的横向/纵向滚动 */
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* TipTap / ProseMirror 编辑器样式 */
+.editor-host .ProseMirror {
+  /* 高度由内容撑开，滚动交给外层 editor-host */
+  min-height: 100%;
+  /* 宽度适配页面：文字自动换行；超宽图片等仍由 editor-host 横向滚动处理 */
+  width: 100%;
+  padding: var(--space-4) 20px;
+  box-sizing: border-box;
+  font-family: 'Cascadia Code', 'Consolas', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+}
+.editor-host .ProseMirror:focus {
+  outline: none;
+}
+.editor-host .ProseMirror > *:first-child {
+  margin-top: 0;
+}
+/* 行内格式：直接使用 HTML 标签语义，所见即所得 */
+.editor-host .ProseMirror strong { font-weight: 700; }
+.editor-host .ProseMirror em { font-style: italic; }
+.editor-host .ProseMirror s { text-decoration: line-through; }
+.editor-host .ProseMirror u { text-decoration: underline; }
+.editor-host .ProseMirror big { font-size: 1.25em; }
+.editor-host .ProseMirror small { font-size: 0.8em; }
+.editor-host .ProseMirror huge { font-size: 1.6em; }
+.editor-host .ProseMirror tiny { font-size: 0.65em; }
+/* 段落与列表 */
+.editor-host .ProseMirror p { margin: 0.3em 0; }
+.editor-host .ProseMirror ul,
+.editor-host .ProseMirror ol { padding-left: 1.5em; margin: 0.3em 0; }
+/* 不同项目符号样式：通过 data-list-style 切换 */
+.editor-host .ProseMirror ul[data-list-style="disc"] { list-style: disc; }
+.editor-host .ProseMirror ul[data-list-style="circle"] { list-style: circle; }
+.editor-host .ProseMirror ul[data-list-style="square"] { list-style: square; }
+/* 短横 / 对勾：CSS list-style 不支持，用 ::marker 自定义 */
+.editor-host .ProseMirror ul[data-list-style="dash"] { list-style: none; }
+.editor-host .ProseMirror ul[data-list-style="dash"] > li::marker { content: '—  '; }
+.editor-host .ProseMirror ul[data-list-style="check"] { list-style: none; }
+.editor-host .ProseMirror ul[data-list-style="check"] > li::marker { content: '✓  '; }
+/* 任务列表（勾选框）：三状态 */
+.editor-host .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.3em 0;
+}
+.editor-host .ProseMirror li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1, 6px);
+  padding-left: 0;
+}
+.editor-host .ProseMirror li[data-type="taskItem"] > div {
+  flex: 1;
+  min-width: 0;
+}
+.editor-host .ProseMirror .task-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 3px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: transparent;
+  transition: all 0.15s;
+}
+.editor-host .ProseMirror .task-checkbox:hover {
+  border-color: var(--accent);
+}
+/* 未勾选：空框 */
+.editor-host .ProseMirror li[data-state="unchecked"] .task-checkbox {
+  background: transparent;
+  color: transparent;
+}
+/* 勾选：实心框 + 白色 ✓ */
+.editor-host .ProseMirror li[data-state="checked"] .task-checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.editor-host .ProseMirror li[data-state="checked"] .task-checkbox::after {
+  content: '✓';
+}
+/* 打叉：实心框 + 白色 ✗ */
+.editor-host .ProseMirror li[data-state="crossed"] .task-checkbox {
+  background: var(--danger, #e74c3c);
+  border-color: var(--danger, #e74c3c);
+  color: #fff;
+}
+.editor-host .ProseMirror li[data-state="crossed"] .task-checkbox::after {
+  content: '✗';
+}
+/* 勾选/打叉的文字添加删除线效果 */
+.editor-host .ProseMirror li[data-state="checked"] > div,
+.editor-host .ProseMirror li[data-state="crossed"] > div {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.editor-host .ProseMirror blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1em;
+  margin: 0.4em 0;
+  color: var(--text-muted);
+}
+.editor-host .ProseMirror pre {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-sm, 4px);
+  padding: 0.6em 0.8em;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.9em;
+  overflow-x: auto;
+}
+.editor-host .ProseMirror code {
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  background: rgba(127, 127, 127, 0.18);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 0.9em;
+}
+.editor-host .ProseMirror pre code {
+  background: none;
+  padding: 0;
+}
+/* 占位符 */
+.editor-host .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+/* 搜索高亮 */
+.editor-host .ProseMirror .search-match {
+  background: rgba(255, 213, 79, 0.35);
+  border-radius: 2px;
+}
+.editor-host .ProseMirror .search-current {
+  background: rgba(255, 152, 0, 0.65);
+  border-radius: 2px;
+}
+.editor-host .empty-state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ===== 图片块（ImageBlock）节点视图 ===== */
+.editor-host .ProseMirror .image-block-wrapper {
+  position: relative;
+  /* inline-block 让选框贴合图片尺寸，不占满整行 */
+  display: inline-block;
+  margin: var(--space-2, 8px) 0;
+  /* 无 padding：选框完全贴合图片，工具条悬浮在选框外部上方 */
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 4px);
+  line-height: 0;
+  user-select: none;
+  /* 不在图片块内部滚动：大图片由整个文本窗口的滚动条处理 */
+  overflow: visible;
+}
+.editor-host .ProseMirror .image-block-wrapper[data-align="left"] {
+  margin-right: auto;
+}
+.editor-host .ProseMirror .image-block-wrapper[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+.editor-host .ProseMirror .image-block-wrapper img {
+  display: block;
+  /* 不限制宽度：按原始尺寸显示；超宽由文本窗口滚动条处理 */
+  max-width: none;
+  border-radius: 2px;
+  vertical-align: top;
+}
+.editor-host .ProseMirror .image-block-wrapper:hover {
+  border-color: var(--border);
+}
+.editor-host .ProseMirror .image-block-wrapper.selected {
+  border-color: var(--accent);
+  background: rgba(79, 195, 247, 0.08);
+}
+/* 工具条与 resize 手柄：默认隐藏，由 JS mouseenter/mouseleave 控制显示（悬浮感应式） */
+.editor-host .ProseMirror .image-toolbar,
+.editor-host .ProseMirror .resize-handle {
+  display: none;
+}
+
+/* 图片工具条：悬浮在选框外部上方（不嵌入选框内部，选框完全贴合图片） */
+.editor-host .ProseMirror .image-toolbar {
+  position: absolute;
+  top: -34px;
+  right: 0;
+  gap: 2px;
+  padding: 2px var(--space-1, 4px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 5;
+}
+.editor-host .ProseMirror .image-toolbar .img-tool {
+  padding: 2px var(--space-1, 4px);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.editor-host .ProseMirror .image-toolbar .img-tool:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.editor-host .ProseMirror .image-toolbar .img-tool.danger:hover {
+  color: var(--danger);
+}
+
+/* resize 手柄（4 个角）：贴合选框（wrapper 边框）四角 */
+.editor-host .ProseMirror .resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 1px solid #fff;
+  border-radius: 50%;
+  z-index: 6;
+}
+.editor-host .ProseMirror .resize-tl { top: -5px; left: -5px; cursor: nwse-resize; }
+.editor-host .ProseMirror .resize-tr { top: -5px; right: -5px; cursor: nesw-resize; }
+.editor-host .ProseMirror .resize-bl { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.editor-host .ProseMirror .resize-br { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+/* ===== 裁剪对话框 ===== */
+.crop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.crop-dialog {
+  min-width: 360px;
+  max-width: 90vw;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  padding: var(--space-4, 16px);
+  box-shadow: var(--shadow-dialog, 0 16px 48px rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+.crop-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.crop-stage-wrap {
+  position: relative;
+  display: inline-block;
+  align-self: center;
+  line-height: 0;
+  max-width: 100%;
+}
+.crop-canvas {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  background: #000;
+  user-select: none;
+}
+.crop-sel {
+  position: absolute;
+  border: 1.5px dashed var(--accent);
+  background: rgba(79, 195, 247, 0.12);
+  cursor: move;
+  box-sizing: border-box;
+}
+.crop-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 1px solid #fff;
+  border-radius: 50%;
+  z-index: 2;
+}
+.crop-handle-tl { top: -5px; left: -5px; cursor: nwse-resize; }
+.crop-handle-tr { top: -5px; right: -5px; cursor: nesw-resize; }
+.crop-handle-bl { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.crop-handle-br { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.crop-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.crop-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2, 8px);
+}
+.crop-btn-row button {
+  padding: 6px var(--space-4, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  font-size: 12px;
+  cursor: pointer;
+}
+.crop-btn-row .crop-cancel:hover { background: var(--bg-hover); }
+.crop-btn-row .crop-confirm {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.crop-btn-row .crop-confirm:hover { background: var(--accent-hover); }
+.crop-btn-row .crop-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

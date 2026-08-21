@@ -513,3 +513,141 @@ async function onInsertImage(): Promise<void> {
     </div>
   </div>
 </template>
+
+<style scoped>
+.toolbar-wrap {
+  flex-shrink: 0;
+}
+.toolbar {
+  height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2, 8px);
+  border-bottom: 1px solid var(--border);
+  gap: 2px;
+  background: var(--bg);
+}
+.toolbar-divider {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 var(--space-1, 4px);
+  flex-shrink: 0;
+}
+
+/* 二级次级菜单栏：与主菜单同款样式，出现在下方一行 */
+.subtoolbar {
+  height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2, 8px);
+  border-bottom: 1px solid var(--border);
+  gap: 2px;
+  background: var(--bg-elevated);
+}
+.subtoolbar button.bold { font-weight: 700; }
+.subtoolbar button.italic { font-style: italic; }
+.subtoolbar button.underline { text-decoration: underline; }
+.subtoolbar button.strikethrough { text-decoration: line-through; }
+.subtoolbar button.size {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.subtoolbar button.spacing {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+}
+/* 彩色 A 按钮：彩虹渐变文字 */
+.subtoolbar button.color {
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+}
+.color-A {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.subtoolbar button.color.active .color-A {
+  filter: brightness(1.15);
+}
+
+/* 下拉菜单基础（字号/行距/项目符号/颜色共用） */
+.ctx-menu {
+  position: fixed;
+  min-width: 160px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+  padding: var(--space-1, 4px);
+  box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
+  z-index: var(--z-menu, 30);
+  user-select: none;
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 6px);
+  width: 100%;
+  padding: var(--space-1, 6px) 10px;
+  border-radius: var(--radius-sm, 4px);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ctx-item:hover { background: var(--bg-hover); }
+.ctx-item.danger:hover { color: var(--danger); }
+/* 项目符号菜单项的预览 */
+.bullet-item { font-size: 13px; }
+.bullet-preview {
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}
+.bullet-item:hover .bullet-preview { color: var(--accent); }
+
+/* 字体颜色下拉菜单：色板列表项 */
+.color-menu { min-width: 120px; }
+.color-item {
+  font-size: 12px;
+}
+.color-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+/* “默认”项无颜色，用斜杠图标示意清除 */
+.color-swatch-default {
+  background: var(--bg-elevated);
+  position: relative;
+}
+.color-swatch-default::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 1px;
+  background: var(--text-muted);
+  transform: rotate(-45deg);
+}
+/* 彩虹项：彩虹渐变背景 */
+.color-swatch-rainbow {
+  background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6);
+}
+.color-label {
+  color: var(--text);
+}
+</style>

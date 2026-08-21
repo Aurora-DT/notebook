@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { useNotesStore } from '../stores/notes'
 import { useUiStore } from '../stores/ui'
 import { formatTime } from '../utils'
+import Menu, { MenuItem } from './Menu.vue'
 import { Note } from '@shared/types'
 
 const notes = useNotesStore()
@@ -35,29 +36,23 @@ const ctxMenu = ref<{ visible: boolean; x: number; y: number; noteId: string | n
   noteId: null
 })
 
+const ctxItems = computed<MenuItem[]>(() => {
+  const id = ctxMenu.value.noteId
+  return [
+    { label: '重命名', icon: '✏', onClick: () => onCtxRename(id) },
+    { label: '删除笔记', icon: '🗑', danger: true, onClick: () => onCtxDelete(id) }
+  ]
+})
+
 function onContextMenu(e: MouseEvent, noteId: string): void {
   e.preventDefault()
   ctxMenu.value = { visible: true, x: e.clientX, y: e.clientY, noteId }
 }
-
 function closeCtxMenu(): void {
   ctxMenu.value.visible = false
 }
 
-function onDocClick(e: MouseEvent): void {
-  if (!ctxMenu.value.visible) return
-  const target = e.target as Node | null
-  const menu = document.querySelector('.ctx-menu')
-  if (menu && target && menu.contains(target)) return
-  closeCtxMenu()
-}
-function onKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') closeCtxMenu()
-}
-
-async function onCtxDelete(): Promise<void> {
-  const id = ctxMenu.value.noteId
-  closeCtxMenu()
+async function onCtxDelete(id: string | null): Promise<void> {
   if (!id) return
   const ok = await ui.confirm('删除笔记', '此操作将永久删除该笔记，且无法恢复。', true)
   if (ok) {
@@ -65,9 +60,7 @@ async function onCtxDelete(): Promise<void> {
   }
 }
 
-async function onCtxRename(): Promise<void> {
-  const id = ctxMenu.value.noteId
-  closeCtxMenu()
+async function onCtxRename(id: string | null): Promise<void> {
   if (!id) return
   const n = notes.list.find((x) => x.id === id)
   const title = await ui.prompt('请输入新的笔记标题', n?.title ?? '', '笔记标题')
@@ -75,15 +68,6 @@ async function onCtxRename(): Promise<void> {
     await notes.renameNote(id, title.trim())
   }
 }
-
-onMounted(() => {
-  document.addEventListener('mousedown', onDocClick, true)
-  document.addEventListener('keydown', onKey, true)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', onDocClick, true)
-  document.removeEventListener('keydown', onKey, true)
-})
 </script>
 
 <template>
@@ -118,23 +102,53 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 右键上下文菜单 -->
-    <div
-      v-if="ctxMenu.visible"
-      class="ctx-menu"
-      :style="{ left: ctxMenu.x + 'px', top: ctxMenu.y + 'px' }"
-    >
-      <button
-        class="ctx-item"
-        @click="onCtxRename"
-      >
-        ✏ 重命名
-      </button>
-      <button
-        class="ctx-item danger"
-        @click="onCtxDelete"
-      >
-        🗑 删除笔记
-      </button>
-    </div>
+    <Menu
+      :visible="ctxMenu.visible"
+      :x="ctxMenu.x"
+      :y="ctxMenu.y"
+      :items="ctxItems"
+      @close="closeCtxMenu"
+    />
   </div>
 </template>
+
+<style scoped>
+.note-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-1, 4px) 0;
+}
+.note-item {
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-item:hover { background: var(--bg-hover); }
+.note-item.active {
+  background: var(--bg-active);
+  border-left-color: var(--accent);
+}
+.ni-title {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+/* 收缩态联动（.sidebar 为父级，scoped 仅作用于末尾 .note-item） */
+.sidebar.collapsed .note-item .ni-title,
+.sidebar.collapsed .note-item .ni-meta { display: none; }
+.sidebar.collapsed .note-item { text-align: center; padding: var(--space-2, 8px) 0; }
+.sidebar.collapsed .note-item::before {
+  content: '📄';
+  font-size: 16px;
+}
+</style>

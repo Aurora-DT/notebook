@@ -1,0 +1,148 @@
+<script setup lang="ts">
+/**
+ * 通用菜单：统一右键菜单与工具栏下拉菜单
+ * - fixed 定位（x, y），Teleport 到 body，避免被 overflow 截断
+ * - 点击外部 / Esc 关闭（经 useClickOutside 统一处理，含 ignored 白名单）
+ */
+import { useClickOutside } from '../composables/useClickOutside'
+
+export interface MenuItem {
+  label: string
+  icon?: string
+  danger?: boolean
+  divider?: boolean
+  /** 选中态 */
+  checked?: boolean
+  /** 选中标记的箭头方向（表升降序）；为空则用 ✓ */
+  arrowDir?: 'asc' | 'desc'
+  onClick?: () => void
+}
+
+const props = defineProps<{
+  visible: boolean
+  x: number
+  y: number
+  items: MenuItem[]
+  /** 白名单元素：点击其内部不触发关闭（如再次点击原始按钮不收起） */
+  ignored?: () => HTMLElement | null
+}>()
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'select', item: MenuItem): void
+}>()
+
+useClickOutside({
+  active: props.visible,
+  ignored: props.ignored,
+  onOutside: () => emit('close')
+})
+
+function onPick(item: MenuItem): void {
+  emit('select', item)
+  emit('close')
+  item.onClick?.()
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <div
+      v-if="visible"
+      class="menu"
+      :style="{ left: x + 'px', top: y + 'px' }"
+    >
+      <template
+        v-if="items.length"
+      >
+        <button
+          v-for="(item, i) in items"
+          :key="i"
+          class="menu-item"
+          :class="{
+            danger: item.danger,
+            checked: item.checked,
+            'is-divider': item.divider
+          }"
+          @click="onPick(item)"
+        >
+          <span class="menu-icon">{{ item.icon }}</span>
+          <span class="menu-label">{{ item.label }}</span>
+          <span
+            v-if="item.checked"
+            class="menu-check"
+          >
+            {{ item.arrowDir === 'desc' ? '↓' : item.arrowDir === 'asc' ? '↑' : '✓' }}
+          </span>
+        </button>
+      </template>
+      <div
+        v-else
+        class="menu-empty"
+      >
+        暂无
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+.menu {
+  position: fixed;
+  min-width: 160px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  box-shadow: var(--shadow-menu);
+  z-index: var(--z-menu);
+  user-select: none;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+.menu-item:hover {
+  background: var(--bg-hover);
+}
+.menu-item.danger:hover {
+  color: var(--danger);
+}
+.menu-item.is-divider {
+  margin: 4px 0;
+  padding: 0;
+  height: 1px;
+  background: var(--border);
+  cursor: default;
+  pointer-events: none;
+}
+.menu-icon {
+  display: inline-flex;
+  width: 16px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.menu-label {
+  flex: 1;
+}
+.menu-check {
+  flex-shrink: 0;
+  margin-left: 12px;
+  font-size: 12px;
+}
+.menu-item.checked {
+  color: var(--accent);
+}
+.menu-empty {
+  padding: 8px 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+</style>

@@ -41,3 +41,22 @@ const statusText = computed(() => {
     <span class="sb-right">已更新 {{ updatedAt }}</span>
   </div>
 </template>
+
+<style scoped>
+.statusbar {
+  height: var(--statusbar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3, 12px);
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  gap: var(--space-3, 12px);
+  background: var(--bg-elevated);
+}
+.sb-right { margin-left: auto; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.status-dot.saved { background: var(--success); }
+.status-dot.saving { background: var(--warning); }
+.status-dot.unsaved { background: var(--danger); }
+</style>
