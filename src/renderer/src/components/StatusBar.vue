@@ -27,15 +27,28 @@ const statusText = computed(() => {
       return ''
   }
 })
+
+/** 点击保存指示器 = 强制保存（替代原工具栏「保存」按钮） */
+function onSaveClick(): void {
+  if (notes.saveStatus === 'unsaved' || notes.saveStatus === 'saving') {
+    notes.forceSave()
+  }
+}
 </script>
 
 <template>
   <div class="statusbar">
-    <span
-      class="status-dot"
-      :class="notes.saveStatus"
-    />
-    <span>{{ statusText }}</span>
+    <button
+      class="status-save"
+      :title="notes.saveStatus === 'saved' ? '已保存' : '保存 (Ctrl+S)'"
+      @click="onSaveClick"
+    >
+      <span
+        class="status-dot"
+        :class="notes.saveStatus"
+      />
+      <span>{{ statusText }}</span>
+    </button>
     <template v-if="ui.showWordCount">
       <span>·</span>
       <span>字数 {{ stats.chars }}</span>
@@ -57,8 +70,27 @@ const statusText = computed(() => {
   color: var(--text-muted);
   gap: var(--space-3, 12px);
   background: var(--bg-elevated);
+  user-select: none;
 }
 .sb-right { margin-left: auto; }
+/* 保存指示器整块可点击：点击即强制保存 */
+.status-save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  padding: 2px 8px;
+  margin-left: -8px;
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  color: inherit;
+  font-size: inherit;
+}
+.status-save:hover {
+  background: var(--bg-hover);
+}
+.status-save:disabled {
+  cursor: default;
+}
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .status-dot.saved { background: var(--success); }
 .status-dot.saving { background: var(--warning); }

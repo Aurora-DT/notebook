@@ -98,7 +98,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 <style scoped>
 .search-panel {
   position: absolute;
-  top: var(--toolbar-h);
+  top: var(--space-2, 8px);
   right: var(--space-4, 16px);
   background: var(--bg-elevated);
   border: 1px solid var(--border);

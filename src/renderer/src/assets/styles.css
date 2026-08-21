@@ -25,8 +25,8 @@
   --success: #89d185;
   --warning: #e2c08d;
   /* 布局尺寸 */
-  --toolbar-h: 40px;
-  --statusbar-h: 28px;
+  --header-h: 44px;
+  --statusbar-h: 26px;
   --sidebar-min: 48px;
   --sidebar-max: 360px;
   /* 字阶（语义化文本尺寸） */
