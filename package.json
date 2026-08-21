@@ -13,6 +13,9 @@
     "package:win": "electron-vite build && electron-builder --win",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,vue,json,css}\"",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
