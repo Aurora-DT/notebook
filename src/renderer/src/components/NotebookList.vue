@@ -142,14 +142,14 @@ async function openNotebook(id: string): Promise<void> {
   min-width: 0;
 }
 .nb-name {
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .nb-time {
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   margin-top: 2px;
 }

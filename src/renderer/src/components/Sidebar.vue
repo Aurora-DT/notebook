@@ -85,15 +85,15 @@ const sortItems = computed<MenuItem[]>(() =>
   }))
 )
 
-const sortIcon = computed(() => {
-  if (ui.noteSortField === 'title') return '🔤'
-  return '↕'
-})
-
 const sortTitle = computed(() => {
   const opt = sortOptions.find((o) => o.field === ui.noteSortField)
   const dir = ui.noteSortOrder === 'desc' ? '降序' : '升序'
   return `排序：${opt?.label ?? '更新时间'} · ${dir}`
+})
+
+const sortIcon = computed(() => {
+  if (ui.noteSortField === 'title') return '🔤'
+  return '↕'
 })
 
 function onSortClick(e: MouseEvent) {
@@ -109,6 +109,11 @@ function onSortClick(e: MouseEvent) {
 
 function closeSortMenu() {
   sortMenu.value.visible = false
+}
+
+// 排序按钮引用：点击按钮时忽略外部关闭（供 Menu 的 ignored 使用）
+function sortBtnRef(): HTMLElement | null {
+  return document.querySelector('.sort-btn')
 }
 
 async function onSortSelect(field: NoteSortField) {
@@ -204,7 +209,7 @@ async function onSortSelect(field: NoteSortField) {
       :x="sortMenu.x"
       :y="sortMenu.y"
       :items="sortItems"
-      :ignored="() => document.querySelector('.sort-btn')"
+      :ignored="sortBtnRef"
       @close="closeSortMenu"
     />
   </aside>
@@ -258,7 +263,7 @@ async function onSortSelect(field: NoteSortField) {
 }
 .header-left .ico { font-size: 14px; }
 .header-left .label {
-  font-size: 12px;
+  font-size: var(--fs-small);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -275,7 +280,7 @@ async function onSortSelect(field: NoteSortField) {
   flex-shrink: 0;
   padding: 0 3px;
   line-height: 1;
-  font-size: 11px;
+  font-size: var(--fs-caption);
   display: inline-flex;
   align-items: center;
   gap: 1px;

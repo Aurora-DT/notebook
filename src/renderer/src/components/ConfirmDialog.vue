@@ -81,14 +81,14 @@ function onKey(e: KeyboardEvent): void {
   gap: 10px;
 }
 .confirm-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
 }
 .confirm-message {
-  font-size: 12px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: var(--lh-normal);
   white-space: pre-wrap;
 }
 .confirm-actions {
@@ -101,7 +101,7 @@ function onKey(e: KeyboardEvent): void {
   padding: 6px var(--space-4, 16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 4px);
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 .confirm-btn:hover { background: var(--bg-hover); }
 .confirm-btn.danger {

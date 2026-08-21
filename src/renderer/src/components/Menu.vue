@@ -134,7 +134,7 @@ function onPick(item: MenuItem): void {
 .menu-check {
   flex-shrink: 0;
   margin-left: 12px;
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 .menu-item.checked {
   color: var(--accent);
@@ -142,7 +142,7 @@ function onPick(item: MenuItem): void {
 .menu-empty {
   padding: 8px 10px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--fs-small);
   text-align: center;
 }
 </style>

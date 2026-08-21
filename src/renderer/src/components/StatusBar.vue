@@ -49,7 +49,7 @@ const statusText = computed(() => {
   align-items: center;
   padding: 0 var(--space-3, 12px);
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   gap: var(--space-3, 12px);
   background: var(--bg-elevated);

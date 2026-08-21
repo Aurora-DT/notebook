@@ -79,7 +79,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
     <div
       class="row"
-      style="font-size: 11px; gap: 8px"
+      style="font-size: var(--fs-caption); gap: 8px"
     >
       <label><input
         v-model="caseSensitive"

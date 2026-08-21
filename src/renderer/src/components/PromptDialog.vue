@@ -96,14 +96,14 @@ function onKey(e: KeyboardEvent): void {
   gap: var(--space-3, 12px);
 }
 .prompt-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
 }
 .prompt-input {
   width: 100%;
   padding: var(--space-2, 8px) 10px;
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 .prompt-actions {
   display: flex;
@@ -114,7 +114,7 @@ function onKey(e: KeyboardEvent): void {
   padding: 6px var(--space-4, 16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 4px);
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 .prompt-btn:hover { background: var(--bg-hover); }
 .prompt-btn.primary {

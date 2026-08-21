@@ -81,6 +81,7 @@ async function onCtxRename(id: string | null): Promise<void> {
       @click="notes.select(n.id)"
       @contextmenu="onContextMenu($event, n.id)"
     >
+      <div class="ni-icon">📄</div>
       <div class="ni-title">
         {{ n.title || '无标题' }}
       </div>
@@ -132,23 +133,25 @@ async function onCtxRename(id: string | null): Promise<void> {
   border-left-color: var(--accent);
 }
 .ni-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ni-meta {
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   margin-top: 2px;
+}
+/* 折叠态图标：默认隐藏，仅侧边栏收缩时显示 */
+.ni-icon {
+  display: none;
+  color: var(--text-muted);
 }
 /* 收缩态联动（.sidebar 为父级，scoped 仅作用于末尾 .note-item） */
 .sidebar.collapsed .note-item .ni-title,
 .sidebar.collapsed .note-item .ni-meta { display: none; }
 .sidebar.collapsed .note-item { text-align: center; padding: var(--space-2, 8px) 0; }
-.sidebar.collapsed .note-item::before {
-  content: '📄';
-  font-size: 16px;
-}
+.sidebar.collapsed .note-item .ni-icon { display: flex; justify-content: center; }
 </style>

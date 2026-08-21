@@ -352,7 +352,7 @@ const sidebarPreviewPct = computed(() => {
   flex-shrink: 0;
 }
 .settings-header h2 {
-  font-size: 15px;
+  font-size: var(--fs-title);
   font-weight: 600;
   margin: 0;
 }
@@ -363,7 +363,7 @@ const sidebarPreviewPct = computed(() => {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: var(--fs-medium);
   cursor: pointer;
   background: transparent;
   border: none;
@@ -385,7 +385,7 @@ const sidebarPreviewPct = computed(() => {
   border-radius: 4px;
   background: var(--bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-base);
   outline: none;
 }
 .settings-search input:focus {
@@ -410,7 +410,7 @@ const sidebarPreviewPct = computed(() => {
   background: none;
   border: none;
   padding: 8px 0;
-  font-size: 11px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -448,12 +448,12 @@ const sidebarPreviewPct = computed(() => {
 }
 .settings-field-name {
   display: block;
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1.4;
 }
 .settings-field-desc {
   display: block;
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -511,7 +511,7 @@ const sidebarPreviewPct = computed(() => {
   flex-shrink: 0;
   min-width: 52px;
   text-align: right;
-  font-size: 12px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -556,7 +556,7 @@ const sidebarPreviewPct = computed(() => {
   border-radius: 4px;
   background: var(--bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-base);
   outline: none;
 }
 .settings-number-input:focus {
@@ -571,7 +571,7 @@ const sidebarPreviewPct = computed(() => {
   border-radius: 4px;
   background: var(--bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-base);
   outline: none;
   cursor: pointer;
   max-width: 140px;
@@ -584,7 +584,7 @@ const sidebarPreviewPct = computed(() => {
   text-align: center;
   padding: 32px 16px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 /* Theme 预览卡片 */
@@ -622,7 +622,7 @@ const sidebarPreviewPct = computed(() => {
   border-color: transparent;
 }
 .theme-card-label {
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   text-align: center;
   white-space: nowrap;

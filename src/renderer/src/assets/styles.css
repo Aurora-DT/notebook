@@ -29,6 +29,18 @@
   --statusbar-h: 28px;
   --sidebar-min: 48px;
   --sidebar-max: 360px;
+  /* 字阶（语义化文本尺寸） */
+  --fs-caption: 11px;   /* 元信息 / 副标题 / 状态栏 */
+  --fs-small: 12px;     /* 小字号控件 / 菜单 */
+  --fs-base: 13px;      /* 基准正文 / 按钮 / 列表项 */
+  --fs-medium: 14px;    /* 中等强调 / 编辑器正文 */
+  --fs-title: 15px;     /* 区块标题（抽屉/弹窗头） */
+  --fs-lg: 16px;        /* 大号图标 / 醒目按钮 */
+  --fs-icon: 18px;      /* 列表行内图标 */
+  /* 行高 */
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.6;    /* 编辑器正文行高 */
   /* 间距 / 圆角 / 阴影 / 层级 */
   --space-1: 4px;
   --space-2: 8px;
@@ -72,7 +84,7 @@ html, body, #app {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-  font-size: 13px;
+  font-size: var(--fs-base);
   background: var(--bg);
   color: var(--text);
   user-select: none;

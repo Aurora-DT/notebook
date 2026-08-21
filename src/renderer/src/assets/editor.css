@@ -23,8 +23,8 @@
   padding: var(--space-4) 20px;
   box-sizing: border-box;
   font-family: 'Cascadia Code', 'Consolas', 'Microsoft YaHei', sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--fs-medium);
+  line-height: var(--lh-relaxed);
   outline: none;
 }
 .editor-host .ProseMirror:focus {
@@ -83,7 +83,7 @@
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--fs-small);
   line-height: 1;
   color: transparent;
   transition: all 0.15s;
@@ -168,7 +168,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--fs-medium);
 }
 
 /* ===== 图片块（ImageBlock）节点视图 ===== */
@@ -228,7 +228,7 @@
 }
 .editor-host .ProseMirror .image-toolbar .img-tool {
   padding: 2px var(--space-1, 4px);
-  font-size: 12px;
+  font-size: var(--fs-small);
   line-height: 1;
   color: var(--text-muted);
   background: transparent;
@@ -282,7 +282,7 @@
   gap: var(--space-3, 12px);
 }
 .crop-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
 }
@@ -321,7 +321,7 @@
 .crop-handle-bl { bottom: -5px; left: -5px; cursor: nesw-resize; }
 .crop-handle-br { bottom: -5px; right: -5px; cursor: nwse-resize; }
 .crop-info {
-  font-size: 11px;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   text-align: center;
 }
@@ -334,7 +334,7 @@
   padding: 6px var(--space-4, 16px);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 4px);
-  font-size: 12px;
+  font-size: var(--fs-small);
   cursor: pointer;
 }
 .crop-btn-row .crop-cancel:hover { background: var(--bg-hover); }

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref } from 'vue'
 import { useNotesStore } from '../stores/notes'
 import { useUiStore } from '../stores/ui'
 import { useEditor } from '../composables/useEditor'
 import { ipc } from '../services/ipc'
+import Dropdown from './Dropdown.vue'
 
 const notes = useNotesStore()
 const ui = useUiStore()
@@ -13,17 +14,10 @@ const { painterState, togglePainter } = editor
 
 // “编辑”次级菜单：展开后显示在主菜单栏下方一行
 const editMenuOpen = ref(false)
-const wrapRef = ref<HTMLElement | null>(null)
+function toggleEditMenu(): void {
+  editMenuOpen.value = !editMenuOpen.value
+}
 
-// 字号下拉菜单：点击 Aa 按钮触发，position: fixed 跟随按钮
-const sizeMenuOpen = ref(false)
-const sizeBtnRef = ref<HTMLElement | null>(null)
-const sizeMenuPos = ref({ x: 0, y: 0 })
-
-// 行间距下拉菜单：点击 ↕ 按钮触发
-const spacingMenuOpen = ref(false)
-const spacingBtnRef = ref<HTMLElement | null>(null)
-const spacingMenuPos = ref({ x: 0, y: 0 })
 // 行间距预设：紧凑/正常/宽松/很宽/超宽
 const SPACING_OPTIONS: { label: string; value: 'compact' | 'normal' | 'loose' | 'wide' | 'extra' }[] = [
   { label: '紧凑', value: 'compact' },
@@ -33,15 +27,6 @@ const SPACING_OPTIONS: { label: string; value: 'compact' | 'normal' | 'loose' | 
   { label: '超宽', value: 'extra' }
 ]
 
-// 项目符号下拉菜单：点击 ☰ 按钮触发
-const bulletMenuOpen = ref(false)
-const bulletBtnRef = ref<HTMLElement | null>(null)
-const bulletMenuPos = ref({ x: 0, y: 0 })
-
-// 字体颜色下拉菜单：点击彩色 A 按钮触发
-const colorMenuOpen = ref(false)
-const colorBtnRef = ref<HTMLElement | null>(null)
-const colorMenuPos = ref({ x: 0, y: 0 })
 // 预设颜色调色板：第一项 null 表示默认（清除颜色），'rainbow' 表示彩虹渐变
 const COLOR_PALETTE: { label: string; value: string | null }[] = [
   { label: '默认', value: null },
@@ -57,163 +42,34 @@ const COLOR_PALETTE: { label: string; value: string | null }[] = [
   { label: '彩虹', value: 'rainbow' }
 ]
 
-function toggleEditMenu(): void {
-  editMenuOpen.value = !editMenuOpen.value
-}
-function closeEditMenu(): void {
-  editMenuOpen.value = false
-}
-
-function onDocClick(e: MouseEvent): void {
-  const target = e.target as Node | null
-  // 编辑次级菜单：点击外部不关闭，仅通过再次点击「编辑」按钮收起
-  // 字号下拉菜单：点击菜单项内部不关闭（由 runSize 关闭），点击其他位置关闭
-  if (sizeMenuOpen.value) {
-    const sizeMenuEl = document.querySelector('.size-menu')
-    if (sizeMenuEl && target && !sizeMenuEl.contains(target) &&
-        !(sizeBtnRef.value && sizeBtnRef.value.contains(target))) {
-      closeSizeMenu()
-    }
-  }
-  // 文字间距下拉菜单：同上
-  if (spacingMenuOpen.value) {
-    const spacingMenuEl = document.querySelector('.spacing-menu')
-    if (spacingMenuEl && target && !spacingMenuEl.contains(target) &&
-        !(spacingBtnRef.value && spacingBtnRef.value.contains(target))) {
-      closeSpacingMenu()
-    }
-  }
-  // 项目符号下拉菜单：同上
-  if (bulletMenuOpen.value) {
-    const bulletMenuEl = document.querySelector('.bullet-menu')
-    if (bulletMenuEl && target && !bulletMenuEl.contains(target) &&
-        !(bulletBtnRef.value && bulletBtnRef.value.contains(target))) {
-      closeBulletMenu()
-    }
-  }
-  // 字体颜色下拉菜单：同上
-  if (colorMenuOpen.value) {
-    const colorMenuEl = document.querySelector('.color-menu')
-    if (colorMenuEl && target && !colorMenuEl.contains(target) &&
-        !(colorBtnRef.value && colorBtnRef.value.contains(target))) {
-      closeColorMenu()
-    }
-  }
-}
-function onKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') {
-    closeSizeMenu()
-    closeSpacingMenu()
-    closeBulletMenu()
-    closeColorMenu()
-    closeEditMenu()
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('mousedown', onDocClick, true)
-  document.addEventListener('keydown', onKey, true)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', onDocClick, true)
-  document.removeEventListener('keydown', onKey, true)
-})
-
 // 次级菜单项：点击后执行，菜单保持展开（仅「编辑」按钮可收起）
 function runEdit(fn: () => void): void {
   fn()
 }
 
-// 字号菜单：点击 Aa 按钮时定位并展开
-async function toggleSizeMenu(): Promise<void> {
-  if (sizeMenuOpen.value) {
-    closeSizeMenu()
-    return
-  }
-  const btn = sizeBtnRef.value
-  if (!btn) return
-  const rect = btn.getBoundingClientRect()
-  sizeMenuPos.value = { x: rect.left, y: rect.bottom }
-  sizeMenuOpen.value = true
-  await nextTick()
-}
-function closeSizeMenu(): void {
-  sizeMenuOpen.value = false
-}
+// 字号
 function runSize(size: 'tiny' | 'small' | 'normal' | 'big' | 'huge'): void {
   editor.setFontSize(size)
-  closeSizeMenu()
 }
 
-// 文字间距菜单
-async function toggleSpacingMenu(): Promise<void> {
-  if (spacingMenuOpen.value) {
-    closeSpacingMenu()
-    return
-  }
-  const btn = spacingBtnRef.value
-  if (!btn) return
-  const rect = btn.getBoundingClientRect()
-  spacingMenuPos.value = { x: rect.left, y: rect.bottom }
-  spacingMenuOpen.value = true
-  await nextTick()
-}
-function closeSpacingMenu(): void {
-  spacingMenuOpen.value = false
-}
+// 文字间距
 function runSpacing(value: 'compact' | 'normal' | 'loose' | 'wide' | 'extra'): void {
   editor.setLineSpacing(value)
-  closeSpacingMenu()
 }
 
-// 项目符号菜单
-async function toggleBulletMenu(): Promise<void> {
-  if (bulletMenuOpen.value) {
-    closeBulletMenu()
-    return
-  }
-  const btn = bulletBtnRef.value
-  if (!btn) return
-  const rect = btn.getBoundingClientRect()
-  bulletMenuPos.value = { x: rect.left, y: rect.bottom }
-  bulletMenuOpen.value = true
-  await nextTick()
-}
-function closeBulletMenu(): void {
-  bulletMenuOpen.value = false
-}
 /** 选择项目符号样式：若当前无列表，先创建列表再设样式 */
 function runBullet(style: 'disc' | 'circle' | 'square' | 'dash' | 'check'): void {
-  // 若当前不在列表中，先创建一个默认 disc 列表，再切换样式
   const ed = editor.getEditor()
   if (ed && !ed.isActive('bulletList')) {
     editor.toggleBulletList()
   }
   editor.setBulletStyle(style)
-  closeBulletMenu()
 }
 /** 切换为数字编号列表 */
 function runOrdered(): void {
   editor.toggleOrderedList()
-  closeBulletMenu()
 }
 
-// 字体颜色菜单
-async function toggleColorMenu(): Promise<void> {
-  if (colorMenuOpen.value) {
-    closeColorMenu()
-    return
-  }
-  const btn = colorBtnRef.value
-  if (!btn) return
-  const rect = btn.getBoundingClientRect()
-  colorMenuPos.value = { x: rect.left, y: rect.bottom }
-  colorMenuOpen.value = true
-  await nextTick()
-}
-function closeColorMenu(): void {
-  colorMenuOpen.value = false
-}
 /** 选择颜色：value 为 null 表示清除颜色 */
 function runColor(value: string | null): void {
   if (value === null) {
@@ -221,7 +77,6 @@ function runColor(value: string | null): void {
   } else {
     editor.setColor(value)
   }
-  closeColorMenu()
 }
 
 function onSave() {
@@ -243,10 +98,7 @@ async function onInsertImage(): Promise<void> {
 </script>
 
 <template>
-  <div
-    ref="wrapRef"
-    class="toolbar-wrap"
-  >
+  <div class="toolbar-wrap">
     <!-- 一级主菜单栏 -->
     <div class="toolbar">
       <button
@@ -311,15 +163,35 @@ async function onInsertImage(): Promise<void> {
           <path d="M18 4V3c0-.55-.45-1-1-1H5c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V6h1v4H9v11c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-9h8V4h-3z" />
         </svg>
       </button>
-      <button
-        ref="colorBtnRef"
-        title="字体颜色"
-        class="color"
-        :class="{ active: colorMenuOpen }"
-        @click="toggleColorMenu"
-      >
-        <span class="color-A">A</span>
-      </button>
+
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            title="字体颜色"
+            class="color"
+            :class="{ active: open }"
+            @click="toggle"
+          >
+            <span class="color-A">A</span>
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            v-for="c in COLOR_PALETTE"
+            :key="c.label"
+            class="ctx-item color-item"
+            @click="runColor(c.value); close()"
+          >
+            <span
+              class="color-swatch"
+              :class="{ 'color-swatch-default': c.value === null, 'color-swatch-rainbow': c.value === 'rainbow' }"
+              :style="c.value && c.value !== 'rainbow' ? { background: c.value } : {}"
+            />
+            <span class="color-label">{{ c.label }}</span>
+          </div>
+        </template>
+      </Dropdown>
+
       <button
         title="粗体 (Ctrl+B)"
         class="bold"
@@ -348,36 +220,129 @@ async function onInsertImage(): Promise<void> {
       >
         S
       </button>
-      <button
-        ref="sizeBtnRef"
-        title="切换文字大小"
-        class="size"
-        :class="{ active: sizeMenuOpen }"
-        @click="toggleSizeMenu"
-      >
-        Aa
-      </button>
-      <button
-        ref="spacingBtnRef"
-        title="行间距"
-        class="spacing"
-        :class="{ active: spacingMenuOpen }"
-        @click="toggleSpacingMenu"
-      >
-        ↕
-      </button>
+
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            title="切换文字大小"
+            class="size"
+            :class="{ active: open }"
+            @click="toggle"
+          >
+            Aa
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            class="ctx-item"
+            @click="runSize('huge'); close()"
+          >
+            超大
+          </div>
+          <div
+            class="ctx-item"
+            @click="runSize('big'); close()"
+          >
+            大
+          </div>
+          <div
+            class="ctx-item"
+            @click="runSize('normal'); close()"
+          >
+            正常
+          </div>
+          <div
+            class="ctx-item"
+            @click="runSize('small'); close()"
+          >
+            小
+          </div>
+          <div
+            class="ctx-item"
+            @click="runSize('tiny'); close()"
+          >
+            超小
+          </div>
+        </template>
+      </Dropdown>
+
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            title="行间距"
+            class="spacing"
+            :class="{ active: open }"
+            @click="toggle"
+          >
+            ↕
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            v-for="s in SPACING_OPTIONS"
+            :key="s.value"
+            class="ctx-item spacing-item"
+            :style="{ lineHeight: s.value === 'compact' ? 1.1 : s.value === 'loose' ? 1.8 : s.value === 'wide' ? 2.0 : s.value === 'extra' ? 2.4 : 'normal' }"
+            @click="runSpacing(s.value); close()"
+          >
+            {{ s.label }}
+          </div>
+        </template>
+      </Dropdown>
 
       <span class="toolbar-divider" />
 
-      <button
-        ref="bulletBtnRef"
-        title="项目符号"
-        class="bullet"
-        :class="{ active: bulletMenuOpen }"
-        @click="toggleBulletMenu"
-      >
-        ☰
-      </button>
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            title="项目符号"
+            class="bullet"
+            :class="{ active: open }"
+            @click="toggle"
+          >
+            ☰
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            class="ctx-item bullet-item"
+            @click="runBullet('disc'); close()"
+          >
+            <span class="bullet-preview bullet-disc">•</span>圆点
+          </div>
+          <div
+            class="ctx-item bullet-item"
+            @click="runBullet('circle'); close()"
+          >
+            <span class="bullet-preview bullet-circle">○</span>圆圈
+          </div>
+          <div
+            class="ctx-item bullet-item"
+            @click="runBullet('square'); close()"
+          >
+            <span class="bullet-preview bullet-square">▪</span>方块
+          </div>
+          <div
+            class="ctx-item bullet-item"
+            @click="runBullet('dash'); close()"
+          >
+            <span class="bullet-preview bullet-dash">—</span>短横
+          </div>
+          <div
+            class="ctx-item bullet-item"
+            @click="runBullet('check'); close()"
+          >
+            <span class="bullet-preview bullet-check">✓</span>对勾
+          </div>
+          <div
+            class="ctx-item bullet-item"
+            @click="runOrdered(); close()"
+          >
+            <span class="bullet-preview bullet-ordered">1.</span>数字
+          </div>
+        </template>
+      </Dropdown>
+
       <button
         title="勾选框"
         @click="runEdit(() => editor.toggleTaskList())"
@@ -390,126 +355,6 @@ async function onInsertImage(): Promise<void> {
       >
         ❝
       </button>
-    </div>
-
-    <!-- 项目符号下拉菜单：与字号菜单风格一致 -->
-    <div
-      v-if="bulletMenuOpen"
-      class="ctx-menu bullet-menu"
-      :style="{ left: bulletMenuPos.x + 'px', top: bulletMenuPos.y + 'px' }"
-    >
-      <div
-        class="ctx-item bullet-item"
-        @click="runBullet('disc')"
-      >
-        <span class="bullet-preview bullet-disc">•</span>圆点
-      </div>
-      <div
-        class="ctx-item bullet-item"
-        @click="runBullet('circle')"
-      >
-        <span class="bullet-preview bullet-circle">○</span>圆圈
-      </div>
-      <div
-        class="ctx-item bullet-item"
-        @click="runBullet('square')"
-      >
-        <span class="bullet-preview bullet-square">▪</span>方块
-      </div>
-      <div
-        class="ctx-item bullet-item"
-        @click="runBullet('dash')"
-      >
-        <span class="bullet-preview bullet-dash">—</span>短横
-      </div>
-      <div
-        class="ctx-item bullet-item"
-        @click="runBullet('check')"
-      >
-        <span class="bullet-preview bullet-check">✓</span>对勾
-      </div>
-      <div
-        class="ctx-item bullet-item"
-        @click="runOrdered"
-      >
-        <span class="bullet-preview bullet-ordered">1.</span>数字
-      </div>
-    </div>
-
-    <!-- 字号下拉菜单：position fixed 跟随按钮，与右键菜单风格一致 -->
-    <div
-      v-if="sizeMenuOpen"
-      class="ctx-menu size-menu"
-      :style="{ left: sizeMenuPos.x + 'px', top: sizeMenuPos.y + 'px' }"
-    >
-      <div
-        class="ctx-item"
-        @click="runSize('huge')"
-      >
-        超大
-      </div>
-      <div
-        class="ctx-item"
-        @click="runSize('big')"
-      >
-        大
-      </div>
-      <div
-        class="ctx-item"
-        @click="runSize('normal')"
-      >
-        正常
-      </div>
-      <div
-        class="ctx-item"
-        @click="runSize('small')"
-      >
-        小
-      </div>
-      <div
-        class="ctx-item"
-        @click="runSize('tiny')"
-      >
-        超小
-      </div>
-    </div>
-
-    <!-- 行间距下拉菜单：与字号菜单风格一致 -->
-    <div
-      v-if="spacingMenuOpen"
-      class="ctx-menu spacing-menu"
-      :style="{ left: spacingMenuPos.x + 'px', top: spacingMenuPos.y + 'px' }"
-    >
-      <div
-        v-for="s in SPACING_OPTIONS"
-        :key="s.value"
-        class="ctx-item spacing-item"
-        :style="{ lineHeight: s.value === 'compact' ? 1.1 : s.value === 'loose' ? 1.8 : s.value === 'wide' ? 2.0 : s.value === 'extra' ? 2.4 : 'normal' }"
-        @click="runSpacing(s.value)"
-      >
-        {{ s.label }}
-      </div>
-    </div>
-
-    <!-- 字体颜色下拉菜单：色板网格，与右键菜单风格一致 -->
-    <div
-      v-if="colorMenuOpen"
-      class="ctx-menu color-menu"
-      :style="{ left: colorMenuPos.x + 'px', top: colorMenuPos.y + 'px' }"
-    >
-      <div
-        v-for="c in COLOR_PALETTE"
-        :key="c.label"
-        class="ctx-item color-item"
-        @click="runColor(c.value)"
-      >
-        <span
-          class="color-swatch"
-          :class="{ 'color-swatch-default': c.value === null, 'color-swatch-rainbow': c.value === 'rainbow' }"
-          :style="c.value && c.value !== 'rainbow' ? { background: c.value } : {}"
-        />
-        <span class="color-label">{{ c.label }}</span>
-      </div>
     </div>
   </div>
 </template>
@@ -526,6 +371,9 @@ async function onInsertImage(): Promise<void> {
   border-bottom: 1px solid var(--border);
   gap: 2px;
   background: var(--bg);
+}
+.toolbar button {
+  gap: var(--space-1, 4px);
 }
 .toolbar-divider {
   display: inline-block;
@@ -551,12 +399,12 @@ async function onInsertImage(): Promise<void> {
 .subtoolbar button.underline { text-decoration: underline; }
 .subtoolbar button.strikethrough { text-decoration: line-through; }
 .subtoolbar button.size {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   letter-spacing: -1px;
 }
 .subtoolbar button.spacing {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1;
   padding: var(--space-1, 4px) var(--space-2, 8px);
@@ -566,7 +414,7 @@ async function onInsertImage(): Promise<void> {
   padding: var(--space-1, 4px) var(--space-2, 8px);
 }
 .color-A {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1;
   background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6);
@@ -579,18 +427,7 @@ async function onInsertImage(): Promise<void> {
   filter: brightness(1.15);
 }
 
-/* 下拉菜单基础（字号/行距/项目符号/颜色共用） */
-.ctx-menu {
-  position: fixed;
-  min-width: 160px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md, 6px);
-  padding: var(--space-1, 4px);
-  box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
-  z-index: var(--z-menu, 30);
-  user-select: none;
-}
+/* 下拉菜单项（容器样式由 Dropdown.vue 提供） */
 .ctx-item {
   display: flex;
   align-items: center;
@@ -601,11 +438,12 @@ async function onInsertImage(): Promise<void> {
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
+  font-size: var(--fs-base);
 }
 .ctx-item:hover { background: var(--bg-hover); }
 .ctx-item.danger:hover { color: var(--danger); }
 /* 项目符号菜单项的预览 */
-.bullet-item { font-size: 13px; }
+.bullet-item { font-size: var(--fs-base); }
 .bullet-preview {
   display: inline-block;
   width: 18px;
@@ -618,7 +456,7 @@ async function onInsertImage(): Promise<void> {
 /* 字体颜色下拉菜单：色板列表项 */
 .color-menu { min-width: 120px; }
 .color-item {
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 .color-swatch {
   display: inline-block;
