@@ -68,6 +68,11 @@ export const IPC = {
   // 窗口
   WIN_TOGGLE_TOP: 'win:toggle-top',
   WIN_SET_TOP: 'win:set-top',
+  WIN_MINIMIZE: 'win:minimize',
+  WIN_MAXIMIZE: 'win:maximize',
+  WIN_CLOSE: 'win:close',
+  // 最大化状态变更（主进程 → 渲染进程，boolean 表示是否最大化）
+  WIN_MAXIMIZE_STATE: 'win:maximize-state',
   WIN_TOGGLE_SIDEBAR: 'win:toggle-sidebar',
   WIN_OPEN_NOTE: 'win:open-note',
   WIN_CLOSE_NOTE: 'win:close-note',

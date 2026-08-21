@@ -78,16 +78,6 @@ class WindowManager {
     }
   }
 
-  /** 全部置顶切换 */
-  setAllAlwaysOnTop(value: boolean): void {
-    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-      this.mainWindow.setAlwaysOnTop(value)
-    }
-    for (const win of this.noteWindows.values()) {
-      if (!win.isDestroyed()) win.setAlwaysOnTop(value)
-    }
-  }
-
   /** 全部最小化到托盘 */
   hideAll(): void {
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {

@@ -30,6 +30,10 @@ type NotepadApi = {
   win: {
     toggleTop: () => Promise<boolean>
     setTop: (value: boolean) => Promise<boolean>
+    minimize: () => Promise<boolean>
+    toggleMaximize: () => Promise<boolean>
+    close: () => Promise<boolean>
+    onMaximizeState: (cb: (maximized: boolean) => void) => () => void
     toggleSidebar: () => Promise<boolean>
     openNoteWindow: (noteId: string) => Promise<boolean>
     closeNoteWindow: (noteId: string) => Promise<boolean>
@@ -82,6 +86,10 @@ export const ipc = {
   win: {
     toggleTop: () => getApi().win.toggleTop(),
     setTop: (v: boolean) => getApi().win.setTop(v),
+    minimize: () => getApi().win.minimize(),
+    toggleMaximize: () => getApi().win.toggleMaximize(),
+    close: () => getApi().win.close(),
+    onMaximizeState: (cb: (maximized: boolean) => void) => getApi().win.onMaximizeState(cb),
     toggleSidebar: () => getApi().win.toggleSidebar(),
     openNoteWindow: (id: string) => getApi().win.openNoteWindow(id),
     closeNoteWindow: (id: string) => getApi().win.closeNoteWindow(id),

@@ -4,7 +4,7 @@
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { windowManager } from './window-manager'
-import { getConfig } from '@db/config'
+import { getNote } from '@db/repository'
 import { IPC } from '@shared/types'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
@@ -22,7 +22,8 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
     minHeight: 280,
     show: false,
     autoHideMenuBar: true,
-    frame: true,
+    frame: false,
+    maximizable: true,
     backgroundColor: '#1e1e1e',
     title: '笔记窗口',
     webPreferences: {
@@ -34,12 +35,21 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
     }
   })
 
-  // 按配置决定置顶（默认关闭）
-  win.setAlwaysOnTop((await getConfig()).alwaysOnTop)
+  // 置顶状态跟随笔记自身（每个窗口相互独立），而非全局配置
+  const note = await getNote(noteId)
+  win.setAlwaysOnTop(!!note?.pinned)
 
   win.on('ready-to-show', () => {
     win.show()
   })
+
+  // 最大化状态变化 → 通知渲染进程 TitleBar 切换图标
+  const notifyMaximize = () => {
+    if (win.isDestroyed()) return
+    win.webContents.send(IPC.WIN_MAXIMIZE_STATE, win.isMaximized())
+  }
+  win.on('maximize', notifyMaximize)
+  win.on('unmaximize', notifyMaximize)
 
   win.on('close', (e) => {
     // 已确认关闭：允许关闭

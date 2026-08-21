@@ -53,6 +53,14 @@ const api = {
   win: {
     toggleTop: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_TOGGLE_TOP),
     setTop: (value: boolean): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_SET_TOP, value),
+    minimize: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_MINIMIZE),
+    toggleMaximize: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_MAXIMIZE),
+    close: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_CLOSE),
+    onMaximizeState: (cb: (maximized: boolean) => void): (() => void) => {
+      const handler = (_e: unknown, maximized: boolean) => cb(maximized)
+      ipcRenderer.on(IPC.WIN_MAXIMIZE_STATE, handler as any)
+      return () => ipcRenderer.removeListener(IPC.WIN_MAXIMIZE_STATE, handler as any)
+    },
     toggleSidebar: (): Promise<boolean> => ipcRenderer.invoke(IPC.WIN_TOGGLE_SIDEBAR),
     openNoteWindow: (noteId: string): Promise<boolean> =>
       ipcRenderer.invoke(IPC.WIN_OPEN_NOTE, noteId),

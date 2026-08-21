@@ -196,6 +196,12 @@ export const useNotesStore = defineStore('notes', () => {
     patchLocal(id, { title, titleCustom: true })
   }
 
+  /** 设置笔记置顶状态：持久化到 note.pinned（供独立笔记窗口 TitleBar 图钉使用） */
+  async function setPinned(id: string, pinned: boolean): Promise<void> {
+    await ipc.note.update(id, { pinned })
+    patchLocal(id, { pinned })
+  }
+
   async function forceSave(): Promise<void> {
     await ipc.app.flush()
     saveStatus.value = 'saved'
@@ -247,6 +253,7 @@ export const useNotesStore = defineStore('notes', () => {
     removeNotebook,
     saveContent,
     renameNote,
+    setPinned,
     forceSave,
     remove,
     openInNewWindow,

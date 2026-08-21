@@ -167,7 +167,7 @@ const sidebarPreviewPct = computed(() => {
                     v-for="[key, field] in group.entries"
                     :key="key"
                     class="settings-field"
-                    :class="{ 'settings-field-block': key === 'theme' || key === 'sidebarWidth' }"
+                    :class="{ 'settings-field-block': key === 'theme' || field.slider === true }"
                   >
                     <div class="settings-field-label">
                       <span class="settings-field-name">{{ field.label ?? key }}</span>
@@ -497,13 +497,15 @@ const sidebarPreviewPct = computed(() => {
 .settings-slider {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 1;
+  gap: 10px;
+  width: 100%;
   min-width: 0;
 }
 .settings-range {
   flex: 1;
   min-width: 0;
+  margin: 0;
+  padding: 0;
   accent-color: var(--accent);
   cursor: pointer;
 }

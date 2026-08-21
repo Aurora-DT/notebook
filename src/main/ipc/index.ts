@@ -101,10 +101,8 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.CONFIG_GET, async () => getConfig())
   ipcMain.handle(IPC.CONFIG_SET, async (_e, patch: Partial<AppConfig>) => {
     const cfg = await setConfig(patch)
-    // 置顶字段由配置层驱动（设置面板走 CONFIG_SET），落盘后同步应用到所有窗口
-    if (typeof patch.alwaysOnTop === 'boolean') {
-      windowManager.setAllAlwaysOnTop(patch.alwaysOnTop)
-    }
+    // 置顶已改为各窗口独立（由 TitleBar 图钉控制，主窗口走 config、
+    // 笔记窗口走 note.pinned），此处不再向所有窗口传播 alwaysOnTop
     windowManager.broadcastConfig(cfg)
     return cfg
   })
@@ -116,12 +114,13 @@ export function registerIpc(): void {
   })
 
   // ===== 窗口控制 =====
+  // 置顶为窗口级独立操作：仅作用于发送方所在窗口，不落全局配置
+  // （主窗口置顶由渲染进程写入 config 持久化；笔记窗口置顶由渲染进程写入 note.pinned）
   ipcMain.handle(IPC.WIN_TOGGLE_TOP, async (e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return false
     const next = !win.isAlwaysOnTop()
     win.setAlwaysOnTop(next)
-    await setConfig({ alwaysOnTop: next })
     return next
   })
 
@@ -129,8 +128,32 @@ export function registerIpc(): void {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return value
     win.setAlwaysOnTop(value)
-    await setConfig({ alwaysOnTop: value })
     return value
+  })
+
+  ipcMain.handle(IPC.WIN_MINIMIZE, async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (win && !win.isDestroyed()) win.minimize()
+    return true
+  })
+
+  // 最大化/还原切换，返回切换后的最大化状态
+  ipcMain.handle(IPC.WIN_MAXIMIZE, async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (!win || win.isDestroyed()) return false
+    if (win.isMaximized()) {
+      win.unmaximize()
+    } else {
+      win.maximize()
+    }
+    return win.isMaximized()
+  })
+
+  // 触发关闭：走主进程 close 事件的“未保存确认”流程
+  ipcMain.handle(IPC.WIN_CLOSE, async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (win && !win.isDestroyed()) win.close()
+    return true
   })
 
   ipcMain.handle(IPC.WIN_TOGGLE_SIDEBAR, async () => {

@@ -21,7 +21,8 @@ export async function createMainWindow(): Promise<BrowserWindow> {
     minHeight: 420,
     show: false,
     autoHideMenuBar: true,
-    frame: true,
+    frame: false,
+    maximizable: true,
     backgroundColor: '#1e1e1e',
     title: '桌面记事本',
     webPreferences: {
@@ -32,12 +33,20 @@ export async function createMainWindow(): Promise<BrowserWindow> {
     }
   })
 
-  // 按配置决定置顶（默认关闭）
+  // 按配置决定置顶（仅作用于主窗口自身）
   win.setAlwaysOnTop(config.alwaysOnTop)
 
   win.on('ready-to-show', () => {
     win.show()
   })
+
+  // 最大化状态变化 → 通知渲染进程 TitleBar 切换 最大化/还原 图标
+  const notifyMaximize = () => {
+    if (win.isDestroyed()) return
+    win.webContents.send(IPC.WIN_MAXIMIZE_STATE, win.isMaximized())
+  }
+  win.on('maximize', notifyMaximize)
+  win.on('unmaximize', notifyMaximize)
 
   // 持久化窗口尺寸（防抖）
   const saveBounds = () => {

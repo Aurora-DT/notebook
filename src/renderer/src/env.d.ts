@@ -22,6 +22,10 @@ interface NotepadApi {
   win: {
     toggleTop: () => Promise<boolean>
     setTop: (value: boolean) => Promise<boolean>
+    minimize: () => Promise<boolean>
+    toggleMaximize: () => Promise<boolean>
+    close: () => Promise<boolean>
+    onMaximizeState: (cb: (maximized: boolean) => void) => () => void
     toggleSidebar: () => Promise<boolean>
     openNoteWindow: (noteId: string) => Promise<boolean>
     closeNoteWindow: (noteId: string) => Promise<boolean>

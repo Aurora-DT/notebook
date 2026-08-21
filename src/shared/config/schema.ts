@@ -64,6 +64,8 @@ export const configSchema = {
     alwaysOnTop: {
       type: 'boolean',
       default: false,
+      // 主窗口置顶已改由标题栏图钉控制，不再出现在设置面板
+      mainOnly: true,
       label: '窗口置顶'
     },
     windowBounds: {

@@ -23,7 +23,9 @@
   padding: var(--space-4) 20px;
   box-sizing: border-box;
   font-family: 'Cascadia Code', 'Consolas', 'Microsoft YaHei', sans-serif;
-  font-size: var(--fs-medium);
+  /* 字号由宿主 .editor-host 的内联 ui.fontSize 控制，这里继承而非写死，
+     否则「编辑区基础字号」设置会被覆盖不生效 */
+  font-size: inherit;
   line-height: var(--lh-relaxed);
   outline: none;
 }

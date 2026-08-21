@@ -8,6 +8,7 @@ import Toolbar from './components/Toolbar.vue'
 import Sidebar from './components/Sidebar.vue'
 import Editor from './components/Editor.vue'
 import StatusBar from './components/StatusBar.vue'
+import TitleBar from './components/TitleBar.vue'
 import SearchPanel from './components/SearchPanel.vue'
 import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
@@ -76,6 +77,7 @@ onBeforeUnmount(() => {
     class="app-layout"
     :data-theme="ui.theme === 'system' ? '' : ui.theme"
   >
+    <TitleBar />
     <div class="app-body">
       <!-- 独立笔记窗口不显示侧边栏 -->
       <Sidebar v-if="!isNoteWindow" />

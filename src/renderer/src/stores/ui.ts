@@ -197,9 +197,11 @@ export const useUiStore = defineStore('ui', () => {
     })
   }
 
+  /** 主窗口置顶切换：窗口级置顶 + 同步持久化到 config（仅主窗口可调） */
   async function toggleAlwaysOnTop(): Promise<void> {
     const next = await ipc.win.toggleTop()
     alwaysOnTop.value = next
+    await setConfigValue({ alwaysOnTop: next })
   }
 
   async function toggleSidebar(): Promise<void> {

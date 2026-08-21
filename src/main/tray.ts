@@ -49,14 +49,6 @@ export function createTray(): Tray {
       },
       { type: 'separator' },
       {
-        label: '全部置顶切换',
-        click: () => {
-          const main = windowManager.getMainWindow()
-          const top = main?.isAlwaysOnTop() ?? false
-          windowManager.setAllAlwaysOnTop(!top)
-        }
-      },
-      {
         label: '全部收起',
         click: () => windowManager.hideAll()
       },
