@@ -6,7 +6,7 @@
 import type { ConfigField, ConfigSchema, InferConfig, WindowBounds } from './types'
 
 /** 当前配置结构版本（存于 config.json 的 version 字段） */
-export const CONFIG_VERSION = 1
+export const CONFIG_VERSION = 2
 
 /**
  * 版本迁移表：key 为目标版本号，value 为迁移函数。
@@ -15,7 +15,18 @@ export const CONFIG_VERSION = 1
 const migrations: {
   toVersion: number
   migrate: (raw: Record<string, unknown>) => Record<string, unknown>
-}[] = []
+}[] = [
+  {
+    // v2：树形侧栏取代「笔记本/笔记」双视图，删除 sidebarView；新增便签窗口皮肤 noteWindowSkin
+    toVersion: 2,
+    migrate: (raw) => {
+      const next = { ...raw }
+      delete next.sidebarView
+      if (typeof next.noteWindowSkin !== 'string') next.noteWindowSkin = 'paper'
+      return next
+    }
+  }
+]
 
 export const configSchema = {
   appearance: {
@@ -117,6 +128,14 @@ export const configSchema = {
       mainOnly: true,
       label: '窗口置顶'
     },
+    noteWindowSkin: {
+      type: 'enum',
+      options: ['paper', 'follow'] as const,
+      default: 'paper',
+      label: '便签窗口皮肤',
+      optionLabels: { paper: '纸色（默认）', follow: '跟随主题' },
+      description: '独立笔记窗口使用纸色皮肤，或跟随全局主题'
+    },
     windowBounds: {
       type: 'bounds',
       default: undefined,
@@ -154,13 +173,6 @@ export const configSchema = {
       type: 'boolean',
       default: false,
       label: '收缩侧边栏'
-    },
-    sidebarView: {
-      type: 'enum',
-      options: ['notebooks', 'notes'] as const,
-      default: 'notebooks',
-      label: '侧边栏视图',
-      optionLabels: { notebooks: '笔记本列表', notes: '笔记列表' }
     },
     noteSortField: {
       type: 'enum',

@@ -1,6 +1,6 @@
 /**
  * 应用内快捷键：在 window 上监听，分发到对应 action
- * - Ctrl+N 新建 / Ctrl+S 保存 / Ctrl+F 查找 / Ctrl+D 删除 / Ctrl+E 聚焦搜索
+ * - Ctrl+N 新建 / Ctrl+S 保存 / Ctrl+F 查找 / Ctrl+D 删除 / Ctrl+K 或 Ctrl+E 快速切换
  * - F11 全屏切换 / Esc 关闭弹层
  * - 编辑器内部按键（B/I/U、撤销重做等）由 TipTap 自身快捷键处理
  */
@@ -57,10 +57,10 @@ export function useShortcuts() {
       return
     }
 
-    // Ctrl+E：聚焦搜索框（笔记列表筛选 — MVP 暂等同于打开查找）
-    if (ctrl && e.key.toLowerCase() === 'e') {
+    // Ctrl+E / Ctrl+K：打开快速切换器（跨笔记本搜索全部笔记）
+    if ((ctrl && e.key.toLowerCase() === 'e') || (ctrl && e.key.toLowerCase() === 'k')) {
       e.preventDefault()
-      ui.focusSearch()
+      ui.openQuickSwitcher()
       return
     }
 
@@ -79,8 +79,12 @@ export function useShortcuts() {
       return
     }
 
-    // Esc：关闭弹层
+    // Esc：关闭弹层（快速切换器 → 设置 → 查找）
     if (e.key === 'Escape') {
+      if (ui.quickSwitcherOpen) {
+        ui.closeQuickSwitcher()
+        return
+      }
       if (ui.settingsOpen) {
         ui.closeSettings()
         return

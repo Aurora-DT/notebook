@@ -40,10 +40,11 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
   win.setAlwaysOnTop(!!note?.pinned)
 
   // 允许渲染进程枚举系统字体（设置面板「更多字体」使用 queryLocalFonts）
+  // 注：Electron 32 类型未收录 'font-access'，比较时转 string 规避
   const ses = win.webContents.session
-  ses.setPermissionCheckHandler((wc, permission) => permission === 'font-access')
+  ses.setPermissionCheckHandler((wc, permission) => String(permission) === 'font-access')
   ses.setPermissionRequestHandler((wc, permission, callback) =>
-    callback(permission === 'font-access')
+    callback(String(permission) === 'font-access')
   )
 
   win.on('ready-to-show', () => {

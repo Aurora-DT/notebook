@@ -16,6 +16,7 @@ export type IconName =
   | 'close'
   | 'chevron-down'
   | 'chevron-right'
+  | 'chevron-left'
   | 'image'
   | 'popout'
   | 'save'
@@ -96,6 +97,11 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
     style: 'stroke',
     strokeWidth: 1.8,
     paths: ['m9 6 6 6-6 6']
+  },
+  'chevron-left': {
+    style: 'stroke',
+    strokeWidth: 1.8,
+    paths: ['m15 6-6 6 6 6']
   },
   image: {
     style: 'stroke',

@@ -9,6 +9,7 @@ import Sidebar from './components/Sidebar.vue'
 import Editor from './components/Editor.vue'
 import StatusBar from './components/StatusBar.vue'
 import SearchPanel from './components/SearchPanel.vue'
+import QuickSwitcher from './components/QuickSwitcher.vue'
 import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import Settings from './components/Settings.vue'
@@ -95,6 +96,8 @@ onBeforeUnmount(() => {
     <PromptDialog />
     <!-- 全局自定义 confirm 对话框 -->
     <ConfirmDialog />
+    <!-- 快速切换器（仅主窗口） -->
+    <QuickSwitcher v-if="!isNoteWindow" />
     <!-- 设置面板抽屉 -->
     <Settings />
   </div>

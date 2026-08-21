@@ -1,14 +1,22 @@
 <script setup lang="ts">
+/**
+ * 侧边栏外壳（树形）：搜索过滤 + 树形列表 + 底部工具行（排序/新建）
+ * - 宽度拖拽调整（108–360px）与收缩态保留
+ * - 新建笔记（＋）/ 新建笔记本（📓）
+ */
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useUiStore } from '../stores/ui'
 import { useNotesStore } from '../stores/notes'
 import { NoteSortField } from '@shared/types'
-import NoteList from './NoteList.vue'
-import NotebookList from './NotebookList.vue'
-import Menu, { MenuItem } from './Menu.vue'
+import NoteTree, { type NoteTreeExpose } from './NoteTree.vue'
+import Dropdown from './Dropdown.vue'
+import AppIcon from './AppIcon.vue'
 
 const ui = useUiStore()
 const notes = useNotesStore()
+
+const noteTreeRef = ref<NoteTreeExpose | null>(null)
+const searchQuery = ref('')
 
 const sidebarClass = computed(() => ({
   expanded: !ui.sidebarCollapsed,
@@ -20,14 +28,13 @@ const sidebarStyle = computed(() => ({
 
 // 拖拽调整宽度
 const dragging = ref(false)
-function onResizeStart(e: MouseEvent) {
+function onResizeStart(e: MouseEvent): void {
   e.preventDefault()
   dragging.value = true
   const startX = e.clientX
   const startW = ui.sidebarWidth
   const move = (ev: MouseEvent) => {
-    const dx = ev.clientX - startX
-    ui.setSidebarWidth(startW + dx)
+    ui.setSidebarWidth(startW + (ev.clientX - startX))
   }
   const up = () => {
     dragging.value = false
@@ -39,90 +46,33 @@ function onResizeStart(e: MouseEvent) {
 }
 
 onMounted(() => {
-  // 预留：监听主题变化（system 模式下）
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
   const onChange = () => ui.applyTheme()
   mq.addEventListener('change', onChange)
   onUnmounted(() => mq.removeEventListener('change', onChange))
 })
 
-// 切换到笔记本视图（主级）
-async function onSwitchToNotebooks() {
-  await ui.showNotebooksView()
+// 新建笔记
+function onCreateNote(): void {
+  notes.create()
 }
-// 在笔记视图新建笔记
-async function onCreateNote() {
-  await notes.create()
-}
-// 在笔记本视图新建笔记本
-async function onCreateNotebook() {
-  const name = await ui.prompt('请输入笔记本名称', '新笔记本', '笔记本名称')
-  if (name && name.trim()) {
-    const nb = await notes.createNotebook(name.trim())
-    if (nb) {
-      // 切换到新笔记本并自动创建一条欢迎笔记，避免新建后一片空白
-      await notes.selectNotebook(nb.id)
-      await notes.create()
-      await ui.showNotesView()
-    }
-  }
+// 新建笔记本（命名 → 切换 → 自动建首条笔记，逻辑在 NoteTree 内）
+async function onCreateNotebook(): Promise<void> {
+  await noteTreeRef.value?.createNotebookFlow()
 }
 
-// 排序下拉菜单
-const sortMenu = ref<{ visible: boolean; x: number; y: number }>({
-  visible: false,
-  x: 0,
-  y: 0
-})
-
+// 排序下拉
 const sortOptions: { field: NoteSortField; label: string }[] = [
   { field: 'updatedAt', label: '更新时间' },
   { field: 'createdAt', label: '创建时间' },
   { field: 'title', label: '标题' }
 ]
-
-// 排序菜单项（选中标记用箭头表示升降序）
-const sortItems = computed<MenuItem[]>(() =>
-  sortOptions.map((opt) => ({
-    label: opt.label,
-    checked: ui.noteSortField === opt.field,
-    arrowDir: ui.noteSortField === opt.field ? ui.noteSortOrder : undefined,
-    onClick: () => onSortSelect(opt.field)
-  }))
-)
-
 const sortTitle = computed(() => {
   const opt = sortOptions.find((o) => o.field === ui.noteSortField)
   const dir = ui.noteSortOrder === 'desc' ? '降序' : '升序'
-  return `排序：${opt?.label ?? '更新时间'} · ${dir}`
+  return `${opt?.label ?? '更新时间'} · ${dir}`
 })
-
-const sortIcon = computed(() => {
-  if (ui.noteSortField === 'title') return '🔤'
-  return '↕'
-})
-
-function onSortClick(e: MouseEvent) {
-  e.stopPropagation()
-  if (sortMenu.value.visible) {
-    sortMenu.value.visible = false
-    return
-  }
-  const el = e.currentTarget as HTMLElement
-  const rect = el.getBoundingClientRect()
-  sortMenu.value = { visible: true, x: rect.left, y: rect.bottom }
-}
-
-function closeSortMenu() {
-  sortMenu.value.visible = false
-}
-
-// 排序按钮引用：点击按钮时忽略外部关闭（供 Menu 的 ignored 使用）
-function sortBtnRef(): HTMLElement | null {
-  return document.querySelector('.sort-btn')
-}
-
-async function onSortSelect(field: NoteSortField) {
+async function onSortSelect(field: NoteSortField): Promise<void> {
   await ui.setNoteSort(field)
 }
 </script>
@@ -133,90 +83,114 @@ async function onSortSelect(field: NoteSortField) {
     :class="sidebarClass"
     :style="sidebarStyle"
   >
+    <!-- 顶部：搜索框（收缩态隐藏） -->
     <div class="sidebar-header">
-      <!-- 左侧：切换到笔记本 / 新建笔记本 -->
-      <button
-        v-if="ui.sidebarView === 'notes'"
-        class="tb-btn header-left"
-        title="切换到笔记本"
-        @click="onSwitchToNotebooks"
+      <div
+        v-if="!ui.sidebarCollapsed"
+        class="search"
       >
-        <span class="ico">📓</span>
+        <AppIcon
+          name="search"
+          :size="13"
+        />
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="搜索全部笔记…"
+          spellcheck="false"
+        />
+      </div>
+      <button
+        class="tb-btn collapse"
+        :title="ui.sidebarCollapsed ? '展开侧边栏' : '收缩侧边栏'"
+        @click="ui.toggleSidebar()"
+      >
+        <AppIcon
+          :name="ui.sidebarCollapsed ? 'chevron-right' : 'chevron-left'"
+          :size="14"
+        />
+      </button>
+    </div>
+
+    <!-- 树形列表 -->
+    <NoteTree
+      ref="noteTreeRef"
+      :search-query="searchQuery"
+    />
+
+    <!-- 底部工具行：排序 / 新建笔记 / 新建笔记本 -->
+    <div class="sidebar-footer">
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            class="tb-btn sort"
+            :class="{ active: open }"
+            :title="`排序：${sortTitle}`"
+            @click="toggle"
+          >
+            <AppIcon
+              name="sort"
+              :size="14"
+            />
+            <span
+              v-if="!ui.sidebarCollapsed"
+              class="sort-label"
+            >{{ sortTitle }}</span>
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            v-for="opt in sortOptions"
+            :key="opt.field"
+            class="ctx-item"
+            :class="{ checked: ui.noteSortField === opt.field }"
+            @click="onSortSelect(opt.field); close()"
+          >
+            {{ opt.label }}
+            <span
+              v-if="ui.noteSortField === opt.field"
+              class="sort-dir"
+            >{{ ui.noteSortOrder === 'desc' ? '↓' : '↑' }}</span>
+          </div>
+        </template>
+      </Dropdown>
+
+      <button
+        class="tb-btn"
+        title="新建笔记 (Ctrl+N)"
+        @click="onCreateNote"
+      >
+        <AppIcon
+          name="plus"
+          :size="14"
+        />
         <span
           v-if="!ui.sidebarCollapsed"
-          class="label"
-        >切换到笔记本</span>
+          class="footer-label"
+        >新建笔记</span>
       </button>
+
       <button
-        v-else
-        class="tb-btn header-left"
+        class="tb-btn"
         title="新建笔记本"
         @click="onCreateNotebook"
       >
-        <span class="ico">＋</span>
+        <AppIcon
+          name="notebook"
+          :size="14"
+        />
         <span
           v-if="!ui.sidebarCollapsed"
-          class="label"
+          class="footer-label"
         >新建笔记本</span>
       </button>
-      <!-- 中间：排序按钮（仅笔记视图） -->
-      <button
-        v-if="ui.sidebarView === 'notes'"
-        class="tb-btn sort-btn"
-        :class="{ active: sortMenu.visible }"
-        :title="sortTitle"
-        @click="onSortClick"
-      >
-        <span class="ico">{{ sortIcon }}</span>
-        <span
-          v-if="ui.noteSortOrder === 'desc'"
-          class="sort-dir"
-        >↓</span>
-        <span
-          v-else
-          class="sort-dir"
-        >↑</span>
-      </button>
-      <!-- 右侧：收缩 -->
-      <button
-        class="tb-btn"
-        :title="ui.sidebarCollapsed ? '展开' : '收缩'"
-        @click="ui.toggleSidebar()"
-      >
-        {{ ui.sidebarCollapsed ? '»' : '«' }}
-      </button>
     </div>
-    <!-- 主级：笔记本列表；次级：笔记列表 -->
-    <NotebookList v-if="ui.sidebarView === 'notebooks'" />
-    <NoteList v-else />
-    <div
-      v-if="ui.sidebarView === 'notes'"
-      class="sidebar-footer"
-    >
-      <button
-        class="tb-btn"
-        style="width: 100%; justify-content: center"
-        title="新建笔记"
-        @click="onCreateNote"
-      >
-        ＋ {{ ui.sidebarCollapsed ? '' : '新建笔记' }}
-      </button>
-    </div>
+
     <!-- 拖拽调整宽度 -->
     <div
       class="sidebar-resizer"
       :class="{ active: dragging }"
       @mousedown="onResizeStart"
-    />
-
-    <!-- 排序下拉菜单 -->
-    <Menu
-      :visible="sortMenu.visible"
-      :x="sortMenu.x"
-      :y="sortMenu.y"
-      :items="sortItems"
-      :ignored="sortBtnRef"
-      @close="closeSortMenu"
     />
   </aside>
 </template>
@@ -250,70 +224,114 @@ async function onSortSelect(field: NoteSortField) {
   z-index: 5;
 }
 .sidebar-resizer:hover,
-.sidebar-resizer.active { background: var(--accent); }
+.sidebar-resizer.active {
+  background: var(--accent);
+}
 
-/* 头部 */
+/* 顶部 */
 .sidebar-header {
   padding: var(--space-2, 8px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-1, 4px);
   border-bottom: 1px solid var(--border);
 }
-.header-left {
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  height: 28px;
+  padding: 0 var(--space-2, 8px);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+  color: var(--text-muted);
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search input {
   flex: 1;
   min-width: 0;
-  justify-content: flex-start;
-  gap: 6px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text);
+  font-size: var(--fs-small);
 }
-.header-left .ico { font-size: 14px; }
-.header-left .label {
+.collapse {
+  flex-shrink: 0;
+}
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+
+/* 底部工具行 */
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1, 4px);
+}
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  padding: 5px var(--space-2, 8px);
+  border-radius: var(--radius-sm, 4px);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.tb-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.tb-btn.active {
+  color: var(--accent);
+  background: var(--bg-active);
+}
+.sort {
+  flex: 1;
+  min-width: 0;
+}
+.sort-label,
+.footer-label {
   font-size: var(--fs-small);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* 右侧收缩按钮 */
-.tb-btn:not(.header-left) {
-  padding: 0 2px 0 6px;
-  line-height: 1;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-/* 排序按钮 */
-.sort-btn {
-  flex-shrink: 0;
-  padding: 0 3px;
-  line-height: 1;
+.sort-dir {
+  margin-left: auto;
   font-size: var(--fs-caption);
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  color: var(--text-muted);
 }
-.sort-btn:hover { color: var(--text); }
-.sort-btn.active {
-  color: var(--accent);
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  width: 100%;
+  padding: var(--space-1, 6px) 10px;
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+.ctx-item:hover {
   background: var(--bg-hover);
 }
-.sort-btn .sort-dir {
-  font-size: 10px;
-  line-height: 1;
+.ctx-item.checked {
+  color: var(--accent);
 }
-/* 底部 */
-.sidebar-footer {
-  border-top: 1px solid var(--border);
-  padding: 6px var(--space-2, 8px);
+.sidebar.collapsed .sidebar-footer {
+  flex-direction: column;
 }
-
-/* 收缩态：只显示图标，居中 */
-.sidebar.collapsed .sidebar-header {
-  justify-content: center;
+.sidebar.collapsed .footer-label {
+  display: none;
 }
-.sidebar.collapsed .sidebar-header .header-left {
-  flex: 0;
+.sidebar.collapsed .sort-label {
+  display: none;
 }
-.sidebar.collapsed .sidebar-header .header-left .label { display: none; }
-.sidebar.collapsed .sort-btn { display: none; }
 </style>

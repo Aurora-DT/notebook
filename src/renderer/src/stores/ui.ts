@@ -6,7 +6,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { ipc } from '../services/ipc'
-import { AppConfig, SidebarView, NoteSortField, NoteSortOrder } from '@shared/types'
+import { AppConfig, NoteSortField, NoteSortOrder } from '@shared/types'
 import { configSchema, isTrackedKey } from '@shared/config/schema'
 
 // 从 schema 推导侧边栏宽度边界（取代 SIDEBAR_MIN/MAX 魔法值）
@@ -19,8 +19,8 @@ export const useUiStore = defineStore('ui', () => {
   const sidebarCollapsed = ref(false)
   const theme = ref<NonNullable<AppConfig['theme']>>('system')
   const searchOpen = ref(false)
-  /** 侧边栏视图：notebooks 主级 / notes 次级 */
-  const sidebarView = ref<SidebarView>('notebooks')
+  /** 便签窗口皮肤：paper 纸色 / follow 跟随主题 */
+  const noteWindowSkin = ref<NonNullable<AppConfig['noteWindowSkin']>>('paper')
   /** 笔记列表排序字段 */
   const noteSortField = ref<NoteSortField>('updatedAt')
   /** 笔记列表排序方向 */
@@ -49,6 +49,8 @@ export const useUiStore = defineStore('ui', () => {
   const quickNotePinned = ref(true)
   /** 设置面板抽屉 */
   const settingsOpen = ref(false)
+  /** 快速切换器（Ctrl+K / Ctrl+E） */
+  const quickSwitcherOpen = ref(false)
 
   /** 自定义 prompt 对话框状态（Electron 中原生 prompt 被禁用） */
   const promptState = ref<{
@@ -155,7 +157,7 @@ export const useUiStore = defineStore('ui', () => {
     sidebarWidth.value = cfg.sidebarWidth
     sidebarCollapsed.value = cfg.sidebarCollapsed
     theme.value = cfg.theme
-    sidebarView.value = cfg.sidebarView ?? 'notebooks'
+    noteWindowSkin.value = cfg.noteWindowSkin ?? 'paper'
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
     fontSize.value = cfg.fontSize
@@ -198,7 +200,7 @@ export const useUiStore = defineStore('ui', () => {
     if ('alwaysOnTop' in patch) alwaysOnTop.value = patch.alwaysOnTop!
     if ('sidebarWidth' in patch) sidebarWidth.value = patch.sidebarWidth!
     if ('sidebarCollapsed' in patch) sidebarCollapsed.value = patch.sidebarCollapsed!
-    if ('sidebarView' in patch) sidebarView.value = patch.sidebarView!
+    if ('noteWindowSkin' in patch) noteWindowSkin.value = patch.noteWindowSkin!
     if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
     if ('noteSortOrder' in patch) noteSortOrder.value = patch.noteSortOrder!
     if ('fontSize' in patch) fontSize.value = patch.fontSize!
@@ -252,18 +254,6 @@ export const useUiStore = defineStore('ui', () => {
     await setConfigValue({ sidebarWidth: clamped })
   }
 
-  /** 切换到笔记本列表（主级） */
-  async function showNotebooksView(): Promise<void> {
-    sidebarView.value = 'notebooks'
-    await setConfigValue({ sidebarView: 'notebooks' })
-  }
-
-  /** 切换到笔记列表（次级） */
-  async function showNotesView(): Promise<void> {
-    sidebarView.value = 'notes'
-    await setConfigValue({ sidebarView: 'notes' })
-  }
-
   function toggleSearch(): void {
     searchOpen.value = !searchOpen.value
   }
@@ -280,13 +270,23 @@ export const useUiStore = defineStore('ui', () => {
     settingsOpen.value = false
   }
 
+  function openQuickSwitcher(): void {
+    quickSwitcherOpen.value = true
+  }
+  function closeQuickSwitcher(): void {
+    quickSwitcherOpen.value = false
+  }
+  function toggleQuickSwitcher(): void {
+    quickSwitcherOpen.value = !quickSwitcherOpen.value
+  }
+
   return {
     alwaysOnTop,
     sidebarWidth,
     sidebarCollapsed,
     theme,
     searchOpen,
-    sidebarView,
+    noteWindowSkin,
     noteSortField,
     noteSortOrder,
     fontSize,
@@ -301,6 +301,7 @@ export const useUiStore = defineStore('ui', () => {
     showQuickNote,
     quickNotePinned,
     settingsOpen,
+    quickSwitcherOpen,
     promptState,
     confirmState,
     loadConfig,
@@ -310,13 +311,14 @@ export const useUiStore = defineStore('ui', () => {
     toggleAlwaysOnTop,
     toggleSidebar,
     setSidebarWidth,
-    showNotebooksView,
-    showNotesView,
     setNoteSort,
     toggleSearch,
     focusSearch,
     openSettings,
     closeSettings,
+    openQuickSwitcher,
+    closeQuickSwitcher,
+    toggleQuickSwitcher,
     prompt,
     resolvePrompt,
     cancelPrompt,

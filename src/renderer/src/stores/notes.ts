@@ -25,6 +25,8 @@ export const useNotesStore = defineStore('notes', () => {
   const currentNotebook = computed<Notebook | null>(
     () => notebooks.value.find((n) => n.id === currentNotebookId.value) ?? null
   )
+  /** 全量笔记（跨笔记本，供树形侧栏分组展示与快速切换器搜索） */
+  const allNotes = ref<Note[]>([])
 
   let unsubNote: (() => void) | null = null
   let unsubNotebook: (() => void) | null = null
@@ -66,10 +68,32 @@ export const useNotesStore = defineStore('notes', () => {
   /** 兼容旧调用：同时加载笔记本与笔记 */
   async function load(): Promise<void> {
     await loadNotebooks()
+    await loadAllNotes()
     await loadNotes()
   }
 
+  /** 加载全部笔记本下的全部笔记（树形侧栏 / 快速切换器数据源） */
+  async function loadAllNotes(): Promise<void> {
+    allNotes.value = await ipc.note.list()
+  }
+
   function handleBroadcast(p: NoteChangePayload): void {
+    // 同步全量列表（树形侧栏 / 切换器使用，不受当前笔记本过滤）
+    if (p.type === 'create' && p.note) {
+      if (!allNotes.value.find((n) => n.id === p.note!.id)) {
+        allNotes.value.unshift(p.note)
+      }
+    } else if (p.type === 'update' && p.note) {
+      const idx = allNotes.value.findIndex((n) => n.id === p.note!.id)
+      if (idx !== -1) allNotes.value[idx] = p.note
+      else allNotes.value.unshift(p.note)
+    } else if (p.type === 'delete' && p.id) {
+      let i = allNotes.value.length
+      while (i--) {
+        if (allNotes.value[i].id === p.id) allNotes.value.splice(i, 1)
+      }
+    }
+
     // 只处理当前笔记本范围内的笔记
     const inScope = (n?: Note) => n && (!currentNotebookId.value || n.notebookId === currentNotebookId.value)
 
@@ -244,8 +268,10 @@ export const useNotesStore = defineStore('notes', () => {
     notebooks,
     currentNotebookId,
     currentNotebook,
+    allNotes,
     load,
     loadNotebooks,
+    loadAllNotes,
     loadNotes,
     selectNotebook,
     select,
