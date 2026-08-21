@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, computed } from 'vue'
+import { onMounted, onBeforeUnmount, computed, ref } from 'vue'
 import { useUiStore } from './stores/ui'
 import { useNotesStore } from './stores/notes'
 import { useEditor } from './composables/useEditor'
@@ -16,6 +16,10 @@ import Settings from './components/Settings.vue'
 import { useShortcuts } from './composables/useShortcuts'
 import { ipc } from './services/ipc'
 
+/** 便签模式触发阈值：独立笔记窗口宽度或高度低于该值时进入最小模式 */
+const MINIMAL_WIDTH = 400
+const MINIMAL_HEIGHT = 340
+
 const ui = useUiStore()
 const notes = useNotesStore()
 const editorCtl = useEditor()
@@ -24,6 +28,15 @@ const { install } = useShortcuts()
 const route = currentRoute
 const isNoteWindow = computed(() => route.value.path === '/note/:id')
 const noteWindowId = computed(() => route.value.params.id ?? null)
+/** 最小模式（便签模式）：仅独立笔记窗口，缩放到很小后自动进入 */
+const isMinimal = ref(false)
+
+/** 依据窗口当前尺寸判断是否进入最小模式 */
+function updateMinimalMode(): void {
+  isMinimal.value =
+    isNoteWindow.value &&
+    (window.innerWidth < MINIMAL_WIDTH || window.innerHeight < MINIMAL_HEIGHT)
+}
 
 let unsubConfirmClose: (() => void) | null = null
 let unsubFocusSearch: (() => void) | null = null
@@ -56,6 +69,9 @@ onMounted(async () => {
   if (isNoteWindow.value && noteWindowId.value) {
     await notes.select(noteWindowId.value)
   }
+  // 初始化便签模式状态，并监听窗口尺寸变化（拖拽缩放实时切换）
+  updateMinimalMode()
+  window.addEventListener('resize', updateMinimalMode)
   // 监听主进程触发的「聚焦搜索框」
   unsubFocusSearch = ipc.win.onFocusSearch(() => ui.focusSearch())
   // 监听主进程触发的「关闭前确认」
@@ -66,6 +82,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateMinimalMode)
   unsubFocusSearch?.()
   unsubConfirmClose?.()
   unsubConfig?.()
@@ -75,6 +92,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="app-layout"
+    :class="{ minimal: isMinimal }"
     :data-theme="ui.theme === 'system' ? '' : ui.theme"
     :data-palette="ui.palette"
     :data-corner="ui.cornerStyle"

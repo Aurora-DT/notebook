@@ -24,7 +24,7 @@ import {
 } from '@db/notebook-repository'
 import { getConfig, setConfig, setConfigDebounced } from '@db/config'
 import { windowManager } from '../window-manager'
-import { createNoteWindow } from '../note-window'
+import { createNoteWindow, MINIMAL_NOTE_WINDOW_SIZE } from '../note-window'
 import { syncBanner } from '../banner-window'
 
 export function registerIpc(): void {
@@ -119,11 +119,12 @@ export function registerIpc(): void {
 
   // ===== 悬浮旗子：点击速记 =====
   // 新建一条笔记（默认标题「速记」，是否置顶由配置 quickNotePinned 决定）并打开独立窗口
+  // 悬浮便签打开的新窗口默认使用便签模式尺寸（320x260），直接呈现"屏幕小便签"形态
   ipcMain.handle(IPC.BANNER_CLICK, async () => {
     const cfg = await getConfig()
     const note = await createNote({ title: '速记', pinned: cfg.quickNotePinned })
     windowManager.broadcast({ type: 'create', note })
-    await createNoteWindow(note.id)
+    await createNoteWindow(note.id, MINIMAL_NOTE_WINDOW_SIZE)
     return true
   })
 

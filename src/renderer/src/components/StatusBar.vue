@@ -49,12 +49,15 @@ function onSaveClick(): void {
       />
       <span>{{ statusText }}</span>
     </button>
-    <template v-if="ui.showWordCount">
+    <span
+      v-if="ui.showWordCount"
+      class="sb-extra"
+    >
       <span>·</span>
       <span>字数 {{ stats.chars }}</span>
       <span>·</span>
       <span>行 {{ stats.lines }}</span>
-    </template>
+    </span>
     <span class="sb-right">已更新 {{ updatedAt }}</span>
   </div>
 </template>

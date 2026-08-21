@@ -11,7 +11,18 @@ import { IPC } from '@shared/types'
 
 const DEV_URL = process.env['ELECTRON_RENDERER_URL'] as string | undefined
 
-export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
+/** 便签模式默认窗口尺寸：悬浮速记入口（悬浮便签）打开的新窗口默认以此尺寸创建 */
+export const MINIMAL_NOTE_WINDOW_SIZE = { width: 320, height: 260 } as const
+
+export interface NoteWindowOptions {
+  width?: number
+  height?: number
+}
+
+export async function createNoteWindow(
+  noteId: string,
+  options: NoteWindowOptions = {}
+): Promise<BrowserWindow> {
   // 已存在则聚焦
   if (windowManager.focusNoteWindow(noteId)) {
     return windowManager.getNoteWindow(noteId)!
@@ -20,10 +31,12 @@ export async function createNoteWindow(noteId: string): Promise<BrowserWindow> {
   const config = await getConfig()
 
   const win = new BrowserWindow({
-    width: 520,
-    height: 600,
-    minWidth: 320,
-    minHeight: 280,
+    // 主窗口「在新窗口打开」默认 520x600；悬浮速记入口传入便签尺寸
+    width: options.width ?? 520,
+    height: options.height ?? 600,
+    // 最小尺寸放宽到很小，允许拖拽成"屏幕小便签"（可一路缩到 140×80）
+    minWidth: 140,
+    minHeight: 80,
     show: false,
     autoHideMenuBar: true,
     frame: false,

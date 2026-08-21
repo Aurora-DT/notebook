@@ -56,7 +56,7 @@ function spacingLineHeight(v: string | null): string {
     :editor="editor"
     :tippy-options="{
       placement: 'top',
-      duration: 120,
+      duration: 80,
       arrow: false,
       offset: [0, 8],
       zIndex: 40
@@ -232,7 +232,7 @@ function spacingLineHeight(v: string | null): string {
   border-radius: var(--radius-lg, 8px);
   box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
   user-select: none;
-  animation: bubble-in var(--dur-fast) var(--ease-out);
+  animation: bubble-in 80ms var(--ease-out);
   transform-origin: center bottom;
 }
 @keyframes bubble-in {

@@ -226,3 +226,47 @@ input:focus { border-color: var(--accent); }
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== 最小模式（便签模式）=====
+ * 独立笔记窗口缩放到很小（宽 < 400 或高 < 340）时进入（.minimal 由 App.vue 依据窗口尺寸动态添加）：
+ * 头部压缩为窄条、动作按钮隐藏、状态栏收窄为仅保存指示、编辑区边距收紧，
+ * 整个窗口呈现"屏幕小便签"的形态，尽量把空间留给笔记内容。
+ * 仅作用于独立笔记窗口，主窗口不受影响。
+ */
+.app-layout.minimal {
+  --header-h: 26px;
+  --statusbar-h: 18px;
+}
+/* 头部：动作区（新建/查找/图片/外观/设置）隐藏，只留标题与窗口控制 */
+.app-layout.minimal .app-header .h-actions {
+  display: none;
+}
+/* 面包屑占满剩余宽度，把窗口控制按钮顶到最右侧（否则会贴到标题左边） */
+.app-layout.minimal .app-header .crumb {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  gap: var(--space-1, 4px);
+  font-size: var(--fs-caption);
+}
+.app-layout.minimal .app-header .crumb .cur {
+  max-width: 150px;
+}
+/* 窗口控制按钮收紧，适配窄条头部 */
+.app-layout.minimal .app-header .wb {
+  width: 26px;
+}
+/* 状态栏：只保留保存指示，字数/更新时间隐藏 */
+.app-layout.minimal .statusbar {
+  padding: 0 6px;
+}
+.app-layout.minimal .statusbar .sb-extra,
+.app-layout.minimal .statusbar .sb-right {
+  display: none;
+}
+/* 极矮尺寸（高 < 140）下彻底隐藏状态栏，垂直空间全留给内容 */
+@media (max-height: 140px) {
+  .app-layout.minimal .statusbar {
+    display: none;
+  }
+}
