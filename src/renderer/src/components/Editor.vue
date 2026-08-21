@@ -11,7 +11,7 @@ import { useEditor } from '../composables/useEditor'
 import { useAutoSave } from '../composables/useAutoSave'
 import { ipc } from '../services/ipc'
 import { isHTMLContent, markdownToHtml } from '../utils'
-import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock, LineNumber } from '../composables/extensions'
+import { BigMark, SmallMark, HugeMark, TinyMark, ColorMark, ParagraphWithLineHeight, StyledBulletList, TristateTaskItem, SearchReplace, ImageBlock } from '../composables/extensions'
 import FormatBubble from './FormatBubble.vue'
 import '../assets/editor.css'
 
@@ -69,9 +69,7 @@ function buildExtensions() {
     TristateTaskItem,
     // 图片块：可调整大小、拖拽移动、裁剪
     ImageBlock,
-    SearchReplace,
-    // 行号：为每个文本块打类，由宿主 .show-line-numbers 控制显隐
-    LineNumber
+    SearchReplace
   ]
 }
 
@@ -216,7 +214,6 @@ function cancelTitle(): void {
       v-if="props.noteId"
       ref="host"
       class="editor-host tiptap-host"
-      :class="{ 'show-line-numbers': ui.showLineNumbers }"
       :style="{ flex: '1', fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
       @mouseup="onEditorMouseUp"
     />

@@ -29,8 +29,6 @@ export const useUiStore = defineStore('ui', () => {
   const noteSortOrder = ref<NoteSortOrder>('desc')
   /** 编辑区字号（schema 默认 15px） */
   const fontSize = ref(15)
-  /** 编辑区是否显示行号 */
-  const showLineNumbers = ref(false)
   /** 编辑区字体（枚举键：mono/system/sans/serif） */
   const fontFamily = ref<'mono' | 'system' | 'sans' | 'serif'>('mono')
   /** 自定义系统字体全名（非空时优先于 fontFamily 预设） */
@@ -166,7 +164,6 @@ export const useUiStore = defineStore('ui', () => {
     noteSortField.value = cfg.noteSortField ?? 'updatedAt'
     noteSortOrder.value = cfg.noteSortOrder ?? 'desc'
     fontSize.value = cfg.fontSize
-    showLineNumbers.value = cfg.showLineNumbers
     fontFamily.value = cfg.fontFamily
     customFont.value = cfg.customFont
     showWordCount.value = cfg.showWordCount
@@ -210,10 +207,8 @@ export const useUiStore = defineStore('ui', () => {
     if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
     if ('noteSortOrder' in patch) noteSortOrder.value = patch.noteSortOrder!
     if ('fontSize' in patch) fontSize.value = patch.fontSize!
-    if ('showLineNumbers' in patch) showLineNumbers.value = patch.showLineNumbers!
     if ('fontFamily' in patch) fontFamily.value = patch.fontFamily ?? 'mono'
     if ('customFont' in patch) customFont.value = patch.customFont ?? ''
-    if ('showWordCount' in patch) showWordCount.value = patch.showWordCount!
     if ('showWordCount' in patch) showWordCount.value = patch.showWordCount!
     if ('autoTitle' in patch) autoTitle.value = patch.autoTitle!
     if ('autoSave' in patch) autoSave.value = patch.autoSave!
@@ -297,7 +292,6 @@ export const useUiStore = defineStore('ui', () => {
     noteSortField,
     noteSortOrder,
     fontSize,
-    showLineNumbers,
     fontFamily,
     customFont,
     showWordCount,

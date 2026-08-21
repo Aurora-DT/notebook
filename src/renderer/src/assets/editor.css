@@ -49,31 +49,6 @@
   padding: var(--space-2) 10px;
 }
 
-/* 行号：仅在启用时（宿主 .show-line-numbers）预留左栏并按文本块计数显示 */
-.editor-host .ProseMirror .editor-line {
-  position: relative;
-}
-.editor-host.show-line-numbers .ProseMirror {
-  padding-left: 46px;
-  counter-reset: editor-line;
-}
-.editor-host.show-line-numbers .ProseMirror .editor-line {
-  counter-increment: editor-line;
-}
-.editor-host.show-line-numbers .ProseMirror .editor-line::before {
-  content: counter(editor-line);
-  position: absolute;
-  top: 0.4em;
-  right: 100%;
-  margin-right: 10px;
-  width: 30px;
-  text-align: right;
-  color: var(--text-muted, #999);
-  font-size: 12px;
-  line-height: inherit;
-  user-select: none;
-  pointer-events: none;
-}
 .editor-host .ProseMirror > *:first-child {
   margin-top: 0;
 }

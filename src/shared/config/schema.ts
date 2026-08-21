@@ -84,12 +84,6 @@ export const configSchema = {
       label: '编辑区字号',
       description: '编辑区基础字号（像素）'
     },
-    showLineNumbers: {
-      type: 'boolean',
-      default: false,
-      label: '显示行号',
-      description: '在文本左侧显示行号'
-    },
     fontFamily: {
       type: 'enum',
       options: ['mono', 'system', 'sans', 'serif'] as const,

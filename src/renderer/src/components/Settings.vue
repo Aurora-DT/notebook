@@ -33,7 +33,6 @@ const valueMap = computed<Record<string, unknown>>(() => ({
   noteSortField: ui.noteSortField,
   noteSortOrder: ui.noteSortOrder,
   fontSize: ui.fontSize,
-  showLineNumbers: ui.showLineNumbers,
   fontFamily: ui.fontFamily,
   showWordCount: ui.showWordCount,
   contentMaxWidth: ui.contentMaxWidth,
