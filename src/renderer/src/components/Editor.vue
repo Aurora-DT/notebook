@@ -23,6 +23,11 @@ const notes = useNotesStore()
 const ui = useUiStore()
 const autosave = useAutoSave()
 
+/** 内联标题：显示态 / 编辑态（单击进入重命名） */
+const titleEditing = ref(false)
+const titleDraft = ref('')
+const titleInput = ref<HTMLInputElement | null>(null)
+
 let editor: Editor | null = null
 
 /** 字体枚举 → CSS font-family 栈 */
@@ -148,78 +153,73 @@ onBeforeUnmount(async () => {
 })
 
 /** 编辑器鼠标释放：格式刷在选区确定后应用格式（避免拖动中途被截断） */
-  function onEditorMouseUp(): void {
-    editorCtl.applyPainterOnMouseUp()
-  }
+function onEditorMouseUp(): void {
+  editorCtl.applyPainterOnMouseUp()
+}
 
-  /** 内联标题：单击进入编辑，失焦/回车确认重命名 */
-  const editingTitle = ref(false)
-  const titleInput = ref<HTMLInputElement | null>(null)
-  const titleDraft = ref('')
+/** 进入标题重命名（单击内联标题） */
+function startTitleEdit(): void {
+  if (!props.noteId) return
+  titleDraft.value = notes.current?.title ?? ''
+  titleEditing.value = true
+  nextTick(() => titleInput.value?.focus())
+}
 
-  function onTitleClick(): void {
-    if (!props.noteId) return
-    titleDraft.value = notes.current?.title ?? ''
-    editingTitle.value = true
-    nextTick(() => titleInput.value?.focus())
+/** 提交重命名：Enter / 失焦。空值或未修改则不写入 */
+function commitTitle(): void {
+  if (!props.noteId || !titleEditing.value) return
+  titleEditing.value = false
+  const t = titleDraft.value.trim()
+  const cur = notes.current?.title ?? ''
+  if (t && t !== cur) {
+    void notes.renameNote(props.noteId, t)
   }
+}
 
-  async function onTitleConfirm(): Promise<void> {
-    editingTitle.value = false
-    const name = titleDraft.value.trim()
-    if (!props.noteId || !notes.current) return
-    if (name && name !== notes.current.title) {
-      await notes.renameNote(props.noteId, name)
-    }
-  }
-
-  function onTitleKeydown(e: KeyboardEvent): void {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      onTitleConfirm()
-    } else if (e.key === 'Escape') {
-      editingTitle.value = false
-    }
-  }
+/** 取消重命名：Esc */
+function cancelTitle(): void {
+  titleEditing.value = false
+}
 </script>
 
 <template>
   <div
     class="editor-host-wrapper"
-    style="flex: 1; min-height: 0; display: flex"
+    style="flex: 1; min-height: 0; display: flex; flex-direction: column"
   >
+    <!-- 内联标题：衬线大字，单击进入重命名（与侧栏右键重命名并存） -->
     <div
       v-if="props.noteId"
-      class="editor-scroll"
+      class="editor-title-row"
     >
-      <!-- 内联衬线标题：单击重命名 -->
-      <div
-        v-if="!editingTitle"
-        class="editor-title"
-        :title="notes.current?.title || '无标题'"
-        @click="onTitleClick"
-      >
-        {{ notes.current?.title || '无标题' }}
-      </div>
       <input
-        v-else
+        v-if="titleEditing"
         ref="titleInput"
         v-model="titleDraft"
         class="editor-title-input"
         type="text"
-        placeholder="输入标题…"
         spellcheck="false"
-        @blur="onTitleConfirm"
-        @keydown="onTitleKeydown"
+        placeholder="无标题"
+        @click.stop
+        @keydown.enter="commitTitle"
+        @keydown.esc="cancelTitle"
+        @blur="commitTitle"
       >
       <div
-        ref="host"
-        class="editor-host tiptap-host"
-        :class="{ 'show-line-numbers': ui.showLineNumbers }"
-        :style="{ fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
-        @mouseup="onEditorMouseUp"
-      />
+        v-else
+        class="editor-title"
+        :title="'点击重命名'"
+        @click="startTitleEdit"
+      >{{ notes.current?.title || '无标题' }}</div>
     </div>
+    <div
+      v-if="props.noteId"
+      ref="host"
+      class="editor-host tiptap-host"
+      :class="{ 'show-line-numbers': ui.showLineNumbers }"
+      :style="{ flex: '1', fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
+      @mouseup="onEditorMouseUp"
+    />
     <div
       v-else
       class="empty-state"
@@ -230,3 +230,37 @@ onBeforeUnmount(async () => {
     <FormatBubble />
   </div>
 </template>
+
+<style scoped>
+/* 内联标题：衬线大字，展示态悬停暗示可编辑 */
+.editor-title-row {
+  padding: var(--space-3, 12px) var(--space-4, 16px) 0;
+  flex-shrink: 0;
+}
+.editor-title {
+  font-family: var(--font-editor-heading);
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  cursor: text;
+  border-radius: var(--radius-sm, 4px);
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+.editor-title:hover {
+  background: var(--bg-hover);
+}
+.editor-title-input {
+  width: 100%;
+  font-family: var(--font-editor-heading);
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm, 4px);
+  background: transparent;
+}
+</style>

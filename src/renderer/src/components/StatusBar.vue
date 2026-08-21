@@ -93,6 +93,13 @@ function onSaveClick(): void {
 }
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .status-dot.saved { background: var(--success); }
-.status-dot.saving { background: var(--warning); }
+.status-dot.saving {
+  background: var(--warning);
+  animation: sb-pulse 1s ease-in-out infinite;
+}
 .status-dot.unsaved { background: var(--danger); }
+@keyframes sb-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
 </style>

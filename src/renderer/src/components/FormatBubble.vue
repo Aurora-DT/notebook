@@ -232,6 +232,12 @@ function spacingLineHeight(v: string | null): string {
   border-radius: var(--radius-lg, 8px);
   box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
   user-select: none;
+  animation: bubble-in var(--dur-fast) var(--ease-out);
+  transform-origin: center bottom;
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: scale(0.96) translateY(3px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 .bb {
   min-width: 26px;

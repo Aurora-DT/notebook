@@ -663,18 +663,18 @@ const sidebarPreviewPct = computed(() => {
   background: var(--sw-bg);
 }
 .theme-swatch.theme-light {
-  --sw-bg: #ffffff;
-  --sw-elev: #f3f3f3;
-  --sw-line: #e0e0e0;
-  --sw-muted: #c8c8c8;
-  --sw-accent: #0288d1;
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
 }
 .theme-swatch.theme-dark {
-  --sw-bg: #1e1e1e;
-  --sw-elev: #252526;
-  --sw-line: #3c3c3c;
-  --sw-muted: #5a5a5a;
-  --sw-accent: #4fc3f7;
+  --sw-bg: #1b1917;
+  --sw-elev: #211e1b;
+  --sw-line: #332f29;
+  --sw-muted: #5a544c;
+  --sw-accent: #f0a43c;
 }
 /* 跟随系统：左右分栏各展示一种主题 */
 .theme-swatch.theme-system {
@@ -689,19 +689,19 @@ const sidebarPreviewPct = computed(() => {
   overflow: hidden;
 }
 .sw-half.sw-light {
-  --sw-bg: #ffffff;
-  --sw-elev: #f3f3f3;
-  --sw-line: #e0e0e0;
-  --sw-muted: #c8c8c8;
-  --sw-accent: #0288d1;
+  --sw-bg: #fbfaf7;
+  --sw-elev: #f3f1ec;
+  --sw-line: #e3e0d8;
+  --sw-muted: #c8c0b4;
+  --sw-accent: #b45309;
   background: var(--sw-bg);
 }
 .sw-half.sw-dark {
-  --sw-bg: #1e1e1e;
-  --sw-elev: #252526;
-  --sw-line: #3c3c3c;
-  --sw-muted: #5a5a5a;
-  --sw-accent: #4fc3f7;
+  --sw-bg: #1b1917;
+  --sw-elev: #211e1b;
+  --sw-line: #332f29;
+  --sw-muted: #5a544c;
+  --sw-accent: #f0a43c;
   background: var(--sw-bg);
   border-left: 1px solid rgba(128, 128, 128, 0.45);
 }

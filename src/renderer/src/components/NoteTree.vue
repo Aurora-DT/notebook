@@ -35,6 +35,17 @@ function toggleExpand(id: string): void {
   expanded.value = s
 }
 
+/** 当前笔记本始终展开（初始加载后 / 切换后自动展开） */
+watch(
+  () => notes.currentNotebookId,
+  (id) => {
+    if (!id) return
+    const s = new Set(expanded.value)
+    s.add(id)
+    expanded.value = s
+  }
+)
+
 /** 排序（复用原 NoteList 逻辑） */
 function sortNotes(arr: Note[]): Note[] {
   const copy = [...arr]
@@ -355,7 +366,7 @@ async function onDeleteNote(id: string | null): Promise<void> {
 .sidebar.collapsed .chev,
 .sidebar.collapsed .nb-name,
 .sidebar.collapsed .nb-cnt,
-.sidebar.collapsed .note {
+.sidebar.collapsed .nb-notes {
   display: none;
 }
 .sidebar.collapsed .nb-ico {

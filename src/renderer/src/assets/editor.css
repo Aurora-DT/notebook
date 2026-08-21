@@ -5,61 +5,22 @@
  * 与基础样式 styles.css 分离，便于按职责维护。
  */
 
-/* 编辑区滚动容器（含标题 + 正文） */
-.editor-scroll {
+/* 编辑区 */
+.editor-host {
   flex: 1;
   min-height: 0;
+  /* 由 editor-host 统一承担文本窗口的横向/纵向滚动 */
   overflow: auto;
   background: var(--bg);
 }
 
-/* 内联衬线标题 */
-.editor-title {
-  font-family: var(--font-editor-heading);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
-  padding: var(--space-4) 20px 0;
-  max-width: var(--content-max-width, none);
-  margin: 0 auto;
-  cursor: text;
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color 0.12s;
-}
-.editor-title:hover {
-  color: var(--accent);
-}
-.editor-title-input {
-  font-family: var(--font-editor-heading);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid var(--accent);
-  outline: none;
-  padding: var(--space-4) 20px 0;
-  max-width: var(--content-max-width, none);
-  margin: 0 auto;
-  display: block;
-  width: calc(100% - 40px);
-}
-
-/* 编辑区 */
-.editor-host {
-  min-height: 0;
-  background: transparent;
-}
-
 /* TipTap / ProseMirror 编辑器样式 */
 .editor-host .ProseMirror {
-  /* 高度由内容撑开，滚动交给外层 editor-scroll */
+  /* 高度由内容撑开，滚动交给外层 editor-host */
   min-height: 100%;
+  /* 宽度适配页面：文字自动换行；超宽图片等仍由 editor-host 横向滚动处理 */
   width: 100%;
-  padding: var(--space-2) 20px var(--space-4);
+  padding: var(--space-4) 20px;
   box-sizing: border-box;
   /* 字体跟随宿主内联 fontFamily 设置 */
   font-family: inherit;
