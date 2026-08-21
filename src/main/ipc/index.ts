@@ -118,10 +118,10 @@ export function registerIpc(): void {
   })
 
   // ===== 悬浮旗子：点击速记 =====
-  // 新建一条笔记（是否置顶由配置 quickNotePinned 决定）并打开独立窗口
+  // 新建一条笔记（默认标题「速记」，是否置顶由配置 quickNotePinned 决定）并打开独立窗口
   ipcMain.handle(IPC.BANNER_CLICK, async () => {
     const cfg = await getConfig()
-    const note = await createNote({ pinned: cfg.quickNotePinned })
+    const note = await createNote({ title: '速记', pinned: cfg.quickNotePinned })
     windowManager.broadcast({ type: 'create', note })
     await createNoteWindow(note.id)
     return true
