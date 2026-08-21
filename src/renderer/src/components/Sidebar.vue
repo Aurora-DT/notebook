@@ -1,26 +1,24 @@
 <script setup lang="ts">
 /**
- * 侧边栏外壳（树形）：搜索过滤 + 树形列表 + 底部工具行（排序/新建）
+ * 侧边栏外壳（树形）：搜索过滤 + 树形列表 + 底部排序（新建已统一到右上角「＋」）
  * - 宽度拖拽调整（108–360px）与收缩态保留
- * - 新建笔记（＋）/ 新建笔记本（📓）
  */
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useUiStore } from '../stores/ui'
-import { useNotesStore } from '../stores/notes'
 import { NoteSortField } from '@shared/types'
-import NoteTree, { type NoteTreeExpose } from './NoteTree.vue'
+import NoteTree from './NoteTree.vue'
 import Dropdown from './Dropdown.vue'
 import AppIcon from './AppIcon.vue'
 
 const ui = useUiStore()
-const notes = useNotesStore()
 
-const noteTreeRef = ref<NoteTreeExpose | null>(null)
 const searchQuery = ref('')
 
 const sidebarClass = computed(() => ({
   expanded: !ui.sidebarCollapsed,
-  collapsed: ui.sidebarCollapsed
+  collapsed: ui.sidebarCollapsed,
+  /** 侧边栏较窄时隐藏排序文字，只保留图标（避免底部一行放不下） */
+  compact: !ui.sidebarCollapsed && ui.sidebarWidth < 180
 }))
 const sidebarStyle = computed(() => ({
   '--sidebar-w': ui.sidebarWidth + 'px'
@@ -52,15 +50,6 @@ onMounted(() => {
   onUnmounted(() => mq.removeEventListener('change', onChange))
 })
 
-// 新建笔记
-function onCreateNote(): void {
-  notes.create()
-}
-// 新建笔记本（命名 → 切换 → 自动建首条笔记，逻辑在 NoteTree 内）
-async function onCreateNotebook(): Promise<void> {
-  await noteTreeRef.value?.createNotebookFlow()
-}
-
 // 排序下拉
 const sortOptions: { field: NoteSortField; label: string }[] = [
   { field: 'updatedAt', label: '更新时间' },
@@ -74,6 +63,9 @@ const sortTitle = computed(() => {
 })
 async function onSortSelect(field: NoteSortField): Promise<void> {
   await ui.setNoteSort(field)
+}
+async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
+  await ui.setNoteSort(ui.noteSortField, order)
 }
 </script>
 
@@ -113,14 +105,11 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
     </div>
 
     <!-- 树形列表 -->
-    <NoteTree
-      ref="noteTreeRef"
-      :search-query="searchQuery"
-    />
+    <NoteTree :search-query="searchQuery" />
 
-    <!-- 底部工具行：排序 / 新建笔记 / 新建笔记本 -->
+    <!-- 底部工具行：排序（新建已统一到右上角「＋」下拉） -->
     <div class="sidebar-footer">
-      <Dropdown>
+      <Dropdown up>
         <template #trigger="{ toggle, open }">
           <button
             class="tb-btn sort"
@@ -139,6 +128,7 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
           </button>
         </template>
         <template #default="{ close }">
+          <div class="sort-cat">排序字段</div>
           <div
             v-for="opt in sortOptions"
             :key="opt.field"
@@ -152,38 +142,26 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
               class="sort-dir"
             >{{ ui.noteSortOrder === 'desc' ? '↓' : '↑' }}</span>
           </div>
+          <div class="sort-divider" />
+          <div class="sort-cat">方向</div>
+          <div
+            class="ctx-item"
+            :class="{ checked: ui.noteSortOrder === 'asc' }"
+            @click="onDirSelect('asc'); close()"
+          >
+            升序
+            <span class="sort-dir">↑</span>
+          </div>
+          <div
+            class="ctx-item"
+            :class="{ checked: ui.noteSortOrder === 'desc' }"
+            @click="onDirSelect('desc'); close()"
+          >
+            降序
+            <span class="sort-dir">↓</span>
+          </div>
         </template>
       </Dropdown>
-
-      <button
-        class="tb-btn"
-        title="新建笔记 (Ctrl+N)"
-        @click="onCreateNote"
-      >
-        <AppIcon
-          name="plus"
-          :size="14"
-        />
-        <span
-          v-if="!ui.sidebarCollapsed"
-          class="footer-label"
-        >新建笔记</span>
-      </button>
-
-      <button
-        class="tb-btn"
-        title="新建笔记本"
-        @click="onCreateNotebook"
-      >
-        <AppIcon
-          name="notebook"
-          :size="14"
-        />
-        <span
-          v-if="!ui.sidebarCollapsed"
-          class="footer-label"
-        >新建笔记本</span>
-      </button>
     </div>
 
     <!-- 拖拽调整宽度 -->
@@ -297,8 +275,7 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
   flex: 1;
   min-width: 0;
 }
-.sort-label,
-.footer-label {
+.sort-label {
   font-size: var(--fs-small);
   white-space: nowrap;
   overflow: hidden;
@@ -307,6 +284,18 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
 .sort-dir {
   margin-left: auto;
   font-size: var(--fs-caption);
+}
+/* 排序菜单：字段 / 方向 两段的分组标签与分隔线 */
+.sort-cat {
+  padding: var(--space-1, 6px) 10px var(--space-1, 2px);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+.sort-divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--space-1, 4px) var(--space-1, 4px);
 }
 .ctx-item {
   display: flex;
@@ -328,10 +317,17 @@ async function onSortSelect(field: NoteSortField): Promise<void> {
 .sidebar.collapsed .sidebar-footer {
   flex-direction: column;
 }
-.sidebar.collapsed .footer-label {
+.sidebar.collapsed .sort-label {
   display: none;
 }
-.sidebar.collapsed .sort-label {
+/* 侧边栏较窄：隐藏排序文字，只保留图标并居中 */
+.sidebar.compact .sidebar-footer {
+  justify-content: center;
+}
+.sidebar.compact .sort {
+  flex: 0 0 auto;
+}
+.sidebar.compact .sort-label {
   display: none;
 }
 </style>

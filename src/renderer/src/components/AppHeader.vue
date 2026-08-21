@@ -67,6 +67,15 @@ async function togglePin(): Promise<void> {
 function onNewNote(): void {
   notes.create()
 }
+async function onNewNotebook(): Promise<void> {
+  const name = await ui.prompt('请输入笔记本名称', '新笔记本', '笔记本名称')
+  if (!name || !name.trim()) return
+  const nb = await notes.createNotebook(name.trim())
+  if (nb) {
+    await notes.selectNotebook(nb.id)
+    await notes.create()
+  }
+}
 function onSearch(): void {
   ui.toggleSearch()
 }
@@ -133,16 +142,43 @@ watch(
 
     <!-- 中间：动作区 -->
     <div class="h-actions">
-      <button
-        class="ib"
-        title="新建笔记 (Ctrl+N)"
-        @click="onNewNote"
-      >
-        <AppIcon
-          name="plus"
-          :size="15"
-        />
-      </button>
+      <Dropdown>
+        <template #trigger="{ toggle, open }">
+          <button
+            class="ib"
+            :class="{ active: open }"
+            title="新建 (Ctrl+N)"
+            @click="toggle"
+          >
+            <AppIcon
+              name="plus"
+              :size="15"
+            />
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div
+            class="ctx-item"
+            @click="onNewNote(); close()"
+          >
+            <AppIcon
+              name="plus"
+              :size="14"
+            />
+            <span>新建笔记</span>
+          </div>
+          <div
+            class="ctx-item"
+            @click="onNewNotebook(); close()"
+          >
+            <AppIcon
+              name="notebook"
+              :size="14"
+            />
+            <span>新建笔记本</span>
+          </div>
+        </template>
+      </Dropdown>
       <button
         class="ib"
         title="查找 (Ctrl+F)"

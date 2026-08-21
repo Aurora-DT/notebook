@@ -7,6 +7,8 @@
  */
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
+const props = withDefaults(defineProps<{ up?: boolean }>(), { up: false })
+
 const open = ref(false)
 const wrapRef = ref<HTMLElement | null>(null)
 
@@ -50,6 +52,7 @@ onBeforeUnmount(() => {
     <div
       v-if="open"
       class="dropdown-menu"
+      :class="{ up: props.up }"
       @mousedown.stop
     >
       <slot :close="close" />
@@ -74,5 +77,10 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
   z-index: var(--z-menu, 30);
   user-select: none;
+}
+/* 底部触发（如侧边栏排序）：菜单向上弹出，避免超出窗口下缘被裁剪 */
+.dropdown-menu.up {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 </style>
