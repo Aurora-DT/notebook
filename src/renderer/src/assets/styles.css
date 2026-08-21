@@ -9,21 +9,24 @@
  * 编辑器内容 / 图片块 / 裁剪框（ProseMirror 与动态 DOM，无法 scoped）见 editor.css。
  */
 
-/* ===== 设计 token ===== */
+/* ===== 设计 token =====
+ * 「安静的手帐桌」暖中性色板 + 琥珀 accent
+ * token 槽位不新增不改名，只换值——组件自动继承
+ */
 :root {
-  /* 深色主题 */
-  --bg: #1e1e1e;
-  --bg-elevated: #252526;
-  --bg-hover: #2a2a2a;
-  --bg-active: #37373d;
-  --border: #3c3c3c;
-  --text: #d4d4d4;
-  --text-muted: #8a8a8a;
-  --accent: #4fc3f7;
-  --accent-hover: #29b6f6;
-  --danger: #f48771;
-  --success: #89d185;
-  --warning: #e2c08d;
+  /* 深色主题：暖炭（替代冷灰） */
+  --bg: #1B1917;
+  --bg-elevated: #211E1B;
+  --bg-hover: #2B2723;
+  --bg-active: #363028;
+  --border: #332F29;
+  --text: #E9E6E0;
+  --text-muted: #A29A8F;
+  --accent: #F0A43C;        /* 琥珀 */
+  --accent-hover: #F0B45E;
+  --danger: #E57373;
+  --success: #A5D6A7;
+  --warning: #FFD54F;
   /* 布局尺寸 */
   --header-h: 44px;
   --statusbar-h: 26px;
@@ -41,6 +44,9 @@
   --lh-tight: 1.2;
   --lh-normal: 1.5;
   --lh-relaxed: 1.6;    /* 编辑器正文行高 */
+  /* 字体 token */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-editor-heading: Georgia, 'Songti SC', 'SimSun', serif;
   /* 间距 / 圆角 / 阴影 / 层级 */
   --space-1: 4px;
   --space-2: 8px;
@@ -54,19 +60,87 @@
   --z-menu: 30;
   --z-dialog: 100;
   --z-settings: 1000;
+  /* 动效 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-sidebar: 180ms;
+  --dur-bubble: 120ms;
+  --dur-pulse: 1.4s;
 }
 
-/* 亮色主题：仅覆盖颜色类 token */
+/* 亮色主题：纸白（替代纯白冷灰） */
 [data-theme='light'] {
-  --bg: #ffffff;
-  --bg-elevated: #f3f3f3;
-  --bg-hover: #e8e8e8;
-  --bg-active: #d6d6d6;
-  --border: #e0e0e0;
-  --text: #1e1e1e;
-  --text-muted: #6a6a6a;
-  --accent: #0288d1;
-  --accent-hover: #0277bd;
+  --bg: #FBFAF7;
+  --bg-elevated: #F3F1EC;
+  --bg-hover: #EBE8E1;
+  --bg-active: #E4E0D7;
+  --border: #E3E0D8;
+  --text: #292524;
+  --text-muted: #8A8278;
+  --accent: #B45309;        /* 深琥珀（浅底上保对比度） */
+  --accent-hover: #92400E;
+}
+
+/* system 主题：data-theme 为空时通过 matchMedia 回退（data-theme 在 .app-layout 上） */
+@media (prefers-color-scheme: light) {
+  .app-layout[data-theme=''] {
+    --bg: #FBFAF7;
+    --bg-elevated: #F3F1EC;
+    --bg-hover: #EBE8E1;
+    --bg-active: #E4E0D7;
+    --border: #E3E0D8;
+    --text: #292524;
+    --text-muted: #8A8278;
+    --accent: #B45309;
+    --accent-hover: #92400E;
+  }
+}
+
+/* 便签纸色皮肤：noteWindowSkin='paper' 时，独立笔记窗口始终使用纸色 */
+[data-skin='paper'] {
+  --bg: #FBFAF7;
+  --bg-elevated: #F3F1EC;
+  --bg-hover: #EBE8E1;
+  --bg-active: #E4E0D7;
+  --border: #E3E0D8;
+  --text: #292524;
+  --text-muted: #8A8278;
+  --accent: #B45309;
+  --accent-hover: #92400E;
+}
+
+/* ===== 动效 =====
+ * 三处动效全部 ≤180ms，prefers-reduced-motion 兜底
+ */
+
+/* 1. 侧栏折叠宽度过渡 */
+.sidebar {
+  transition: width var(--dur-sidebar) var(--ease-out);
+}
+
+/* 2. 气泡菜单浮现 */
+.tippy-box[data-placement] {
+  animation: bubble-in var(--dur-bubble) var(--ease-out);
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: scale(0.92) translateY(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 3. 保存状态点 saving 脉冲 */
+.status-dot.saving {
+  animation: save-pulse var(--dur-pulse) ease-in-out infinite;
+}
+@keyframes save-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* prefers-reduced-motion：关闭所有动效 */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+  .tippy-box[data-placement] { animation: none; }
+  .status-dot.saving { animation: none; }
+  * { scroll-behavior: auto !important; }
 }
 
 /* ===== 元素 reset ===== */
@@ -91,7 +165,7 @@ html, body, #app {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-ui);
   font-size: var(--fs-base);
   background: var(--bg);
   color: var(--text);

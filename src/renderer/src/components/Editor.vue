@@ -148,9 +148,39 @@ onBeforeUnmount(async () => {
 })
 
 /** 编辑器鼠标释放：格式刷在选区确定后应用格式（避免拖动中途被截断） */
-function onEditorMouseUp(): void {
-  editorCtl.applyPainterOnMouseUp()
-}
+  function onEditorMouseUp(): void {
+    editorCtl.applyPainterOnMouseUp()
+  }
+
+  /** 内联标题：单击进入编辑，失焦/回车确认重命名 */
+  const editingTitle = ref(false)
+  const titleInput = ref<HTMLInputElement | null>(null)
+  const titleDraft = ref('')
+
+  function onTitleClick(): void {
+    if (!props.noteId) return
+    titleDraft.value = notes.current?.title ?? ''
+    editingTitle.value = true
+    nextTick(() => titleInput.value?.focus())
+  }
+
+  async function onTitleConfirm(): Promise<void> {
+    editingTitle.value = false
+    const name = titleDraft.value.trim()
+    if (!props.noteId || !notes.current) return
+    if (name && name !== notes.current.title) {
+      await notes.renameNote(props.noteId, name)
+    }
+  }
+
+  function onTitleKeydown(e: KeyboardEvent): void {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      onTitleConfirm()
+    } else if (e.key === 'Escape') {
+      editingTitle.value = false
+    }
+  }
 </script>
 
 <template>
@@ -160,12 +190,36 @@ function onEditorMouseUp(): void {
   >
     <div
       v-if="props.noteId"
-      ref="host"
-      class="editor-host tiptap-host"
-      :class="{ 'show-line-numbers': ui.showLineNumbers }"
-      :style="{ flex: '1', fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
-      @mouseup="onEditorMouseUp"
-    />
+      class="editor-scroll"
+    >
+      <!-- 内联衬线标题：单击重命名 -->
+      <div
+        v-if="!editingTitle"
+        class="editor-title"
+        :title="notes.current?.title || '无标题'"
+        @click="onTitleClick"
+      >
+        {{ notes.current?.title || '无标题' }}
+      </div>
+      <input
+        v-else
+        ref="titleInput"
+        v-model="titleDraft"
+        class="editor-title-input"
+        type="text"
+        placeholder="输入标题…"
+        spellcheck="false"
+        @blur="onTitleConfirm"
+        @keydown="onTitleKeydown"
+      >
+      <div
+        ref="host"
+        class="editor-host tiptap-host"
+        :class="{ 'show-line-numbers': ui.showLineNumbers }"
+        :style="{ fontSize: ui.fontSize + 'px', fontFamily: fontFamilyCss, '--content-max-width': contentMaxWidthCss }"
+        @mouseup="onEditorMouseUp"
+      />
+    </div>
     <div
       v-else
       class="empty-state"

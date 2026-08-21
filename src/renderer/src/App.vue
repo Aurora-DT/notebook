@@ -76,6 +76,7 @@ onBeforeUnmount(() => {
   <div
     class="app-layout"
     :data-theme="ui.theme === 'system' ? '' : ui.theme"
+    :data-skin="isNoteWindow && ui.noteWindowSkin === 'paper' ? 'paper' : ''"
   >
     <AppHeader />
     <div class="app-body">
