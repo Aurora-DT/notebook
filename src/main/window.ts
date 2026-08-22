@@ -15,9 +15,14 @@ export function resolveWindowBackground(config: Pick<AppConfig, 'theme' | 'palet
   const dark =
     config.theme === 'dark' ||
     (config.theme === 'system' && nativeTheme.shouldUseDarkColors)
-  const classic = config.palette === 'classic'
-  if (classic) return dark ? '#1e1e1e' : '#ffffff'
-  return dark ? '#1b1917' : '#fbfaf7'
+  // 各配色方案在最顶层展示用的深/浅主背景色（应与 styles.css 中该配色的 --bg 一致）
+  const base: Record<string, { dark: string; light: string }> = {
+    warm: { dark: '#1b1917', light: '#fbfaf7' },
+    classic: { dark: '#1e1e1e', light: '#ffffff' },
+    onenote: { dark: '#000000', light: '#ffffff' }
+  }
+  const palette = base[config.palette] ?? base.warm
+  return dark ? palette.dark : palette.light
 }
 
 export async function createMainWindow(): Promise<BrowserWindow> {

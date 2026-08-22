@@ -22,6 +22,8 @@ const route = currentRoute
 
 const isNoteWindow = computed(() => route.value.path === '/note/:id')
 const noteWindowId = computed(() => route.value.params.id ?? null)
+/** 尖角/Office 外观下 chrome 图标更大更锐；Material 套保持原尺寸 */
+const sharp = computed(() => ui.cornerStyle === 'sharp')
 
 /** 当前窗口是否最大化（靠主进程事件驱动） */
 const maximized = ref(false)
@@ -94,10 +96,10 @@ function onSettings(): void {
 /* 外观快速切换选项 */
 const themeOptions = ['light', 'dark', 'system']
 const themeLabels: Record<string, string> = { light: '浅色', dark: '深色', system: '跟随系统' }
-const paletteOptions = ['warm', 'classic']
-const paletteLabels: Record<string, string> = { warm: '暖琥珀', classic: '经典蓝' }
+const paletteOptions = ['warm', 'classic', 'onenote']
+const paletteLabels: Record<string, string> = { warm: '暖琥珀', classic: '经典蓝', onenote: 'OneNote 紫' }
 const cornerOptions = ['rounded', 'sharp']
-const cornerLabels: Record<string, string> = { rounded: '圆角', sharp: '尖角' }
+const cornerLabels: Record<string, string> = { rounded: 'Material', sharp: 'Office' }
 
 let unsubMaximize: (() => void) | null = null
 
@@ -140,7 +142,7 @@ watch(
       <template v-if="!isNoteWindow && crumbNotebook">
         <AppIcon
           name="notebook"
-          :size="14"
+          :size="sharp ? 16 : 14"
         />
         <span class="crumb-nb">{{ crumbNotebook }}</span>
         <span class="sep">›</span>
@@ -160,7 +162,7 @@ watch(
           >
             <AppIcon
               name="plus"
-              :size="15"
+              :size="sharp ? 18 : 15"
             />
           </button>
         </template>
@@ -194,7 +196,7 @@ watch(
       >
         <AppIcon
           name="search"
-          :size="15"
+          :size="sharp ? 18 : 15"
         />
       </button>
       <button
@@ -204,7 +206,7 @@ watch(
       >
         <AppIcon
           name="image"
-          :size="15"
+          :size="sharp ? 18 : 15"
         />
       </button>
       <button
@@ -213,7 +215,7 @@ watch(
         title="在新窗口打开"
         @click="onPopOut"
       >
-        <AppIcon name="popout" :size="15" />
+        <AppIcon name="popout" :size="sharp ? 18 : 15" />
       </button>
       <Dropdown right>
         <template #trigger="{ toggle, open }">
@@ -223,7 +225,7 @@ watch(
             title="外观"
             @click="toggle"
           >
-            <AppIcon name="palette" :size="15" />
+            <AppIcon name="palette" :size="sharp ? 18 : 15" />
           </button>
         </template>
         <template #default>
@@ -306,9 +308,9 @@ watch(
                 </button>
               </div>
             </div>
-            <!-- 圆角风格：形状预览卡片 -->
+            <!-- 图标风格：形状预览卡片 -->
             <div class="appear-sec">
-              <span class="appear-label">圆角</span>
+              <span class="appear-label">风格</span>
               <div class="appear-cards">
                 <button
                   v-for="opt in cornerOptions"
@@ -333,7 +335,7 @@ watch(
         title="设置 (Ctrl+,)"
         @click="onSettings"
       >
-        <AppIcon name="settings" :size="15" />
+        <AppIcon name="settings" :size="sharp ? 18 : 15" />
       </button>
     </div>
 
@@ -349,7 +351,7 @@ watch(
       >
         <AppIcon
           name="pin"
-          :size="13"
+          :size="sharp ? 16 : 13"
         />
       </button>
       <button
@@ -359,7 +361,7 @@ watch(
       >
         <AppIcon
           name="minimize"
-          :size="13"
+          :size="sharp ? 16 : 13"
         />
       </button>
       <button
@@ -369,7 +371,7 @@ watch(
       >
         <AppIcon
           :name="maximized ? 'restore' : 'maximize'"
-          :size="13"
+          :size="sharp ? 16 : 13"
         />
       </button>
       <button
@@ -379,7 +381,7 @@ watch(
       >
         <AppIcon
           name="close"
-          :size="13"
+          :size="sharp ? 16 : 13"
         />
       </button>
     </div>
@@ -652,6 +654,13 @@ button {
   --sw-line: #e0e0e0;
   --sw-muted: #b8b8b8;
   --sw-accent: #0288d1;
+}
+.palette-swatch.palette-onenote {
+  --sw-bg: #ffffff;
+  --sw-elev: #f8f8f8;
+  --sw-line: #e6e6e6;
+  --sw-muted: #c3c3ce;
+  --sw-accent: #7719aa;
 }
 .ps-bar {
   display: block;

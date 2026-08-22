@@ -18,7 +18,7 @@ export const useUiStore = defineStore('ui', () => {
   const sidebarWidth = ref(220)
   const sidebarCollapsed = ref(false)
   const theme = ref<NonNullable<AppConfig['theme']>>('system')
-  /** 配色方案：warm 暖琥珀（默认）/ classic 经典蓝 */
+  /** 配色方案：warm 暖琥珀（默认）/ classic 经典蓝 / onenote OneNote 紫 */
   const palette = ref<NonNullable<AppConfig['palette']>>('warm')
   /** 圆角风格：rounded 圆角（默认）/ sharp 尖角 */
   const cornerStyle = ref<NonNullable<AppConfig['cornerStyle']>>('rounded')

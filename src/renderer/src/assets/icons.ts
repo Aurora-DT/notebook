@@ -181,3 +181,136 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
     paths: ['M12 6h.01', 'M12 12h.01', 'M12 18h.01']
   }
 }
+
+/**
+ * 经典 Office「Monoline」单线图标集（尖角风格 cornerStyle: sharp 时启用）
+ * - 特征：细而统一的空心线，几何干净锐利，平涂单色、无渐变无阴影
+ * - 全集统一 strokeWidth=1.5，glyph 填得更满：小尺寸下更大更锐利
+ * - 仅覆盖全部描边图标；pin（实心fill）不在此集
+ */
+export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
+  notebook: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 3h12l4 4v14H4z', 'M8 11h8', 'M8 15h6']
+  },
+  plus: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M12 4v16', 'M4 12h16']
+  },
+  search: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z', 'm20.5 20.5-4-4']
+  },
+  settings: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: [
+      'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
+      'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'
+    ]
+  },
+  minimize: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 12h16']
+  },
+  maximize: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 4h16v16H4z']
+  },
+  restore: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 10h10v10H4z', 'M10 6h10v10H10z']
+  },
+  close: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 4l16 16', 'M20 4 4 20']
+  },
+  'chevron-down': {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['m5 9 7 7 7-7']
+  },
+  'chevron-right': {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['m9 5 7 7-7 7']
+  },
+  'chevron-left': {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['m15 5-7 7 7 7']
+  },
+  image: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: [
+      'M3 5h18v14H3z',
+      'M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+      'm6 17 4.5-4.5 3 3 3-3 4.5 4.5'
+    ]
+  },
+  popout: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: [
+      'M13 4h7v7',
+      'M19 4l-7 7',
+      'M16 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h6'
+    ]
+  },
+  palette: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: [
+      'M12 3a9 9 0 0 0 0 18c1.66 0 3-1.34 3-3 0-.55-.22-1.05-.58-1.41C14.06 15.21 13.5 15 13.5 15c-1.1 0-2 .9-2 2a2 2 0 0 0 2 2c.64 0 1.68-.28 2.4-.85.6-.47 1.27-1.15 1.96-1.9C19.93 15.4 21 13.42 21 11 21 6.58 17.42 3 12 3zM7 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM19 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'
+    ]
+  },
+  save: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M4 4h11l5 5v11H4z', 'M15 20v-7H9v7', 'M9 4v5h6']
+  },
+  list: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M9 5h11', 'M9 12h11', 'M9 19h11', 'M4 5h3', 'M4 12h3', 'M4 19h3']
+  },
+  sort: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M12 4v16', 'M7 9l5-5 5 5', 'M17 15l-5 5-5-5']
+  },
+  trash: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: [
+      'M3 6h18',
+      'M8 6V4h8v2',
+      'm19 6-1 14H6l-1-14',
+      'M10 11v6',
+      'M14 11v6'
+    ]
+  },
+  pencil: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z']
+  },
+  check: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M20 6 9 17l-5-5']
+  },
+  more: {
+    style: 'stroke',
+    strokeWidth: 1.5,
+    paths: ['M12 6h2', 'M12 12h2', 'M12 18h2']
+  }
+}

@@ -38,11 +38,11 @@ export const configSchema = {
     },
     palette: {
       type: 'enum',
-      options: ['warm', 'classic'] as const,
+      options: ['warm', 'classic', 'onenote'] as const,
       default: 'warm',
       label: '配色方案',
-      optionLabels: { warm: '暖琥珀', classic: '经典蓝' },
-      description: '整体配色风格：暖中性+琥珀，或经典灰阶+蓝'
+      optionLabels: { warm: '暖琥珀', classic: '经典蓝', onenote: 'OneNote 紫' },
+      description: '整体配色风格：暖中性+琥珀，经典灰阶+蓝，或 OneNote 风格紫罗兰'
     },
     cornerStyle: {
       type: 'enum',

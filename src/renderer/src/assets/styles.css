@@ -112,6 +112,36 @@
   --warning: #e2c08d;
 }
 
+/* 配色方案 onenote（OneNote 风格：纯黑/纯白打底 + 高饱和紫 accent） */
+[data-palette='onenote'] {
+  --bg: #000000;
+  --bg-elevated: #111111;
+  --bg-hover: #1a1a1a;
+  --bg-active: #262626;
+  --border: #333333;
+  --text: #ffffff;
+  --text-muted: #a2a2ae;
+  --accent: #9d46ff;
+  --accent-hover: #b06cff;
+  --danger: #f48771;
+  --success: #89d185;
+  --warning: #e2c08d;
+}
+[data-palette='onenote'][data-theme='light'] {
+  --bg: #ffffff;
+  --bg-elevated: #f8f8f8;
+  --bg-hover: #eeeeee;
+  --bg-active: #e2e2e2;
+  --border: #e6e6e6;
+  --text: #000000;
+  --text-muted: #6f6d78;
+  --accent: #7719aa;
+  --accent-hover: #5b0f88;
+  --danger: #c1440e;
+  --success: #3e7c45;
+  --warning: #b8860b;
+}
+
 /* 配色方案 classic：设置面板「主题/配色」预览色板（默认 warm 色板见 Settings.vue） */
 [data-palette='classic'] .theme-swatch.theme-light,
 [data-palette='classic'] .sw-half.sw-light {
@@ -128,6 +158,60 @@
   --sw-line: #3c3c3c;
   --sw-muted: #6e6e6e;
   --sw-accent: #4fc3f7;
+}
+
+/* 配色方案 onenote：设置面板「主题/配色」预览色板 */
+[data-palette='onenote'] .theme-swatch.theme-light,
+[data-palette='onenote'] .sw-half.sw-light {
+  --sw-bg: #ffffff;
+  --sw-elev: #f8f8f8;
+  --sw-line: #e6e6e6;
+  --sw-muted: #c3c3ce;
+  --sw-accent: #7719aa;
+}
+[data-palette='onenote'] .theme-swatch.theme-dark,
+[data-palette='onenote'] .sw-half.sw-dark {
+  --sw-bg: #000000;
+  --sw-elev: #111111;
+  --sw-line: #333333;
+  --sw-muted: #5a5a64;
+  --sw-accent: #9d46ff;
+}
+
+/* OneNote 风格（仅浅色）：标题栏整条实心紫（区别于其余纯白区域；深色模式保持常规深色头部）
+   引用 .app-header 作用于主/笔记窗口 */
+[data-palette='onenote'][data-theme='light'] .app-header {
+  background: var(--accent);
+  border-bottom-color: transparent;
+}
+[data-palette='onenote'][data-theme='light'] .app-header .crumb,
+[data-palette='onenote'][data-theme='light'] .app-header .crumb .crumb-nb,
+[data-palette='onenote'][data-theme='light'] .app-header .crumb .sep,
+[data-palette='onenote'][data-theme='light'] .app-header .crumb .cur {
+  color: rgba(255, 255, 255, 0.92);
+}
+[data-palette='onenote'][data-theme='light'] .app-header .ib {
+  color: rgba(255, 255, 255, 0.88);
+}
+[data-palette='onenote'][data-theme='light'] .app-header .ib:hover,
+[data-palette='onenote'][data-theme='light'] .app-header .ib.active,
+[data-palette='onenote'][data-theme='light'] .app-header .wb:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+[data-palette='onenote'][data-theme='light'] .app-header .wb {
+  color: rgba(255, 255, 255, 0.88);
+}
+[data-palette='onenote'][data-theme='light'] .app-header .wb.pin.active {
+  background: #ffffff;
+  color: var(--accent);
+}
+[data-palette='onenote'][data-theme='light'] .app-header .wb.close:hover {
+  background: var(--danger);
+  color: #ffffff;
+}
+[data-palette='onenote'][data-theme='light'] .app-header .win-ctl {
+  border-left-color: rgba(255, 255, 255, 0.35);
 }
 
 /* 圆角风格 cornerStyle：

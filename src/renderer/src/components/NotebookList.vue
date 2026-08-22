@@ -133,11 +133,12 @@ async function onOpen(id: string): Promise<void> {
 }
 .notebook-item {
   padding: 10px var(--space-3, 12px);
+  padding-left: calc(var(--space-3, 12px) - 2px);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
-  border-left: 2px solid transparent;
+  border-left: 4px solid transparent;
 }
 .notebook-item:hover {
   background: var(--bg-hover);

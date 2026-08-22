@@ -117,8 +117,9 @@ function onOpen(id: string): void {
 }
 .note-item {
   padding: var(--space-2, 8px) var(--space-3, 12px);
+  padding-left: calc(var(--space-3, 12px) - 2px);
   cursor: pointer;
-  border-left: 2px solid transparent;
+  border-left: 4px solid transparent;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

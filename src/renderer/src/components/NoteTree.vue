@@ -293,7 +293,7 @@ async function onDeleteNote(id: string | null): Promise<void> {
   color: var(--accent);
   font-weight: 600;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 .chev {
   width: 12px;
@@ -330,8 +330,8 @@ async function onDeleteNote(id: string | null): Promise<void> {
   position: relative;
   padding: 6px var(--space-3, 12px);
   cursor: pointer;
-  border-left: 2px solid transparent;
-  padding-left: var(--space-4, 16px);
+  border-left: 4px solid transparent;
+  padding-left: calc(var(--space-4, 16px) - 2px);
 }
 .note:hover {
   background: var(--bg-hover);

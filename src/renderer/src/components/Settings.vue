@@ -836,6 +836,13 @@ const sidebarPreviewPct = computed(() => {
   --sw-muted: #b8b8b8;
   --sw-accent: #0288d1;
 }
+.palette-swatch.palette-onenote {
+  --sw-bg: #ffffff;
+  --sw-elev: #f8f8f8;
+  --sw-line: #e6e6e6;
+  --sw-muted: #c3c3ce;
+  --sw-accent: #7719aa;
+}
 .ps-bar {
   display: block;
   flex-shrink: 0;
