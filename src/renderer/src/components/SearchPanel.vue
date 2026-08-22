@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useUiStore } from '../stores/ui'
 import { useEditor } from '../composables/useEditor'
+import AppIcon from './AppIcon.vue'
 
 const ui = useUiStore()
 const editor = useEditor()
@@ -56,7 +57,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         title="关闭 (Esc)"
         @click="close"
       >
-        ×
+        <AppIcon
+          name="close"
+          :size="14"
+        />
       </button>
     </div>
     <div class="row">

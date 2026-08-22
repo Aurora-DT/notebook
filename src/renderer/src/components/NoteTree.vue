@@ -281,10 +281,11 @@ async function onDeleteNote(id: string | null): Promise<void> {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px var(--space-3, 12px);
+  padding: 6px var(--space-3, 12px) 6px 8px;
   cursor: pointer;
   color: var(--text-muted);
   font-size: var(--fs-small);
+  border-left: 4px solid transparent;
 }
 .nb-head:hover {
   background: var(--bg-hover);
@@ -293,7 +294,7 @@ async function onDeleteNote(id: string | null): Promise<void> {
   color: var(--accent);
   font-weight: 600;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  box-shadow: inset 4px 0 0 var(--accent);
+  border-left-color: var(--accent);
 }
 .chev {
   width: 12px;
@@ -369,6 +370,7 @@ async function onDeleteNote(id: string | null): Promise<void> {
 .sidebar.collapsed .nb-head {
   justify-content: center;
   padding: 8px 0;
+  border-left: none;
 }
 .sidebar.collapsed .chev,
 .sidebar.collapsed .nb-name,

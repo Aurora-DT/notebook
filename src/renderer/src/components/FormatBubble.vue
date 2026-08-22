@@ -199,13 +199,21 @@ function spacingLineHeight(v: string | null): string {
             class="ctx-item"
             @click="editor.chain().focus().toggleTaskList().run(); close()"
           >
-            ☑ 任务列表
+            <AppIcon
+              name="check-square"
+              :size="14"
+            />
+            任务列表
           </div>
           <div
             class="ctx-item"
             @click="editor.chain().focus().toggleBlockquote().run(); close()"
           >
-            ❝ 引用
+            <AppIcon
+              name="quote"
+              :size="14"
+            />
+            引用
           </div>
           <div class="ctx-div" />
           <div
@@ -213,7 +221,11 @@ function spacingLineHeight(v: string | null): string {
             :class="{ 'painter-active': painterState.active }"
             @click="togglePainter()"
           >
-            🖌 格式刷{{ painterState.active ? '（点击应用）' : '' }}
+            <AppIcon
+              name="brush"
+              :size="14"
+            />
+            格式刷{{ painterState.active ? '（点击应用）' : '' }}
           </div>
         </template>
       </Dropdown>

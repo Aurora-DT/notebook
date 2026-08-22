@@ -23,6 +23,9 @@ export type IconName =
   | 'trash'
   | 'pencil'
   | 'more'
+  | 'check-square'
+  | 'quote'
+  | 'brush'
 
 export interface IconDef {
   /** stroke 图标：paths 为描边路径；fill 图标：paths 为实心路径 */
@@ -151,6 +154,21 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
     style: 'stroke',
     strokeWidth: 1.7,
     paths: ['M12 6h.01', 'M12 12h.01', 'M12 18h.01']
+  },
+  'check-square': {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M4 4h16v16H4z', 'm9 12 2 2 4-4']
+  },
+  quote: {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M7 6h4v5c0 3-2 5-4 5', 'M15 6h4v5c0 3-2 5-4 5']
+  },
+  brush: {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M14 3l7 7-10 10H4v-7z']
   }
 }
 
@@ -264,5 +282,20 @@ export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
     style: 'stroke',
     strokeWidth: 1,
     paths: ['M12 6h2', 'M12 12h2', 'M12 18h2']
+  },
+  'check-square': {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M4 4h16v16H4z', 'm9 12 2 2 4-4']
+  },
+  quote: {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M7 6h4v5c0 3-2 5-4 5', 'M15 6h4v5c0 3-2 5-4 5']
+  },
+  brush: {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M14 3l7 7-10 10H4v-7z']
   }
 }

@@ -217,7 +217,7 @@
 }
 .editor-host .ProseMirror .image-block-wrapper.selected {
   border-color: var(--accent);
-  background: rgba(240, 164, 60, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 /* 工具条与 resize 手柄：默认隐藏，由 JS mouseenter/mouseleave 控制显示（悬浮感应式） */
 .editor-host .ProseMirror .image-toolbar,
@@ -235,7 +235,7 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-menu, 0 4px 12px rgba(0, 0, 0, 0.3));
   z-index: 5;
 }
 .editor-host .ProseMirror .image-toolbar .img-tool {
