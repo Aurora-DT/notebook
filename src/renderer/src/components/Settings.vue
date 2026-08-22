@@ -885,7 +885,7 @@ const contentWidthPct = computed(() => {
 .ls-dot {
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-xs, 4px);
   background: var(--accent);
   flex-shrink: 0;
   opacity: 0.7;

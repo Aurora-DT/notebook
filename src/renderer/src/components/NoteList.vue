@@ -41,8 +41,8 @@ const ctxMenu = ref<{ visible: boolean; x: number; y: number; noteId: string | n
 })
 
 const ctxItems = computed<MenuItem[]>(() => [
-  { label: '重命名', icon: '✏', onClick: () => onRename() },
-  { label: '删除笔记', icon: '🗑', danger: true, onClick: () => onDelete() }
+  { label: '重命名', icon: 'pencil', onClick: () => onRename() },
+  { label: '删除笔记', icon: 'trash', danger: true, onClick: () => onDelete() }
 ])
 
 function openCtx(e: MouseEvent, noteId: string): void {

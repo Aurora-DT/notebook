@@ -109,15 +109,15 @@ const ctxItems = computed<MenuItem[]>(() => {
   const { type, id } = ctxMenu.value
   if (type === 'nb') {
     return [
-      { label: '新建笔记本', icon: '📓', onClick: () => createNotebookFlow() },
-      { label: '重命名', icon: '✏', onClick: () => onRenameNotebook(id) },
-      { label: '删除笔记本', icon: '🗑', danger: true, onClick: () => onDeleteNotebook(id) }
+      { label: '新建笔记本', icon: 'notebook', onClick: () => createNotebookFlow() },
+      { label: '重命名', icon: 'pencil', onClick: () => onRenameNotebook(id) },
+      { label: '删除笔记本', icon: 'trash', danger: true, onClick: () => onDeleteNotebook(id) }
     ]
   }
   if (type === 'note') {
     return [
-      { label: '重命名', icon: '✏', onClick: () => onRenameNote(id) },
-      { label: '删除笔记', icon: '🗑', danger: true, onClick: () => onDeleteNote(id) }
+      { label: '重命名', icon: 'pencil', onClick: () => onRenameNote(id) },
+      { label: '删除笔记', icon: 'trash', danger: true, onClick: () => onDeleteNote(id) }
     ]
   }
   return []

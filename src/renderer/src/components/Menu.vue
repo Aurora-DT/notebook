@@ -6,10 +6,13 @@
  */
 import { ref } from 'vue'
 import { useClickOutside } from '../composables/useClickOutside'
+import AppIcon from './AppIcon.vue'
+import type { IconName } from '../assets/icons'
 
 export interface MenuItem {
   label: string
-  icon?: string
+  /** chrome 层动作图标：统一走 AppIcon（SVG），与工具栏/下拉图标语言一致 */
+  icon?: IconName
   danger?: boolean
   divider?: boolean
   /** 选中态 */
@@ -73,7 +76,13 @@ function onPick(item: MenuItem): void {
           }"
           @click="onPick(item)"
         >
-          <span class="menu-icon">{{ item.icon }}</span>
+          <span class="menu-icon">
+            <AppIcon
+              v-if="item.icon"
+              :name="item.icon"
+              :size="14"
+            />
+          </span>
           <span class="menu-label">{{ item.label }}</span>
           <span
             v-if="item.checked"
@@ -104,6 +113,9 @@ function onPick(item: MenuItem): void {
   box-shadow: var(--shadow-menu);
   z-index: var(--z-menu);
   user-select: none;
+  /* 长菜单（颜色/字号等）防超出窗口被裁切：限高后内部滚动 */
+  max-height: min(480px, calc(100vh - 24px));
+  overflow-y: auto;
 }
 .menu-item {
   display: flex;

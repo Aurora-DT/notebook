@@ -165,13 +165,13 @@
   height: 0;
   pointer-events: none;
 }
-/* 搜索高亮 */
+/* 搜索高亮：随 accent 配色派生，避免硬编码黄色在蓝/紫配色下与整体色系冲突 */
 .editor-host .ProseMirror .search-match {
-  background: rgba(255, 213, 79, 0.35);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
   border-radius: 2px;
 }
 .editor-host .ProseMirror .search-current {
-  background: rgba(255, 152, 0, 0.65);
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
   border-radius: 2px;
 }
 .editor-host .empty-state {
@@ -263,7 +263,7 @@
   height: 10px;
   background: var(--accent);
   border: 1px solid #fff;
-  border-radius: 50%;
+  border-radius: var(--radius-xs, 4px);
   z-index: 6;
 }
 .editor-host .ProseMirror .resize-tl { top: -5px; left: -5px; cursor: nwse-resize; }
@@ -315,7 +315,7 @@
 .crop-sel {
   position: absolute;
   border: 1.5px dashed var(--accent);
-  background: rgba(240, 164, 60, 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   cursor: move;
   box-sizing: border-box;
 }
@@ -325,7 +325,7 @@
   height: 10px;
   background: var(--accent);
   border: 1px solid #fff;
-  border-radius: 50%;
+  border-radius: var(--radius-xs, 4px);
   z-index: 2;
 }
 .crop-handle-tl { top: -5px; left: -5px; cursor: nwse-resize; }

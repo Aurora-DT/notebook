@@ -220,13 +220,16 @@
 
 /* 圆角风格 cornerStyle：
    - rounded（默认，:root 已定义）：柔和圆角，对应重设计概念稿
-   - sharp：方正尖角，控件/卡片/菜单一律直角 */
+   - sharp：方正尖角，控件/卡片/菜单一律直角；阴影换用更平更轻的扁平层级，
+     贴合 Office 扁平气质（尖角 + 大软阴影会互相打架） */
 [data-corner='sharp'] {
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
   --radius-xs: 0px;
   --radius-deco: 0px;
+  --shadow-menu: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-dialog: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 /* ===== 元素 reset ===== */
@@ -279,6 +282,16 @@ button.active {
   color: var(--accent);
 }
 button.danger:hover { color: var(--danger); }
+
+/* 键盘可达性：鼠标不会触发 focus-visible，仅键盘 Tab 导航时显示焦点环 */
+button:focus-visible,
+select:focus-visible,
+[role='button']:focus-visible,
+[role='menuitem']:focus-visible,
+[role='option']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
 input, textarea {
   font-family: inherit;

@@ -77,6 +77,9 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-menu, 0 8px 24px rgba(0, 0, 0, 0.4));
   z-index: var(--z-menu, 30);
   user-select: none;
+  /* 菜单项多（颜色/字号等）时防超出窗口被裁切：限高后内部滚动 */
+  max-height: min(480px, calc(100vh - 24px));
+  overflow-y: auto;
 }
 /* 底部触发（如侧边栏排序）：菜单向上弹出，避免超出窗口下缘被裁剪 */
 .dropdown-menu.up {

@@ -14,18 +14,14 @@ export type IconName =
   | 'maximize'
   | 'restore'
   | 'close'
-  | 'chevron-down'
   | 'chevron-right'
   | 'chevron-left'
   | 'image'
   | 'popout'
   | 'palette'
-  | 'save'
-  | 'list'
   | 'sort'
   | 'trash'
   | 'pencil'
-  | 'check'
   | 'more'
 
 export interface IconDef {
@@ -47,7 +43,7 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   plus: {
     style: 'stroke',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     paths: ['M12 5v14', 'M5 12h14']
   },
   search: {
@@ -57,7 +53,7 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   settings: {
     style: 'stroke',
-    strokeWidth: 1.5,
+    strokeWidth: 1.7,
     paths: [
       'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
       'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'
@@ -71,7 +67,7 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   minimize: {
     style: 'stroke',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     paths: ['M5 12h14']
   },
   maximize: {
@@ -86,27 +82,22 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   close: {
     style: 'stroke',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     paths: ['M6 6l12 12', 'M18 6 6 18']
-  },
-  'chevron-down': {
-    style: 'stroke',
-    strokeWidth: 1.8,
-    paths: ['m6 9 6 6 6-6']
   },
   'chevron-right': {
     style: 'stroke',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     paths: ['m9 6 6 6-6 6']
   },
   'chevron-left': {
     style: 'stroke',
-    strokeWidth: 1.8,
+    strokeWidth: 1.7,
     paths: ['m15 6-6 6 6 6']
   },
   image: {
     style: 'stroke',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     paths: [
       'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z',
       'M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
@@ -115,7 +106,7 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   popout: {
     style: 'stroke',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     paths: [
       'M14 4h6v6',
       'M20 4l-9 9',
@@ -124,24 +115,10 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   palette: {
     style: 'stroke',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     paths: [
       'M12 3a9 9 0 0 0 0 18c1.66 0 3-1.34 3-3 0-.55-.22-1.05-.58-1.41C14.06 15.21 13.5 15 13.5 15c-1.1 0-2 .9-2 2a2 2 0 0 0 2 2c.64 0 1.68-.28 2.4-.85.6-.47 1.27-1.15 1.96-1.9C19.93 15.4 21 13.42 21 11 21 6.58 17.42 3 12 3zM7 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM19 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'
     ]
-  },
-  save: {
-    style: 'stroke',
-    strokeWidth: 1.6,
-    paths: [
-      'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z',
-      'M17 21v-8H7v8',
-      'M7 3v5h8'
-    ]
-  },
-  list: {
-    style: 'stroke',
-    strokeWidth: 1.8,
-    paths: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01']
   },
   sort: {
     style: 'stroke',
@@ -154,7 +131,7 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   trash: {
     style: 'stroke',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     paths: [
       'M3 6h18',
       'M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2',
@@ -165,19 +142,14 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
   },
   pencil: {
     style: 'stroke',
-    strokeWidth: 1.6,
+    strokeWidth: 1.7,
     paths: [
       'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z'
     ]
   },
-  check: {
-    style: 'stroke',
-    strokeWidth: 1.8,
-    paths: ['M20 6 9 17l-5-5']
-  },
   more: {
     style: 'stroke',
-    strokeWidth: 2,
+    strokeWidth: 1.7,
     paths: ['M12 6h.01', 'M12 12h.01', 'M12 18h.01']
   }
 }
@@ -232,11 +204,6 @@ export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
     strokeWidth: 1,
     paths: ['M4 4l16 16', 'M20 4 4 20']
   },
-  'chevron-down': {
-    style: 'stroke',
-    strokeWidth: 1,
-    paths: ['m5 9 7 7 7-7']
-  },
   'chevron-right': {
     style: 'stroke',
     strokeWidth: 1,
@@ -272,16 +239,6 @@ export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
       'M12 3a9 9 0 0 0 0 18c1.66 0 3-1.34 3-3 0-.55-.22-1.05-.58-1.41C14.06 15.21 13.5 15 13.5 15c-1.1 0-2 .9-2 2a2 2 0 0 0 2 2c.64 0 1.68-.28 2.4-.85.6-.47 1.27-1.15 1.96-1.9C19.93 15.4 21 13.42 21 11 21 6.58 17.42 3 12 3zM7 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM19 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'
     ]
   },
-  save: {
-    style: 'stroke',
-    strokeWidth: 1,
-    paths: ['M4 4h11l5 5v11H4z', 'M15 20v-7H9v7', 'M9 4v5h6']
-  },
-  list: {
-    style: 'stroke',
-    strokeWidth: 1,
-    paths: ['M9 5h11', 'M9 12h11', 'M9 19h11', 'M4 5h3', 'M4 12h3', 'M4 19h3']
-  },
   sort: {
     style: 'stroke',
     strokeWidth: 1,
@@ -302,11 +259,6 @@ export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
     style: 'stroke',
     strokeWidth: 1,
     paths: ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z']
-  },
-  check: {
-    style: 'stroke',
-    strokeWidth: 1,
-    paths: ['M20 6 9 17l-5-5']
   },
   more: {
     style: 'stroke',

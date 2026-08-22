@@ -47,7 +47,7 @@ function onKey(e: KeyboardEvent): void {
         </button>
         <button
           class="confirm-btn"
-          :class="{ danger: ui.confirmState.danger }"
+          :class="ui.confirmState.danger ? 'danger' : 'primary'"
           @click="onConfirm"
           @keydown="onKey"
         >
@@ -104,10 +104,18 @@ function onKey(e: KeyboardEvent): void {
   font-size: var(--fs-small);
 }
 .confirm-btn:hover { background: var(--bg-hover); }
-.confirm-btn.danger {
-  background: #e53935;
+/* 主按钮：accent 实心，与 PromptDialog 的 .primary 一致，明确「确定」为主要操作 */
+.confirm-btn.primary {
+  background: var(--accent);
   color: #fff;
-  border-color: #e53935;
+  border-color: var(--accent);
 }
-.confirm-btn.danger:hover { background: #c62828; }
+.confirm-btn.primary:hover { background: var(--accent-hover); }
+/* 危险操作（删除等）：随 --danger token 各配色自动适配 */
+.confirm-btn.danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.confirm-btn.danger:hover { filter: brightness(0.92); }
 </style>
