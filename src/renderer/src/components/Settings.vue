@@ -8,11 +8,23 @@
 import { ref, computed } from 'vue'
 import { useUiStore } from '../stores/ui'
 import FontPicker from './FontPicker.vue'
+import Dropdown from './Dropdown.vue'
 import { configSchema, GROUP_LABELS } from '@shared/config/schema'
 import type { ConfigField } from '@shared/config/types'
 import type { AppConfig } from '@shared/types'
 
 const ui = useUiStore()
+
+/** 字体预设键 → CSS font-family 栈（与 Editor.vue 保持一致，供下拉预览用） */
+const FONT_STACKS: Record<string, string> = {
+  mono: "'Cascadia Code','Consolas','JetBrains Mono','Microsoft YaHei',monospace",
+  system: "'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif",
+  sans: "'Segoe UI','Microsoft YaHei','PingFang SC',Arial,sans-serif",
+  serif: "Georgia,'Times New Roman','Songti SC','SimSun',serif"
+}
+function fontStackCss(key: unknown): string {
+  return FONT_STACKS[String(key ?? 'mono')] ?? FONT_STACKS.mono
+}
 
 const searchQuery = ref('')
 /** 分组的折叠状态（默认展开） */
@@ -359,7 +371,52 @@ const sidebarPreviewPct = computed(() => {
                       v-else-if="field.type === 'enum'"
                       class="settings-select-wrap"
                     >
+                      <!-- fontFamily：带字体预览的自定义下拉 -->
+                      <Dropdown
+                        v-if="key === 'fontFamily'"
+                        class="font-family-dropdown"
+                      >
+                        <template #trigger="{ toggle, open }">
+                          <button
+                            type="button"
+                            class="font-preview-trigger"
+                            :class="{ open }"
+                            @click="toggle"
+                          >
+                            <span
+                              class="font-preview-name"
+                              :style="{ fontFamily: fontStackCss(getValue(key)) }"
+                            >
+                              {{ field.optionLabels?.[String(getValue(key))] ?? String(getValue(key)) }}
+                            </span>
+                            <span
+                              class="font-preview-sample"
+                              :style="{ fontFamily: fontStackCss(getValue(key)) }"
+                            >
+                              中文 Abc123
+                            </span>
+                            <span class="font-preview-caret">▾</span>
+                          </button>
+                        </template>
+                        <template #default>
+                          <div class="font-preview-menu">
+                            <button
+                              v-for="opt in field.options ?? []"
+                              :key="opt"
+                              type="button"
+                              class="font-preview-item"
+                              :class="{ active: getValue(key) === opt }"
+                              :style="{ fontFamily: fontStackCss(opt) }"
+                              @click="setValue(key, opt)"
+                            >
+                              <span class="fpi-name">{{ field.optionLabels?.[opt] ?? opt }}</span>
+                              <span class="fpi-sample">中文 Abc123</span>
+                            </button>
+                          </div>
+                        </template>
+                      </Dropdown>
                       <select
+                        v-else
                         class="settings-select"
                         :value="getValue(key)"
                         @change="setValue(key, ($event.target as HTMLSelectElement).value)"
@@ -657,6 +714,64 @@ const sidebarPreviewPct = computed(() => {
 }
 .settings-select:focus {
   border-color: var(--accent);
+}
+
+/* fontFamily：带预览的自定义下拉 */
+.font-family-dropdown {
+  flex-shrink: 0;
+}
+.font-preview-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+}
+.font-preview-trigger:hover,
+.font-preview-trigger.open {
+  border-color: var(--accent);
+}
+.font-preview-name {
+  font-size: var(--fs-base);
+}
+.font-preview-sample {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+.font-preview-caret {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.font-preview-menu {
+  min-width: 200px;
+}
+.font-preview-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.font-preview-item:hover { background: var(--accent-muted); }
+.font-preview-item.active { background: var(--accent-muted); }
+.fpi-name {
+  font-size: var(--fs-base);
+}
+.fpi-sample {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
 }
 
 .settings-empty {
