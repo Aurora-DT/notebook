@@ -47,6 +47,10 @@ export const useUiStore = defineStore('ui', () => {
   const showQuickNote = ref(true)
   /** 通过速记入口新建的笔记是否默认置顶 */
   const quickNotePinned = ref(true)
+  /** 侧栏布局：tree 单击·树形展开 / views 双击·双视图打开 */
+  const sidebarLayout = ref<'tree' | 'views'>('views')
+  /** 双视图模式下的当前层级：notebooks 笔记本列表 / notes 笔记列表（会话态，不持久化） */
+  const sidebarSection = ref<'notebooks' | 'notes'>('notebooks')
   /** 设置面板抽屉 */
   const settingsOpen = ref(false)
   /** 快速切换器（Ctrl+K / Ctrl+E） */
@@ -173,6 +177,9 @@ export const useUiStore = defineStore('ui', () => {
     autoSaveDelay.value = cfg.autoSaveDelay
     showQuickNote.value = cfg.showQuickNote
     quickNotePinned.value = cfg.quickNotePinned
+    sidebarLayout.value = cfg.sidebarLayout ?? 'views'
+    // 切换布局时回到双视图的笔记本层
+    if (cfg.sidebarLayout === 'views') sidebarSection.value = 'notebooks'
     applyTheme()
   }
 
@@ -215,7 +222,21 @@ export const useUiStore = defineStore('ui', () => {
     if ('autoSaveDelay' in patch) autoSaveDelay.value = patch.autoSaveDelay!
     if ('showQuickNote' in patch) showQuickNote.value = patch.showQuickNote!
     if ('quickNotePinned' in patch) quickNotePinned.value = patch.quickNotePinned!
+    if ('sidebarLayout' in patch) {
+      sidebarLayout.value = patch.sidebarLayout ?? 'views'
+      // 切到双视图时回到笔记本层，切到树形时无层级概念
+      if (sidebarLayout.value === 'views') sidebarSection.value = 'notebooks'
+    }
     await setConfigValue(patch)
+  }
+
+  /** 双视图：进入笔记层（显示当前笔记本的笔记列表） */
+  function showNotesView(): void {
+    sidebarSection.value = 'notes'
+  }
+  /** 双视图：返回笔记本层（显示所有笔记本） */
+  function showNotebooksView(): void {
+    sidebarSection.value = 'notebooks'
   }
 
   /**
@@ -301,6 +322,10 @@ export const useUiStore = defineStore('ui', () => {
     autoSaveDelay,
     showQuickNote,
     quickNotePinned,
+    sidebarLayout,
+    sidebarSection,
+    showNotesView,
+    showNotebooksView,
     settingsOpen,
     quickSwitcherOpen,
     promptState,

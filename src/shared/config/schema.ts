@@ -193,6 +193,14 @@ export const configSchema = {
       mainOnly: true,
       label: '排序方向',
       optionLabels: { asc: '升序', desc: '降序' }
+    },
+    sidebarLayout: {
+      type: 'enum',
+      options: ['tree', 'views'] as const,
+      default: 'views',
+      label: '侧栏布局',
+      optionLabels: { tree: '单击 · 树形展开', views: '双击 · 双视图打开' },
+      description: '单击·树形展开：单击笔记本即展开其笔记；双击·双视图：双击笔记本进入其笔记列表、可返回'
     }
   }
 } satisfies ConfigSchema

@@ -13,3 +13,5 @@ electron.vite.config.*.mjs
 .env.local
 .electron-cache
 coverage
+# 临时：排查旧版(Aurora)交互时遗留的 worktree 残留目录
+.tmp-aurora/

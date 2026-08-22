@@ -1,18 +1,27 @@
 <script setup lang="ts">
 /**
- * 侧边栏外壳（树形）：搜索过滤 + 树形列表 + 底部排序（新建已统一到右上角「＋」）
- * - 宽度拖拽调整（108–360px）与收缩态保留
+ * 侧边栏外壳：按用户配置在「树形」与「双视图」两种布局间切换
+ * - 树形：搜索过滤 + 树形列表（NoteTree）
+ * - 双视图：笔记本层（NotebookList）→ 笔记层（NoteList），可返回
+ * - 底部排序、宽度拖拽调整（108–360px）与收缩态两种布局共用
  */
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useUiStore } from '../stores/ui'
 import { NoteSortField } from '@shared/types'
 import NoteTree from './NoteTree.vue'
+import NotebookList from './NotebookList.vue'
+import NoteList from './NoteList.vue'
 import Dropdown from './Dropdown.vue'
 import AppIcon from './AppIcon.vue'
 
 const ui = useUiStore()
 
 const searchQuery = ref('')
+
+/** 树形：笔记本内嵌展开；双视图：笔记本/笔记分层层切换 */
+const isTreeLayout = computed(() => ui.sidebarLayout === 'tree')
+/** 双视图下是否处于笔记层（可返回笔记本层） */
+const inNotesView = computed(() => ui.sidebarLayout === 'views' && ui.sidebarSection === 'notes')
 
 const sidebarClass = computed(() => ({
   expanded: !ui.sidebarCollapsed,
@@ -77,23 +86,39 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
     :class="sidebarClass"
     :style="sidebarStyle"
   >
-    <!-- 顶部：搜索框（收缩态隐藏） -->
+    <!-- 顶部：双视图笔记层展示「返回笔记本」；树形/双视图笔记本层展示搜索与收缩 -->
     <div class="sidebar-header">
-      <div
-        v-if="!ui.sidebarCollapsed"
-        class="search"
-      >
-        <AppIcon
-          name="search"
-          :size="13"
-        />
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="搜索全部笔记…"
-          spellcheck="false"
-        />
-      </div>
+      <template v-if="inNotesView">
+        <button
+          v-if="!ui.sidebarCollapsed"
+          class="tb-btn back"
+          title="返回笔记本列表"
+          @click="ui.showNotebooksView()"
+        >
+          <AppIcon
+            name="chevron-left"
+            :size="13"
+          />
+          <span class="back-label">笔记本</span>
+        </button>
+      </template>
+      <template v-else>
+        <div
+          v-if="!ui.sidebarCollapsed && isTreeLayout"
+          class="search"
+        >
+          <AppIcon
+            name="search"
+            :size="13"
+          />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="搜索全部笔记…"
+            spellcheck="false"
+          />
+        </div>
+      </template>
       <button
         class="tb-btn collapse"
         :title="ui.sidebarCollapsed ? '展开侧边栏' : '收缩侧边栏'"
@@ -106,8 +131,14 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
       </button>
     </div>
 
-    <!-- 树形列表 -->
-    <NoteTree :search-query="searchQuery" />
+    <!-- 内容区：树形 或 双视图（笔记本/笔记层） -->
+    <template v-if="isTreeLayout">
+      <NoteTree :search-query="searchQuery" />
+    </template>
+    <template v-else>
+      <NotebookList v-if="ui.sidebarSection === 'notebooks'" />
+      <NoteList v-else />
+    </template>
 
     <!-- 底部工具行：排序（新建已统一到右上角「＋」下拉） -->
     <div class="sidebar-footer">
@@ -247,6 +278,19 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
 }
 .collapse {
   flex-shrink: 0;
+}
+/* 双视图·笔记层的「返回笔记本」按钮：占满剩余并左对齐 */
+.back {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.back-label {
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sidebar.collapsed .sidebar-header {
   justify-content: center;

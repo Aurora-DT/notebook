@@ -138,6 +138,11 @@ async function onNbClick(nbId: string): Promise<void> {
     toggleExpand(nbId)
     return
   }
+  await openNotebook(nbId)
+}
+
+/** 进入笔记本：切换当前笔记本并展开其笔记列表 */
+async function openNotebook(nbId: string): Promise<void> {
   await notes.selectNotebook(nbId)
   const s = new Set(expanded.value)
   s.add(nbId)
