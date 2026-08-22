@@ -180,6 +180,28 @@
   --sw-accent: #9d46ff;
 }
 
+/* 暗色主题下：外观面板「配色」预览卡跟随暗色，翻暗中性面，保留各配色调性 accent */
+[data-theme='dark'] .palette-swatch.palette-warm {
+  --sw-bg: #201c17;
+  --sw-elev: #2b2721;
+  --sw-line: #3e392f;
+  --sw-muted: #6f675c;
+}
+[data-theme='dark'] .palette-swatch.palette-classic {
+  --sw-bg: #1b1b1f;
+  --sw-elev: #26262b;
+  --sw-line: #38383f;
+  --sw-muted: #6b6b76;
+  --sw-accent: #4fc3f7;
+}
+[data-theme='dark'] .palette-swatch.palette-onenote {
+  --sw-bg: #17171c;
+  --sw-elev: #232329;
+  --sw-line: #34343c;
+  --sw-muted: #63636e;
+  --sw-accent: #9d46ff;
+}
+
 /* OneNote 风格（仅浅色）：标题栏整条实心紫（区别于其余纯白区域；深色模式保持常规深色头部）
    引用 .app-header 作用于主/笔记窗口 */
 [data-palette='onenote'][data-theme='light'] .app-header {

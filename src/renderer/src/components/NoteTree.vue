@@ -11,6 +11,7 @@ import { useNotesStore } from '../stores/notes'
 import { useUiStore } from '../stores/ui'
 import { formatTime } from '../utils'
 import Menu, { type MenuItem } from './Menu.vue'
+import AppIcon from './AppIcon.vue'
 import type { Note } from '@shared/types'
 
 const props = defineProps<{ searchQuery: string }>()
@@ -222,8 +223,18 @@ async function onDeleteNote(id: string | null): Promise<void> {
         @click="onNbClick(g.nb.id)"
         @contextmenu="openCtx($event, 'nb', g.nb.id)"
       >
-        <span class="chev">▾</span>
-        <span class="nb-ico">📓</span>
+        <span class="chev">
+          <AppIcon
+            name="chevron-down"
+            :size="10"
+          />
+        </span>
+        <span class="nb-ico">
+          <AppIcon
+            name="notebook"
+            :size="13"
+          />
+        </span>
         <span class="nb-name">{{ g.nb.name }}</span>
         <span class="nb-cnt">{{ g.items.length }}</span>
       </div>
@@ -298,7 +309,9 @@ async function onDeleteNote(id: string | null): Promise<void> {
 }
 .chev {
   width: 12px;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 10px;
   transition: transform 0.18s ease;
   flex-shrink: 0;

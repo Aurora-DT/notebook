@@ -10,6 +10,7 @@ import { useNotesStore } from '../stores/notes'
 import { useUiStore } from '../stores/ui'
 import { formatTime } from '../utils'
 import Menu, { type MenuItem } from './Menu.vue'
+import AppIcon from './AppIcon.vue'
 
 const notes = useNotesStore()
 const ui = useUiStore()
@@ -95,7 +96,12 @@ async function onOpen(id: string): Promise<void> {
       @dblclick="onOpen(nb.id)"
       @contextmenu="openCtx($event, nb.id)"
     >
-      <div class="nb-icon">📓</div>
+      <div class="nb-icon">
+        <AppIcon
+          name="notebook"
+          :size="16"
+        />
+      </div>
       <div class="nb-meta">
         <div class="nb-name">{{ nb.name }}</div>
         <div class="nb-time">{{ formatTime(nb.updatedAt) }}</div>
@@ -106,7 +112,12 @@ async function onOpen(id: string): Promise<void> {
       class="notebook-item"
       style="cursor: default"
     >
-      <div class="nb-icon">📓</div>
+      <div class="nb-icon">
+        <AppIcon
+          name="notebook"
+          :size="16"
+        />
+      </div>
       <div class="nb-meta">
         <div
           class="nb-name"
@@ -150,6 +161,9 @@ async function onOpen(id: string): Promise<void> {
 .nb-icon {
   font-size: 18px;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .nb-meta {
   flex: 1;

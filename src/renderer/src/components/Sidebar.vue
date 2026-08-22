@@ -173,7 +173,12 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
             <span
               v-if="ui.noteSortField === opt.field"
               class="sort-dir"
-            >{{ ui.noteSortOrder === 'desc' ? '↓' : '↑' }}</span>
+            >
+              <AppIcon
+                :name="ui.noteSortOrder === 'desc' ? 'arrow-down' : 'arrow-up'"
+                :size="12"
+              />
+            </span>
           </div>
           <div class="sort-divider" />
           <div class="sort-cat">方向</div>
@@ -183,7 +188,12 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
             @click="onDirSelect('asc'); close()"
           >
             升序
-            <span class="sort-dir">↑</span>
+            <span class="sort-dir">
+              <AppIcon
+                name="arrow-up"
+                :size="12"
+              />
+            </span>
           </div>
           <div
             class="ctx-item"
@@ -191,7 +201,12 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
             @click="onDirSelect('desc'); close()"
           >
             降序
-            <span class="sort-dir">↓</span>
+            <span class="sort-dir">
+              <AppIcon
+                name="arrow-down"
+                :size="12"
+              />
+            </span>
           </div>
         </template>
       </Dropdown>

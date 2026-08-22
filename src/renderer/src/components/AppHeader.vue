@@ -146,7 +146,12 @@ watch(
           :size="sharp ? 18 : 14"
         />
         <span class="crumb-nb">{{ crumbNotebook }}</span>
-        <span class="sep">›</span>
+        <span class="sep">
+          <AppIcon
+            name="chevron-right"
+            :size="10"
+          />
+        </span>
       </template>
       <span class="cur">{{ crumbNote }}</span>
     </div>
@@ -319,7 +324,15 @@ watch(
                   @pick="ui.setConfig({ cornerStyle: opt } as any)"
                 >
                   <span class="corner-swatch" :class="`corner-${opt}`">
-                    <span class="corner-box" />
+                    <span class="cmock" :class="`cmock-${opt}`">
+                      <span class="cmock-bar" />
+                      <span class="cmock-row">
+                        <span class="cmock-ico" />
+                        <span class="cmock-ico" />
+                      </span>
+                      <span class="cmock-line" />
+                      <span class="cmock-line short" />
+                    </span>
                   </span>
                 </SwatchCard>
               </div>
@@ -562,7 +575,7 @@ button {
   top: 2px;
   width: 16px;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--sw-accent);
 }
 .sw-row {
@@ -587,7 +600,7 @@ button {
 .sw-line {
   display: block;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--sw-muted);
   width: 75%;
 }
@@ -641,7 +654,7 @@ button {
   top: 2px;
   width: 16px;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--sw-accent);
 }
 .ps-row {
@@ -666,7 +679,7 @@ button {
 .ps-line {
   display: block;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--sw-muted);
   width: 75%;
 }
@@ -677,7 +690,9 @@ button {
   width: 60%;
   background: var(--sw-accent);
 }
-/* 圆角风格预览：圆角 vs 尖角小方块 */
+/* 圆角风格预览：迷你窗口模拟，从「边角/投影/控件」三处区分
+   圆角(Material)与尖角(Office)
+   注意：两块预览用固定值，不引用 --radius-*，避免随当前角风格被拉变形 */
 .corner-swatch {
   display: flex;
   align-items: center;
@@ -688,17 +703,63 @@ button {
   overflow: hidden;
   background: var(--bg-elevated);
 }
-.corner-box {
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--accent);
+.cmock {
+  display: flex;
+  flex-direction: column;
+  width: 42px;
+  height: 32px;
+  border: 1px solid var(--border);
   background: var(--bg);
+  overflow: hidden;
 }
-.corner-swatch.corner-rounded .corner-box {
-  border-radius: var(--radius-sm);
+.cmock-rounded {
+  border-radius: 5px;
+  box-shadow:
+    0 1px 3px color-mix(in srgb, var(--text) 16%, transparent),
+    0 3px 6px color-mix(in srgb, var(--text) 8%, transparent);
 }
-.corner-swatch.corner-sharp .corner-box {
+.cmock-sharp {
   border-radius: 0;
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--text) 26%, transparent);
+}
+.cmock-bar {
+  flex-shrink: 0;
+  height: 7px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.cmock-row {
+  display: flex;
+  gap: 3px;
+  padding: 4px 4px 0;
+}
+.cmock-ico {
+  width: 6px;
+  height: 6px;
+}
+.cmock-rounded .cmock-ico {
+  border-radius: 2px;
+  background: var(--accent);
+}
+.cmock-sharp .cmock-ico {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--accent);
+}
+.cmock-line {
+  height: 3px;
+  margin: 4px 4px 0;
+  background: var(--bg-hover);
+}
+.cmock-rounded .cmock-line {
+  border-radius: 1px;
+}
+.cmock-sharp .cmock-line {
+  border-radius: 0;
+}
+.cmock-line.short {
+  width: 58%;
 }
 /* 窗口控制 */
 .win-ctl {

@@ -123,7 +123,12 @@ onBeforeUnmount(onBeforeLeave)
             @click="onClickItem(i)"
             @mouseenter="activeIndex = i"
           >
-            <span class="qs-ico">📄</span>
+            <span class="qs-ico">
+              <AppIcon
+                name="file"
+                :size="16"
+              />
+            </span>
             <div class="qs-main">
               <div class="qs-title">{{ item.note.title || '无标题' }}</div>
               <div class="qs-sub">
@@ -134,7 +139,12 @@ onBeforeUnmount(onBeforeLeave)
             <span
               v-if="item.note.pinned"
               class="qs-pin"
-            >📌</span>
+            >
+              <AppIcon
+                name="pin"
+                :size="12"
+              />
+            </span>
           </div>
           <div
             v-if="results.length === 0"

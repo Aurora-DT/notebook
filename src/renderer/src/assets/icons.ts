@@ -26,6 +26,11 @@ export type IconName =
   | 'check-square'
   | 'quote'
   | 'brush'
+  | 'chevron-down'
+  | 'check'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'file'
 
 export interface IconDef {
   /** stroke 图标：paths 为描边路径；fill 图标：paths 为实心路径 */
@@ -169,6 +174,31 @@ export const ICON_PATHS: Record<IconName, IconDef> = {
     style: 'stroke',
     strokeWidth: 1.7,
     paths: ['M14 3l7 7-10 10H4v-7z']
+  },
+  'chevron-down': {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['m6 9 6 6 6-6']
+  },
+  check: {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['m4 12.5 5.5 5.5L20 6']
+  },
+  'arrow-up': {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M12 19V5', 'm5 12 7-7 7 7']
+  },
+  'arrow-down': {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M12 5v14', 'm19 12-7 7-7-7']
+  },
+  file: {
+    style: 'stroke',
+    strokeWidth: 1.7,
+    paths: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6']
   }
 }
 
@@ -297,5 +327,30 @@ export const ICON_PATHS_SHARP: Partial<Record<IconName, IconDef>> = {
     style: 'stroke',
     strokeWidth: 1,
     paths: ['M14 3l7 7-10 10H4v-7z']
+  },
+  'chevron-down': {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['m5 9 7 7 7-7']
+  },
+  check: {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['m3 12.5 6 6L21 6']
+  },
+  'arrow-up': {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M12 20V4', 'm5 11 7-7 7 7']
+  },
+  'arrow-down': {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M12 4v16', 'm19 13-7 7-7-7']
+  },
+  file: {
+    style: 'stroke',
+    strokeWidth: 1,
+    paths: ['M6 2h8l6 6v14H6z', 'M14 2v6h6']
   }
 }

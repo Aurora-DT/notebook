@@ -88,7 +88,10 @@ function onPick(item: MenuItem): void {
             v-if="item.checked"
             class="menu-check"
           >
-            {{ item.arrowDir === 'desc' ? '↓' : item.arrowDir === 'asc' ? '↑' : '✓' }}
+            <AppIcon
+              :name="item.arrowDir === 'desc' ? 'arrow-down' : item.arrowDir === 'asc' ? 'arrow-up' : 'check'"
+              :size="12"
+            />
           </span>
         </button>
       </template>

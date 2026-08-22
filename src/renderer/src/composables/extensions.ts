@@ -472,8 +472,8 @@ export const ImageBlock = Node.create({
       toolbar.className = 'image-toolbar'
       toolbar.contentEditable = 'false'
 
-      const cropBtn = makeToolBtn('✂', '裁剪')
-      const deleteBtn = makeToolBtn('✕', '删除图片', true)
+      const cropBtn = makeToolBtn('crop', '裁剪')
+      const deleteBtn = makeToolBtn('close', '删除图片', true)
       toolbar.append(cropBtn, deleteBtn)
       wrapper.append(toolbar)
 
@@ -628,12 +628,40 @@ export const ImageBlock = Node.create({
   }
 })
 
-function makeToolBtn(text: string, title: string, danger = false): HTMLButtonElement {
+function makeToolBtn(icon: 'crop' | 'close', title: string, danger = false): HTMLButtonElement {
   const b = document.createElement('button')
   b.type = 'button'
-  b.textContent = text
   b.title = title
   b.className = danger ? 'img-tool danger' : 'img-tool'
+
+  // 注入 inline SVG 图标，与 chrome 层线描图标语言一致
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('width', '14')
+  svg.setAttribute('height', '14')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.7')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  const ds =
+    icon === 'close'
+      ? ['M6 6l12 12', 'M18 6 6 18']
+      : [
+          'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+          'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+          'M20 4 8.12 15.88',
+          'M8.12 8.12 12 12',
+          'M14.47 14.48 20 20'
+        ]
+  for (const d of ds) {
+    const p = document.createElementNS(NS, 'path')
+    p.setAttribute('d', d)
+    svg.appendChild(p)
+  }
+  b.appendChild(svg)
   return b
 }
 

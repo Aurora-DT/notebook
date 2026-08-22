@@ -10,6 +10,7 @@ import { useUiStore } from '../stores/ui'
 import FontPicker from './FontPicker.vue'
 import Dropdown from './Dropdown.vue'
 import SwatchCard from './SwatchCard.vue'
+import AppIcon from './AppIcon.vue'
 import { configSchema, GROUP_LABELS } from '@shared/config/schema'
 import type { ConfigField } from '@shared/config/types'
 import type { AppConfig } from '@shared/types'
@@ -179,7 +180,10 @@ const contentWidthPct = computed(() => {
                 title="关闭 (Esc)"
                 @click="ui.closeSettings"
               >
-                ✕
+                <AppIcon
+                  name="close"
+                  :size="13"
+                />
               </button>
             </div>
 
@@ -205,7 +209,10 @@ const contentWidthPct = computed(() => {
                     class="settings-group-chevron"
                     :class="{ collapsed: collapsedGroups[group.key] }"
                   >
-                    ▾
+                    <AppIcon
+                      name="chevron-down"
+                      :size="9"
+                    />
                   </span>
                   {{ group.label }}
                 </button>
@@ -423,7 +430,12 @@ const contentWidthPct = computed(() => {
                             >
                               中文 Abc123
                             </span>
-                            <span class="font-preview-caret">▾</span>
+                            <span class="font-preview-caret">
+                              <AppIcon
+                                name="chevron-down"
+                                :size="10"
+                              />
+                            </span>
                           </button>
                         </template>
                         <template #default>
@@ -577,8 +589,10 @@ const contentWidthPct = computed(() => {
   color: var(--text);
 }
 .settings-group-chevron {
-  display: inline-block;
-  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
   line-height: 1;
   transition: transform 0.15s ease;
 }
@@ -833,7 +847,7 @@ const contentWidthPct = computed(() => {
   top: 2px;
   width: 16px;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--accent);
 }
 .ls-body {
@@ -864,7 +878,7 @@ const contentWidthPct = computed(() => {
 .ls-cline {
   display: block;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--text-muted);
   opacity: 0.55;
   width: 75%;
@@ -895,7 +909,7 @@ const contentWidthPct = computed(() => {
   height: 3px;
   flex: 1;
   min-width: 0;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: var(--text-muted);
   opacity: 0.6;
 }
