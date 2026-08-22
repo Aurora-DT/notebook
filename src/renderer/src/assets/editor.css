@@ -37,14 +37,7 @@
   outline: none;
 }
 
-/* 最小模式（便签模式）：标题行与正文边距收紧，充分利用便签空间 */
-.app-layout.minimal .editor-title-row {
-  padding: 4px 8px 0;
-}
-.app-layout.minimal .editor-title,
-.app-layout.minimal .editor-title-input {
-  font-size: 15px;
-}
+/* 最小模式（便签模式）：正文边距收紧，充分利用便签空间 */
 .app-layout.minimal .editor-host .ProseMirror {
   padding: var(--space-2) 10px;
 }

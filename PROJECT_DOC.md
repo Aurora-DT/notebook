@@ -244,6 +244,24 @@ vibecoding/
 - 关键操作（删除、覆盖）需二次确认
 - 状态可见：保存状态、置顶状态、网络状态（如启用同步）
 
+### 4.3 视觉风格与控件规范
+
+应用提供两套可切换的外观风格，由配置项 `cornerStyle` 控制（`rounded` / `sharp`），并作用于 chrome 层（图标、控件、卡片）。**注意：「Office」指的是扁平化旧 Office（Office 2013–2019 的 Monoline 风格），而非 Fluent（Windows 11 那套大圆角 + 柔光 + Mica）。** 二者最直观的分界线即 `cornerStyle` 本身：Office = 尖角，Material = 圆角。
+
+| 维度 | Material（rounded） | Office 扁平化（sharp） |
+| --- | --- | --- |
+| 整体质感 | 圆角、平、可带柔和细节 | 锐利直角、纯平、无阴影无磨砂 |
+| 图标 | 常规线描、圆线端 | Monoline 细线尖角（1px 描边、square 线端/miter 连接），渲染尺寸强制 24px（工具栏）/ 12px（其余）整数倍档，由 AppIcon.vue 按 DPR 自适应保证整像素锐利 |
+| 开关 Toggle | 圆形胶囊轨道 + 圆形 thumb | 方形轨道（`border-radius:2px`）+ 方形小滑块；OFF 中性灰描边、ON 强调色实心（滑块变白） |
+| 滑条 Slider | 浏览器默认 `accent-color` 渲染 | 自绘 4px 细轨道（选中段强调色、未选段灰）+ 方形 thumb；`--pct` CSS 变量驱动填充进度 |
+| 可视化选项卡片（外观面板、设置抽屉的预览卡） | 8px / 5px 圆角边框 | 直角（`border-radius:0`） |
+
+约定：
+- **分层**：chrome 层（工具栏图标、窗口控制、面包屑、控件）走图标体系（`AppIcon.vue` + `icons.ts`，含 Material 与 Office Monoline 两套路径），统一 `currentColor` 可着色；内容层（正文、笔记本名中的 emoji）不进入该体系。
+- **风格切换**：控件与可视化卡片通过各自的根容器条件挂 `sharp` 类（如 `.settings-drawer.sharp`、`.appearance-panel.sharp`），样式全部留在组件 scoped CSS，通过后代选择器覆盖实现尖角化，互不影响 Material。
+- **渲染质量**：Office 图标按 devicePixelRatio 折算渲染尺寸并对 1px 描边做半发像素偏移补偿，确保直线落在物理整像素、边缘锐利不虚空。
+- **编辑区**：仅显示正文内容，标题展示与重命名收敛到左侧侧边栏。
+
 ## 五、开发计划（分阶段）
 
 ### 阶段 1：MVP（最小可用）
@@ -301,8 +319,9 @@ npm run format       # 代码格式化
 | 3 | 账号体系 | 无 | 纯本地工具，不涉及登录 |
 | 4 | 编辑器 | 集成 TipTap / ProseMirror | 富文本编辑，支持图片/任务列表/格式刷/查找替换 |
 | 5 | 多窗口 | 支持 | 主窗口 + 独立笔记浮动窗口（见 F13） |
+| 6 | 外观风格 | rounded(Material 圆角) / sharp(Office 扁平化) 双风格 | `cornerStyle` 配置；「Office」= 扁平化旧 Office（Monoline 尖角），非 Fluent；chrome 层（图标/控件/卡片）自适应尖角，内容层仍用 emoji |
 
 ---
 
-> 文档版本：v0.7（按源码校准：新增统一菜单抽取与样式组织——`components/Menu.vue` + `composables/useClickOutside.ts` 统一右键/下拉菜单，`styles.css` 收敛为基础 token 与 reset，组件专属样式归位 scoped，编辑器/图片/裁剪样式独立为 `editor.css`，新增 `--space-*`/`--radius-*`/`--shadow-*`/`--z-*` 设计 token）
-> 更新日期：2026-08-21
+> 文档版本：v0.8（按源码校准：Editor 仅显示正文、标题收敛到侧栏；新增 4.3 视觉风格与控件规范——明确「Office」为扁平化旧 Office 而非 Fluent，界定 Material/Office 在图标、开关、滑条、可视化卡片上的差异，chrome 层经 `sharp` 类切换尖角）
+> 更新日期：2026-08-22

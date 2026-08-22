@@ -22,13 +22,25 @@ const sharp = computed(() => ui.cornerStyle === 'sharp')
 const def = computed(() =>
   sharp.value ? ICON_PATHS_SHARP[props.name] ?? ICON_PATHS[props.name] : ICON_PATHS[props.name]
 )
+/** 渲染尺寸：sharp 下按 DPR 矫正，使 24 viewBox 映射为整物理像素（直线锐利），arc 交给抗锯齿平滑 */
+const renderSize = computed(() => {
+  if (!sharp.value) return props.size
+  const dpr = Math.max(1, window.devicePixelRatio || 1)
+  return (props.size > 16 ? 24 : 12) / dpr
+})
+/** 半设备像素偏移（viewBox 单位）：让 1px 描边中心落在物理整像素上，直线不虚空 */
+const sharpOffset = computed(() => {
+  if (!sharp.value || def.value.style !== 'stroke') return undefined
+  const tier = props.size > 16 ? 24 : 12
+  return 12 / tier
+})
 </script>
 
 <template>
   <svg
     class="app-icon"
-    :width="size"
-    :height="size"
+    :width="renderSize"
+    :height="renderSize"
     viewBox="0 0 24 24"
     fill="none"
     :stroke="def.style === 'stroke' ? 'currentColor' : 'none'"
@@ -37,14 +49,16 @@ const def = computed(() =>
     :stroke-linejoin="sharp ? 'miter' : 'round'"
     aria-hidden="true"
   >
-    <path
-      v-for="(d, i) in def.paths"
-      :key="i"
-      :d="d"
-      :fill="def.style === 'fill' ? 'currentColor' : 'none'"
-      :stroke="def.style === 'stroke' ? 'currentColor' : 'none'"
-      :stroke-width="def.style === 'stroke' ? def.strokeWidth : 0"
-    />
+    <g :transform="sharpOffset != null ? `translate(${sharpOffset} ${sharpOffset})` : undefined">
+      <path
+        v-for="(d, i) in def.paths"
+        :key="i"
+        :d="d"
+        :fill="def.style === 'fill' ? 'currentColor' : 'none'"
+        :stroke="def.style === 'stroke' ? 'currentColor' : 'none'"
+        :stroke-width="def.style === 'stroke' ? def.strokeWidth : 0"
+      />
+    </g>
   </svg>
 </template>
 

@@ -121,12 +121,36 @@ function sliderDisplay(field: ConfigField, value: unknown): string {
   return String(v)
 }
 
+/** 滑块进度百分比（0~100）：供 sharp/Office 自绘轨道选中段填充 */
+function sliderPct(field: ConfigField, value: unknown): number {
+  const pos = sliderPos(field, value)
+  if (field.steps?.length) {
+    const len = field.steps.length
+    return len <= 1 ? 0 : Math.round((pos / (len - 1)) * 100)
+  }
+  const min = field.min ?? 0
+  const max = field.max ?? 100
+  const span = max - min
+  if (span <= 0) return 0
+  return Math.round((((Number(value) ?? min) - min) / span) * 100)
+}
+
 /** 侧边栏宽度 → 预览条侧边栏占比（18%~50%，随宽度线性变化） */
 const sidebarPreviewPct = computed(() => {
   const min = configSchema.sidebar.sidebarWidth.min ?? 108
   const max = configSchema.sidebar.sidebarWidth.max ?? 360
   const v = Math.max(min, Math.min(max, ui.sidebarWidth))
   return Math.round(((v - min) / (max - min)) * 32 + 18)
+})
+
+/** 编辑区最大宽度 → 内容列占比：0=全宽 100%，640→40% 线性到 1400→90% */
+const contentWidthPct = computed(() => {
+  const v = ui.contentMaxWidth
+  if (!v) return 100
+  const min = 640
+  const max = 1400
+  const clamped = Math.max(min, Math.min(max, v))
+  return Math.round(((clamped - min) / (max - min)) * 50 + 40)
 })
 </script>
 
@@ -145,6 +169,7 @@ const sidebarPreviewPct = computed(() => {
           <div
             v-if="ui.settingsOpen"
             class="settings-drawer"
+            :class="{ sharp: ui.cornerStyle === 'sharp' }"
           >
             <div class="settings-header">
               <h2>设置</h2>
@@ -191,7 +216,7 @@ const sidebarPreviewPct = computed(() => {
                     v-for="[key, field] in group.entries"
                     :key="key"
                     class="settings-field"
-                    :class="{ 'settings-field-block': key === 'theme' || key === 'palette' || key === 'cornerStyle' || field.slider === true }"
+                    :class="{ 'settings-field-block': key === 'theme' || key === 'palette' || key === 'cornerStyle' || key === 'sidebarLayout' || field.slider === true }"
                   >
                     <div class="settings-field-label">
                       <span class="settings-field-name">{{ field.label ?? key }}</span>
@@ -316,7 +341,10 @@ const sidebarPreviewPct = computed(() => {
                     <button
                       v-else-if="field.type === 'boolean'"
                       class="settings-toggle"
-                      :class="{ active: getValue(key) === true }"
+                      :class="{
+                        active: getValue(key) === true,
+                        sharp: ui.cornerStyle === 'sharp'
+                      }"
                       :aria-pressed="getValue(key) === true"
                       @click="setValue(key, !getValue(key))"
                     >
@@ -332,6 +360,8 @@ const sidebarPreviewPct = computed(() => {
                     >
                       <input
                         class="settings-range"
+                        :class="{ sharp: ui.cornerStyle === 'sharp' }"
+                        :style="{ '--pct': sliderPct(field, getValue(key)) + '%' }"
                         type="range"
                         :min="field.steps?.length ? 0 : field.min"
                         :max="field.steps?.length ? field.steps.length - 1 : field.max"
@@ -353,6 +383,35 @@ const sidebarPreviewPct = computed(() => {
                         </span>
                         <span class="slp-main">编辑区</span>
                       </div>
+                      <!-- fontSize：随滑块实时缩放的示例文本（沿用所选字体） -->
+                      <div
+                        v-else-if="key === 'fontSize'"
+                        class="font-size-preview"
+                      >
+                        <span
+                          class="fsp-sample"
+                          :style="{
+                            fontSize: (getValue(key) ?? 15) + 'px',
+                            fontFamily: fontStackCss(getValue('fontFamily'))
+                          }"
+                        >
+                          中文 Abc123
+                        </span>
+                      </div>
+                      <!-- contentMaxWidth：内容居中限宽预览条（随滑块实时变化） -->
+                      <div
+                        v-else-if="key === 'contentMaxWidth'"
+                        class="content-max-preview"
+                      >
+                        <span class="cmp-gutter" />
+                        <span
+                          class="cmp-main"
+                          :style="{ width: contentWidthPct + '%' }"
+                        >
+                          内容
+                        </span>
+                        <span class="cmp-gutter" />
+                      </div>
                     </div>
 
                     <!-- number：数值输入 -->
@@ -365,6 +424,85 @@ const sidebarPreviewPct = computed(() => {
                       :max="field.max"
                       @change="setValue(key, Number(($event.target as HTMLInputElement).value))"
                     >
+
+                    <!-- sidebarLayout：布局线框预览卡片（树形 vs 双视图） -->
+                    <div
+                      v-else-if="key === 'sidebarLayout'"
+                      class="theme-cards"
+                    >
+                      <button
+                        v-for="opt in field.options ?? []"
+                        :key="opt"
+                        class="theme-card"
+                        :class="{ active: getValue(key) === opt }"
+                        :aria-pressed="getValue(key) === opt"
+                        @click="setValue(key, opt)"
+                      >
+                        <span
+                          class="layout-swatch"
+                          :class="opt === 'tree' ? 'ls-tree' : 'ls-views'"
+                        >
+                          <span class="ls-bar" />
+                          <!-- tree：文件夹内嵌展开、笔记缩进呈现层级 -->
+                          <span
+                            v-if="opt === 'tree'"
+                            class="ls-body"
+                          >
+                            <span class="ls-side">
+                              <span class="ls-folder on">
+                                <span class="ls-caret" />
+                                <span class="ls-pline wide" />
+                              </span>
+                              <span class="ls-note-line indent">
+                                <span class="ls-dot" />
+                                <span class="ls-pline" />
+                              </span>
+                              <span class="ls-note-line indent">
+                                <span class="ls-dot" />
+                                <span class="ls-pline" />
+                              </span>
+                              <span class="ls-folder">
+                                <span class="ls-caret" />
+                                <span class="ls-pline wide" />
+                              </span>
+                            </span>
+                            <span class="ls-content">
+                              <span class="ls-cline" />
+                              <span class="ls-cline half" />
+                            </span>
+                          </span>
+                          <!-- views：返回箭头 + 平铺笔记层 -->
+                          <span
+                            v-else
+                            class="ls-body"
+                          >
+                            <span class="ls-side">
+                              <span class="ls-back">
+                                <span class="ls-barrow">←</span>
+                                <span class="ls-pline" />
+                              </span>
+                              <span class="ls-note-line">
+                                <span class="ls-dot" />
+                                <span class="ls-pline" />
+                              </span>
+                              <span class="ls-note-line">
+                                <span class="ls-dot" />
+                                <span class="ls-pline" />
+                              </span>
+                              <span class="ls-note-line">
+                                <span class="ls-dot" />
+                                <span class="ls-pline" />
+                              </span>
+                            </span>
+                            <span class="ls-content">
+                              <span class="ls-cline" />
+                              <span class="ls-cline half" />
+                            </span>
+                          </span>
+                        </span>
+                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
+                      </button>
+                    </div>
 
                     <!-- enum：下拉选择（fontFamily 额外提供「更多…」打开系统字体选择器） -->
                     <div
@@ -619,6 +757,33 @@ const sidebarPreviewPct = computed(() => {
 .active .toggle-thumb {
   transform: translateX(16px);
 }
+/* sharp（Office 扁平）：方形轨道 + 方形滑块，OFF 灰描边、ON 强调色实心 */
+.settings-toggle.sharp .toggle-track {
+  width: 38px;
+  height: 16px;
+  border-radius: 2px;
+  background: transparent;
+  border: 2px solid #8a8a8a;
+  box-sizing: border-box;
+  transition: background 0.2s, border-color 0.2s;
+}
+.settings-toggle.sharp.active .toggle-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.settings-toggle.sharp .toggle-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: #6b6b6b;
+  top: 1px;
+  left: 3px;
+  transition: transform 0.2s, background 0.2s;
+}
+.settings-toggle.sharp.active .toggle-thumb {
+  background: #fff;
+  transform: translateX(18px);
+}
 
 /* Slider */
 .settings-slider {
@@ -634,7 +799,37 @@ const sidebarPreviewPct = computed(() => {
   min-width: 0;
   margin: 0;
   padding: 0;
+  cursor: pointer;
+}
+.settings-range:not(.sharp) {
   accent-color: var(--accent);
+}
+/* sharp（Office 扁平）：自绘 4px 轨道线条 + 方形 thumb，选中段/未选段分色 */
+.settings-range.sharp {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  background: transparent;
+}
+.settings-range.sharp::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--pct, 0%),
+    var(--bg-active) var(--pct, 0%),
+    var(--bg-active) 100%
+  );
+}
+.settings-range.sharp::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 0;
   cursor: pointer;
 }
 .settings-slider-value {
@@ -675,6 +870,190 @@ const sidebarPreviewPct = computed(() => {
   justify-content: center;
   background: var(--bg);
   white-space: nowrap;
+}
+
+/* 字号预览：随滑块实时缩放、沿用所选字形 */
+.font-size-preview {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text);
+}
+.fsp-sample {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 编辑区最大宽度预览：内容居中的限宽列，两侧灰色留白 */
+.content-max-preview {
+  display: flex;
+  flex-basis: 100%;
+  align-items: stretch;
+  width: 100%;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.cmp-gutter {
+  flex: 1;
+  background: var(--bg-active);
+}
+.cmp-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+  transition: width 0.15s ease;
+}
+
+/* 侧栏布局线框预览（自适应当前主题变量） */
+.layout-swatch {
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.ls-bar {
+  flex-shrink: 0;
+  height: 9px;
+  background: var(--bg-active);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.ls-bar::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--accent);
+}
+.ls-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.ls-side {
+  flex-shrink: 0;
+  width: 48%;
+  min-width: 0;
+  background: var(--bg-active);
+  border-right: 1px solid var(--border);
+  padding: 5px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+.ls-content {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ls-cline {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--text-muted);
+  opacity: 0.3;
+  width: 75%;
+}
+.ls-cline.half {
+  width: 45%;
+}
+/* 笔记/文件夹节点行 */
+.ls-note-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 5px;
+}
+.ls-note-line.indent {
+  margin-left: 7px;
+}
+.ls-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.ls-pline {
+  display: block;
+  height: 3px;
+  flex: 1;
+  min-width: 0;
+  border-radius: 1.5px;
+  background: var(--text-muted);
+  opacity: 0.35;
+}
+.ls-pline.wide {
+  flex: none;
+  width: 80%;
+}
+/* 文件夹行（笔记本）：accent 底色弱化 + 三角箭头 */
+.ls-folder {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 6px;
+}
+.ls-folder .ls-pline {
+  background: var(--accent);
+  opacity: 0.45;
+}
+.ls-caret {
+  width: 0;
+  height: 0;
+  flex-shrink: 0;
+  border-left: 3.5px solid var(--text-muted);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  opacity: 0.7;
+  transition: transform 0.1s ease;
+}
+.ls-folder.on .ls-caret {
+  transform: rotate(90deg);
+  border-left-color: var(--accent);
+  opacity: 1;
+}
+/* 双视图：返回箭头面包屑 */
+.ls-back {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 6px;
+}
+.ls-barrow {
+  font-size: 8px;
+  line-height: 1;
+  color: var(--accent);
+}
+.ls-back .ls-pline {
+  background: var(--accent);
+  opacity: 0.4;
 }
 
 /* Number input */
@@ -1031,6 +1410,18 @@ const sidebarPreviewPct = computed(() => {
   border-radius: 8px;
 }
 .corner-swatch.corner-sharp .corner-box {
+  border-radius: 0;
+}
+
+/* sharp（Office 扁平）：可视化选项卡片由圆角改尖角 */
+.settings-drawer.sharp .theme-card,
+.settings-drawer.sharp .theme-swatch,
+.settings-drawer.sharp .palette-swatch,
+.settings-drawer.sharp .corner-swatch,
+.settings-drawer.sharp .layout-swatch,
+.settings-drawer.sharp .sidebar-layout-preview,
+.settings-drawer.sharp .font-size-preview,
+.settings-drawer.sharp .content-max-preview {
   border-radius: 0;
 }
 

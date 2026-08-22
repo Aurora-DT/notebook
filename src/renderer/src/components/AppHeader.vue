@@ -142,7 +142,7 @@ watch(
       <template v-if="!isNoteWindow && crumbNotebook">
         <AppIcon
           name="notebook"
-          :size="sharp ? 16 : 14"
+          :size="sharp ? 18 : 14"
         />
         <span class="crumb-nb">{{ crumbNotebook }}</span>
         <span class="sep">›</span>
@@ -229,7 +229,10 @@ watch(
           </button>
         </template>
         <template #default>
-          <div class="appearance-panel">
+          <div
+            class="appearance-panel"
+            :class="{ sharp }"
+          >
             <!-- 主题：预览卡片 -->
             <div class="appear-sec">
               <span class="appear-label">主题</span>
@@ -734,6 +737,13 @@ button {
   border-radius: 8px;
 }
 .corner-swatch.corner-sharp .corner-box {
+  border-radius: 0;
+}
+/* sharp（Office 扁平）：外观卡片由圆角改尖角 */
+.appearance-panel.sharp .theme-card,
+.appearance-panel.sharp .theme-swatch,
+.appearance-panel.sharp .palette-swatch,
+.appearance-panel.sharp .corner-swatch {
   border-radius: 0;
 }
 /* 窗口控制 */
