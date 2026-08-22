@@ -21,6 +21,8 @@
   --text-muted: #a29a8f;
   --accent: #f0a43c;
   --accent-hover: #f0b45e;
+  /* accent 的淡色底（hover/选中高亮背景），随 accent 各配色自动适配 */
+  --accent-muted: color-mix(in srgb, var(--accent) 15%, transparent);
   --danger: #e58a76;
   --success: #9bc58a;
   --warning: #e2c08d;
@@ -54,6 +56,8 @@
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
+  --radius-xs: 4px;   /* 精密小控件：输入框 / 关闭 / 细按钮 */
+  --radius-deco: 5px; /* 装饰性小卡片：预览 swatch / 字体项 */
   --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.5);
   --z-menu: 30;
@@ -221,6 +225,8 @@
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
+  --radius-xs: 0px;
+  --radius-deco: 0px;
 }
 
 /* ===== 元素 reset ===== */

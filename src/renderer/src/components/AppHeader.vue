@@ -14,6 +14,7 @@ import { useEditor } from '../composables/useEditor'
 import { ipc } from '../services/ipc'
 import AppIcon from './AppIcon.vue'
 import Dropdown from './Dropdown.vue'
+import SwatchCard from './SwatchCard.vue'
 
 const notes = useNotesStore()
 const ui = useUiStore()
@@ -231,19 +232,17 @@ watch(
         <template #default>
           <div
             class="appearance-panel"
-            :class="{ sharp }"
           >
             <!-- 主题：预览卡片 -->
             <div class="appear-sec">
               <span class="appear-label">主题</span>
               <div class="appear-cards">
-                <button
+                <SwatchCard
                   v-for="opt in themeOptions"
                   :key="opt"
-                  class="theme-card"
-                  :class="{ active: ui.theme === opt }"
-                  :aria-pressed="ui.theme === opt"
-                  @click="ui.setConfig({ theme: opt } as any)"
+                  :active="ui.theme === opt"
+                  :label="themeLabels[opt]"
+                  @pick="ui.setConfig({ theme: opt } as any)"
                 >
                   <span class="theme-swatch" :class="`theme-${opt}`">
                     <!-- 跟随系统：左右分栏展示浅色/深色 -->
@@ -280,21 +279,19 @@ watch(
                       </span>
                     </template>
                   </span>
-                  <span class="theme-card-label">{{ themeLabels[opt] }}</span>
-                </button>
+                </SwatchCard>
               </div>
             </div>
             <!-- 配色方案：预着色板卡片 -->
             <div class="appear-sec">
               <span class="appear-label">配色</span>
               <div class="appear-cards">
-                <button
+                <SwatchCard
                   v-for="opt in paletteOptions"
                   :key="opt"
-                  class="theme-card"
-                  :class="{ active: ui.palette === opt }"
-                  :aria-pressed="ui.palette === opt"
-                  @click="ui.setConfig({ palette: opt } as any)"
+                  :active="ui.palette === opt"
+                  :label="paletteLabels[opt]"
+                  @pick="ui.setConfig({ palette: opt } as any)"
                 >
                   <span class="palette-swatch" :class="`palette-${opt}`">
                     <span class="ps-bar" />
@@ -307,27 +304,24 @@ watch(
                       </span>
                     </span>
                   </span>
-                  <span class="theme-card-label">{{ paletteLabels[opt] }}</span>
-                </button>
+                </SwatchCard>
               </div>
             </div>
             <!-- 图标风格：形状预览卡片 -->
             <div class="appear-sec">
               <span class="appear-label">风格</span>
               <div class="appear-cards">
-                <button
+                <SwatchCard
                   v-for="opt in cornerOptions"
                   :key="opt"
-                  class="theme-card"
-                  :class="{ active: ui.cornerStyle === opt }"
-                  :aria-pressed="ui.cornerStyle === opt"
-                  @click="ui.setConfig({ cornerStyle: opt } as any)"
+                  :active="ui.cornerStyle === opt"
+                  :label="cornerLabels[opt]"
+                  @pick="ui.setConfig({ cornerStyle: opt } as any)"
                 >
                   <span class="corner-swatch" :class="`corner-${opt}`">
                     <span class="corner-box" />
                   </span>
-                  <span class="theme-card-label">{{ cornerLabels[opt] }}</span>
-                </button>
+                </SwatchCard>
               </div>
             </div>
           </div>
@@ -501,46 +495,13 @@ button {
   gap: 8px;
   width: 100%;
 }
-.theme-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  background: transparent;
-}
-.theme-card:hover {
-  border-color: var(--text-muted);
-}
-.theme-card.active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.theme-card.active .theme-swatch,
-.theme-card.active .palette-swatch {
-  border-color: transparent;
-}
-.theme-card-label {
-  font-size: var(--fs-caption, 11px);
-  color: var(--text-muted);
-  text-align: center;
-  white-space: nowrap;
-}
-.theme-card.active .theme-card-label {
-  color: var(--accent);
-}
 /* 预览小窗口（色板来自各主题 CSS 变量，与真实 UI 一致） */
 .theme-swatch {
   display: flex;
   flex-direction: column;
   height: 54px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   background: var(--sw-bg);
 }
@@ -640,7 +601,7 @@ button {
   flex-direction: column;
   height: 54px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   background: var(--sw-bg);
 }
@@ -723,7 +684,7 @@ button {
   justify-content: center;
   height: 54px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   background: var(--bg-elevated);
 }
@@ -734,16 +695,9 @@ button {
   background: var(--bg);
 }
 .corner-swatch.corner-rounded .corner-box {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .corner-swatch.corner-sharp .corner-box {
-  border-radius: 0;
-}
-/* sharp（Office 扁平）：外观卡片由圆角改尖角 */
-.appearance-panel.sharp .theme-card,
-.appearance-panel.sharp .theme-swatch,
-.appearance-panel.sharp .palette-swatch,
-.appearance-panel.sharp .corner-swatch {
   border-radius: 0;
 }
 /* 窗口控制 */

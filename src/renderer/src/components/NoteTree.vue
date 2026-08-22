@@ -319,7 +319,6 @@ async function onDeleteNote(id: string | null): Promise<void> {
 .nb-cnt {
   font-size: var(--fs-caption);
   color: var(--text-muted);
-  opacity: 0.7;
   flex-shrink: 0;
 }
 /* 笔记行 */

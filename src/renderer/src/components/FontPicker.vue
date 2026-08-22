@@ -192,12 +192,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--accent, #4f8cf7);
   background: var(--bg-elevated, #2a2a2a);
   border: 1px solid var(--border, #3a3a3a);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   white-space: nowrap;
 }
 .more-fonts-btn:hover {
-  background: var(--accent-muted, rgba(79, 140, 247, 0.15));
+  background: var(--accent-muted);
 }
 
 .fp-overlay {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   flex-direction: column;
   background: var(--bg-elevated, #2a2a2a);
   border: 1px solid var(--border, #3d3d3d);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
@@ -248,7 +248,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--accent, #4f8cf7);
   background: transparent;
   border: 1px solid var(--border, #3d3d3d);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   cursor: pointer;
 }
 .fp-close {
@@ -266,7 +266,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--text, #eee);
   background: var(--bg, #202020);
   border: 1px solid var(--border, #3d3d3d);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .fp-search:focus { outline: none; border-color: var(--accent, #4f8cf7); }
 .fp-body {
@@ -288,14 +288,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   padding: 8px 10px;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text, #eee);
   text-align: left;
   cursor: pointer;
   gap: 12px;
 }
-.fp-item:hover { background: var(--accent-muted, rgba(79, 140, 247, 0.12)); }
-.fp-item.active { background: var(--accent-muted, rgba(79, 140, 247, 0.22)); }
+.fp-item:hover { background: var(--accent-muted); }
+.fp-item.active { background: var(--accent-muted); }
 .fp-item-name {
   flex: 1;
   font-size: var(--fs-medium, 14px);

@@ -9,6 +9,7 @@ import { ref, computed } from 'vue'
 import { useUiStore } from '../stores/ui'
 import FontPicker from './FontPicker.vue'
 import Dropdown from './Dropdown.vue'
+import SwatchCard from './SwatchCard.vue'
 import { configSchema, GROUP_LABELS } from '@shared/config/schema'
 import type { ConfigField } from '@shared/config/types'
 import type { AppConfig } from '@shared/types'
@@ -216,7 +217,7 @@ const contentWidthPct = computed(() => {
                     v-for="[key, field] in group.entries"
                     :key="key"
                     class="settings-field"
-                    :class="{ 'settings-field-block': key === 'theme' || key === 'palette' || key === 'cornerStyle' || key === 'sidebarLayout' || field.slider === true }"
+                    :class="{ 'settings-field-block': key === 'sidebarLayout' || field.slider === true }"
                   >
                     <div class="settings-field-label">
                       <span class="settings-field-name">{{ field.label ?? key }}</span>
@@ -228,118 +229,9 @@ const contentWidthPct = computed(() => {
                       </span>
                     </div>
 
-                    <!-- theme：主题预览卡片（替代下拉选择） -->
-                    <div
-                      v-if="key === 'theme'"
-                      class="theme-cards"
-                    >
-                      <button
-                        v-for="opt in field.options ?? []"
-                        :key="opt"
-                        class="theme-card"
-                        :class="{ active: getValue(key) === opt }"
-                        :aria-pressed="getValue(key) === opt"
-                        @click="setValue(key, opt)"
-                      >
-                        <span
-                          class="theme-swatch"
-                          :class="`theme-${opt}`"
-                        >
-                          <!-- 跟随系统：左右分栏展示浅色/深色 -->
-                          <template v-if="opt === 'system'">
-                            <span class="sw-half sw-light">
-                              <span class="sw-bar" />
-                              <span class="sw-row">
-                                <span class="sw-side" />
-                                <span class="sw-content">
-                                  <span class="sw-line" />
-                                  <span class="sw-line half" />
-                                </span>
-                              </span>
-                            </span>
-                            <span class="sw-half sw-dark">
-                              <span class="sw-bar" />
-                              <span class="sw-row">
-                                <span class="sw-side" />
-                                <span class="sw-content">
-                                  <span class="sw-line" />
-                                  <span class="sw-line half" />
-                                </span>
-                              </span>
-                            </span>
-                          </template>
-                          <template v-else>
-                            <span class="sw-bar" />
-                            <span class="sw-row">
-                              <span class="sw-side" />
-                              <span class="sw-content">
-                                <span class="sw-line" />
-                                <span class="sw-line half" />
-                              </span>
-                            </span>
-                          </template>
-                        </span>
-                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
-                      </button>
-                    </div>
-
-                    <!-- palette：配色方案卡片（暖琥珀/经典蓝，固定色板不随当前配色变化） -->
-                    <div
-                      v-else-if="key === 'palette'"
-                      class="theme-cards"
-                    >
-                      <button
-                        v-for="opt in field.options ?? []"
-                        :key="opt"
-                        class="theme-card"
-                        :class="{ active: getValue(key) === opt }"
-                        :aria-pressed="getValue(key) === opt"
-                        @click="setValue(key, opt)"
-                      >
-                        <span
-                          class="palette-swatch"
-                          :class="`palette-${opt}`"
-                        >
-                          <span class="ps-bar" />
-                          <span class="ps-row">
-                            <span class="ps-side" />
-                            <span class="ps-content">
-                              <span class="ps-line" />
-                              <span class="ps-line half" />
-                              <span class="ps-line ps-accent-line" />
-                            </span>
-                          </span>
-                        </span>
-                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
-                      </button>
-                    </div>
-
-                    <!-- cornerStyle：圆角风格卡片（圆角/尖角，实时预览形状） -->
-                    <div
-                      v-else-if="key === 'cornerStyle'"
-                      class="theme-cards"
-                    >
-                      <button
-                        v-for="opt in field.options ?? []"
-                        :key="opt"
-                        class="theme-card"
-                        :class="{ active: getValue(key) === opt }"
-                        :aria-pressed="getValue(key) === opt"
-                        @click="setValue(key, opt)"
-                      >
-                        <span
-                          class="corner-swatch"
-                          :class="`corner-${opt}`"
-                        >
-                          <span class="corner-box" />
-                        </span>
-                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
-                      </button>
-                    </div>
-
                     <!-- boolean：开关 -->
                     <button
-                      v-else-if="field.type === 'boolean'"
+                      v-if="field.type === 'boolean'"
                       class="settings-toggle"
                       :class="{
                         active: getValue(key) === true,
@@ -430,13 +322,12 @@ const contentWidthPct = computed(() => {
                       v-else-if="key === 'sidebarLayout'"
                       class="theme-cards"
                     >
-                      <button
+                      <SwatchCard
                         v-for="opt in field.options ?? []"
                         :key="opt"
-                        class="theme-card"
-                        :class="{ active: getValue(key) === opt }"
-                        :aria-pressed="getValue(key) === opt"
-                        @click="setValue(key, opt)"
+                        :active="getValue(key) === opt"
+                        :label="field.optionLabels?.[opt] ?? opt"
+                        @pick="setValue(key, opt)"
                       >
                         <span
                           class="layout-swatch"
@@ -500,8 +391,7 @@ const contentWidthPct = computed(() => {
                             </span>
                           </span>
                         </span>
-                        <span class="theme-card-label">{{ field.optionLabels?.[opt] ?? opt }}</span>
-                      </button>
+                      </SwatchCard>
                     </div>
 
                     <!-- enum：下拉选择（fontFamily 额外提供「更多…」打开系统字体选择器） -->
@@ -627,7 +517,7 @@ const contentWidthPct = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-size: var(--fs-medium);
   cursor: pointer;
   background: transparent;
@@ -647,7 +537,7 @@ const contentWidthPct = computed(() => {
   width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--bg);
   color: var(--text);
   font-size: var(--fs-base);
@@ -763,7 +653,7 @@ const contentWidthPct = computed(() => {
   height: 16px;
   border-radius: 2px;
   background: transparent;
-  border: 2px solid #8a8a8a;
+  border: 2px solid var(--text-muted);
   box-sizing: border-box;
   transition: background 0.2s, border-color 0.2s;
 }
@@ -775,7 +665,7 @@ const contentWidthPct = computed(() => {
   width: 10px;
   height: 10px;
   border-radius: 0;
-  background: #6b6b6b;
+  background: var(--text-muted);
   top: 1px;
   left: 3px;
   transition: transform 0.2s, background 0.2s;
@@ -848,7 +738,7 @@ const contentWidthPct = computed(() => {
   width: 100%;
   height: 30px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   font-size: 10px;
   color: var(--text-muted);
@@ -881,7 +771,7 @@ const contentWidthPct = computed(() => {
   min-height: 36px;
   padding: 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   background: var(--bg);
   color: var(--text);
 }
@@ -898,7 +788,7 @@ const contentWidthPct = computed(() => {
   width: 100%;
   height: 30px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   font-size: 10px;
   color: var(--text-muted);
@@ -925,7 +815,7 @@ const contentWidthPct = computed(() => {
   flex-direction: column;
   height: 54px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   overflow: hidden;
   background: var(--bg);
 }
@@ -976,7 +866,7 @@ const contentWidthPct = computed(() => {
   height: 3px;
   border-radius: 1.5px;
   background: var(--text-muted);
-  opacity: 0.3;
+  opacity: 0.55;
   width: 75%;
 }
 .ls-cline.half {
@@ -1007,7 +897,7 @@ const contentWidthPct = computed(() => {
   min-width: 0;
   border-radius: 1.5px;
   background: var(--text-muted);
-  opacity: 0.35;
+  opacity: 0.6;
 }
 .ls-pline.wide {
   flex: none;
@@ -1022,7 +912,7 @@ const contentWidthPct = computed(() => {
 }
 .ls-folder .ls-pline {
   background: var(--accent);
-  opacity: 0.45;
+  opacity: 0.65;
 }
 .ls-caret {
   width: 0;
@@ -1053,7 +943,7 @@ const contentWidthPct = computed(() => {
 }
 .ls-back .ls-pline {
   background: var(--accent);
-  opacity: 0.4;
+  opacity: 0.6;
 }
 
 /* Number input */
@@ -1063,7 +953,7 @@ const contentWidthPct = computed(() => {
   flex-shrink: 0;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--bg);
   color: var(--text);
   font-size: var(--fs-base);
@@ -1083,7 +973,7 @@ const contentWidthPct = computed(() => {
   flex-shrink: 0;
   padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--bg);
   color: var(--text);
   font-size: var(--fs-base);
@@ -1106,7 +996,7 @@ const contentWidthPct = computed(() => {
   white-space: nowrap;
   padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--bg-elevated);
   color: var(--text);
   cursor: pointer;
@@ -1138,7 +1028,7 @@ const contentWidthPct = computed(() => {
   padding: 6px 8px;
   background: transparent;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-deco);
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -1171,258 +1061,6 @@ const contentWidthPct = computed(() => {
   display: flex;
   gap: 8px;
   width: 100%;
-}
-.theme-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.theme-card:hover {
-  border-color: var(--text-muted);
-}
-.theme-card.active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.theme-card.active .theme-swatch {
-  border-color: transparent;
-}
-.theme-card-label {
-  font-size: var(--fs-caption);
-  color: var(--text-muted);
-  text-align: center;
-  white-space: nowrap;
-}
-.theme-card.active .theme-card-label {
-  color: var(--accent);
-}
-
-/* 预览小窗口（色板来自各主题的 CSS 变量，与真实 UI 一致） */
-.theme-swatch {
-  display: flex;
-  flex-direction: column;
-  height: 54px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--sw-bg);
-}
-.theme-swatch.theme-light {
-  --sw-bg: #fbfaf7;
-  --sw-elev: #f3f1ec;
-  --sw-line: #e3e0d8;
-  --sw-muted: #c8c0b4;
-  --sw-accent: #b45309;
-}
-.theme-swatch.theme-dark {
-  --sw-bg: #1b1917;
-  --sw-elev: #211e1b;
-  --sw-line: #332f29;
-  --sw-muted: #5a544c;
-  --sw-accent: #f0a43c;
-}
-/* 跟随系统：左右分栏各展示一种主题 */
-.theme-swatch.theme-system {
-  flex-direction: row;
-  background: none;
-}
-.sw-half {
-  display: flex;
-  flex-direction: column;
-  width: 50%;
-  min-width: 0;
-  overflow: hidden;
-}
-.sw-half.sw-light {
-  --sw-bg: #fbfaf7;
-  --sw-elev: #f3f1ec;
-  --sw-line: #e3e0d8;
-  --sw-muted: #c8c0b4;
-  --sw-accent: #b45309;
-  background: var(--sw-bg);
-}
-.sw-half.sw-dark {
-  --sw-bg: #1b1917;
-  --sw-elev: #211e1b;
-  --sw-line: #332f29;
-  --sw-muted: #5a544c;
-  --sw-accent: #f0a43c;
-  background: var(--sw-bg);
-  border-left: 1px solid rgba(128, 128, 128, 0.45);
-}
-.sw-bar {
-  display: block;
-  flex-shrink: 0;
-  height: 9px;
-  background: var(--sw-elev);
-  border-bottom: 1px solid var(--sw-line);
-  position: relative;
-}
-.sw-bar::after {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 2px;
-  width: 16px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--sw-accent);
-}
-.sw-row {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.sw-side {
-  flex-shrink: 0;
-  width: 15px;
-  background: var(--sw-elev);
-  border-right: 1px solid var(--sw-line);
-}
-.sw-content {
-  flex: 1;
-  min-width: 0;
-  padding: 5px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.sw-line {
-  display: block;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--sw-muted);
-  width: 75%;
-}
-.sw-line.half {
-  width: 45%;
-  background: var(--sw-accent);
-}
-
-/* 配色方案预览（固定色板，不随当前配色变化） */
-.palette-swatch {
-  display: flex;
-  flex-direction: column;
-  height: 54px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--sw-bg);
-}
-.palette-swatch.palette-warm {
-  --sw-bg: #fbfaf7;
-  --sw-elev: #f3f1ec;
-  --sw-line: #e3e0d8;
-  --sw-muted: #c8c0b4;
-  --sw-accent: #b45309;
-}
-.palette-swatch.palette-classic {
-  --sw-bg: #ffffff;
-  --sw-elev: #f3f3f3;
-  --sw-line: #e0e0e0;
-  --sw-muted: #b8b8b8;
-  --sw-accent: #0288d1;
-}
-.palette-swatch.palette-onenote {
-  --sw-bg: #ffffff;
-  --sw-elev: #f8f8f8;
-  --sw-line: #e6e6e6;
-  --sw-muted: #c3c3ce;
-  --sw-accent: #7719aa;
-}
-.ps-bar {
-  display: block;
-  flex-shrink: 0;
-  height: 9px;
-  background: var(--sw-elev);
-  border-bottom: 1px solid var(--sw-line);
-  position: relative;
-}
-.ps-bar::after {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 2px;
-  width: 16px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--sw-accent);
-}
-.ps-row {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.ps-side {
-  flex-shrink: 0;
-  width: 15px;
-  background: var(--sw-elev);
-  border-right: 1px solid var(--sw-line);
-}
-.ps-content {
-  flex: 1;
-  min-width: 0;
-  padding: 5px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.ps-line {
-  display: block;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--sw-muted);
-  width: 75%;
-}
-.ps-line.half {
-  width: 45%;
-}
-.ps-line.ps-accent-line {
-  width: 60%;
-  background: var(--sw-accent);
-}
-
-/* 圆角风格预览：圆角 vs 尖角小方块 */
-.corner-swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 54px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--bg-elevated);
-}
-.corner-box {
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--accent);
-  background: var(--bg);
-}
-.corner-swatch.corner-rounded .corner-box {
-  border-radius: 8px;
-}
-.corner-swatch.corner-sharp .corner-box {
-  border-radius: 0;
-}
-
-/* sharp（Office 扁平）：可视化选项卡片由圆角改尖角 */
-.settings-drawer.sharp .theme-card,
-.settings-drawer.sharp .theme-swatch,
-.settings-drawer.sharp .palette-swatch,
-.settings-drawer.sharp .corner-swatch,
-.settings-drawer.sharp .layout-swatch,
-.settings-drawer.sharp .sidebar-layout-preview,
-.settings-drawer.sharp .font-size-preview,
-.settings-drawer.sharp .content-max-preview {
-  border-radius: 0;
 }
 
 /* Transition */

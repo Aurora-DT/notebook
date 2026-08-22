@@ -91,7 +91,7 @@
   height: 16px;
   margin-top: 3px;
   border: 1.5px solid var(--text-muted);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
@@ -149,7 +149,7 @@
 .editor-host .ProseMirror code {
   font-family: 'Cascadia Code', 'Consolas', monospace;
   background: rgba(127, 127, 127, 0.18);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   padding: 1px 4px;
   font-size: 0.9em;
 }
@@ -245,7 +245,7 @@
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 .editor-host .ProseMirror .image-toolbar .img-tool:hover {

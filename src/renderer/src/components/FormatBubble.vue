@@ -317,7 +317,7 @@ function spacingLineHeight(v: string | null): string {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border);
   flex-shrink: 0;
 }
