@@ -53,9 +53,7 @@ export const ipc = {
     toggleSidebar: () => invoke<boolean>('win_toggle_sidebar'),
     openNoteWindow: (noteId: string) => invoke<boolean>('win_open_note', { noteId }),
     closeNoteWindow: (noteId: string) => invoke<boolean>('win_close_note', { noteId }),
-    onFocusSearch: (cb: () => void) => onEvent('win:focus-search', () => cb()),
-    onConfirmClose: (cb: () => void) => onEvent('win:confirm-close', () => cb()),
-    proceedClose: () => invoke<boolean>('win_proceed_close')
+    onFocusSearch: (cb: () => void) => onEvent('win:focus-search', () => cb())
   },
   app: {
     flush: () => invoke<boolean>('app_flush')

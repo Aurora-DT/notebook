@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, computed, ref } from 'vue'
+import { onMounted, onBeforeUnmount, computed, ref, watch } from 'vue'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useUiStore } from './stores/ui'
 import { useNotesStore } from './stores/notes'
 import { useEditor } from './composables/useEditor'
@@ -38,28 +39,30 @@ function updateMinimalMode(): void {
     (window.innerWidth < MINIMAL_WIDTH || window.innerHeight < MINIMAL_HEIGHT)
 }
 
-let unsubConfirmClose: (() => void) | null = null
 let unsubFocusSearch: (() => void) | null = null
 let unsubConfig: (() => void) | null = null
 
-/** 关闭前确认：若有未保存内容，弹窗询问是否保存后退出 */
-async function handleConfirmClose(): Promise<void> {
-  if (notes.saveStatus === 'unsaved') {
-    const ok = await ui.confirm(
-      '未保存提示',
-      '当前笔记有未保存的修改，是否保存后退出？',
-      false
-    )
-    if (!ok) return // 用户取消，不关闭窗口
-    // 立即保存当前编辑器内容
-    const id = notes.currentId
-    const ed = editorCtl.getEditor()
-    if (id && ed) {
-      await notes.saveContent(id, ed.getHTML())
-    }
-    await notes.forceSave()
+/**
+ * 关闭前确认（Tauri 渲染层全权处理，原 CONFIRM_CLOSE/PROCEED_CLOSE 主进程往返已删）。
+ * 有未保存内容时拦截关闭 → 弹窗询问 → 保存后 destroy 强制关闭；无未保存则放行默认关闭。
+ */
+async function handleCloseRequested(event: { preventDefault: () => void }): Promise<void> {
+  if (notes.saveStatus !== 'unsaved') return // 无未保存修改，放行
+  event.preventDefault() // 拦截本次关闭
+  const ok = await ui.confirm(
+    '未保存提示',
+    '当前笔记有未保存的修改，是否保存后退出？',
+    false
+  )
+  if (!ok) return // 用户取消，保持窗口
+  // 立即保存当前编辑器内容
+  const id = notes.currentId
+  const ed = editorCtl.getEditor()
+  if (id && ed) {
+    await notes.saveContent(id, ed.getHTML())
   }
-  ipc.win.proceedClose()
+  await notes.forceSave()
+  await getCurrentWindow().destroy() // 已保存完毕，强制关闭窗口（不再触发关闭确认）
 }
 
 onMounted(async () => {
@@ -74,8 +77,16 @@ onMounted(async () => {
   window.addEventListener('resize', updateMinimalMode)
   // 监听主进程触发的「聚焦搜索框」
   unsubFocusSearch = ipc.win.onFocusSearch(() => ui.focusSearch())
-  // 监听主进程触发的「关闭前确认」
-  unsubConfirmClose = ipc.win.onConfirmClose(handleConfirmClose)
+  // 关闭前确认：close-requested 由渲染层直接拦截处理
+  await getCurrentWindow().onCloseRequested(handleCloseRequested)
+  // 独立笔记窗口：任务栏/标题同步笔记标题（多笔记窗口可区分）
+  watch(
+    () => (isNoteWindow.value ? notes.current?.title ?? null : null),
+    (title) => {
+      if (title) void getCurrentWindow().setTitle(title)
+    },
+    { immediate: true }
+  )
   // 监听主进程推送的配置变更（多窗口同步：主题/字号/自动保存等即时生效）
   unsubConfig = ipc.config.onBroadcast((cfg) => ui.syncConfig(cfg))
   install()
@@ -84,7 +95,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateMinimalMode)
   unsubFocusSearch?.()
-  unsubConfirmClose?.()
   unsubConfig?.()
 })
 </script>

@@ -3,12 +3,14 @@
 use crate::db::repository::NotesRepo;
 use crate::db::notebook::NotebookRepo;
 use crate::db::config::ConfigManager;
+use crate::window_state::WindowState;
 use std::sync::Arc;
 
 pub struct AppState {
     pub notes: Arc<NotesRepo>,
     pub notebooks: Arc<NotebookRepo>,
     pub config: Arc<ConfigManager>,
+    pub windows: Arc<WindowState>,
 }
 
 pub const EVT_NOTE: &str = "note:broadcast";

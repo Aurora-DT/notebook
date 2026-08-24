@@ -12,11 +12,17 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "桌面记事本",
         "width": 800,
         "height": 600,
+        "minWidth": 640,
+        "minHeight": 420,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "decorations": false,
+        "maximizable": true,
+        "center": true
       }
     ],
     "security": {

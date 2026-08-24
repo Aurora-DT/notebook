@@ -3,10 +3,14 @@
 
 use super::state::AppState;
 use serde_json::json;
-use tauri::{Emitter, State, Window};
+use tauri::{AppHandle, Emitter, State, Window};
 
 /// 最大化状态变更事件（主进程 → 渲染进程，boolean = 是否最大化）
 pub const EVT_WIN_MAXIMIZE: &str = "win:maximize-state";
+
+/// 独立笔记窗口缺省尺寸（首次打开时的回退值）
+const NOTE_WIN_DEFAULT_W: f64 = 420.0;
+const NOTE_WIN_DEFAULT_H: f64 = 360.0;
 
 #[tauri::command]
 pub fn win_toggle_top(window: Window) -> Result<bool, String> {
@@ -58,4 +62,34 @@ pub async fn win_toggle_sidebar(
     let _ = state.config.set_config(json!({ "sidebarCollapsed": next })).await;
     let _ = window.emit("win:toggle-sidebar", next);
     Ok(next)
+}
+
+/// 打开（或聚焦已存在的）独立笔记窗口。
+/// 置顶状态取笔记自身的 pinned（每窗口独立），尺寸用回退缺省值。
+#[tauri::command]
+pub async fn win_open_note(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    note_id: String,
+) -> Result<bool, String> {
+    let pinned = state
+        .notes
+        .get_note(&note_id)
+        .await
+        .and_then(|n| n.pinned)
+        .unwrap_or(false);
+    state
+        .windows
+        .open_note_window(&app, &note_id, pinned, NOTE_WIN_DEFAULT_W, NOTE_WIN_DEFAULT_H)
+        .map_err(|e| e.to_string())
+}
+
+/// 关闭某笔记的独立窗口（窗口经自绘标题栏或右键菜单关闭）。
+#[tauri::command]
+pub async fn win_close_note(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    note_id: String,
+) -> Result<bool, String> {
+    Ok(state.windows.close_note_window(&app, &note_id))
 }

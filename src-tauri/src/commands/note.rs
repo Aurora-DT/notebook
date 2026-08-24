@@ -52,7 +52,8 @@ pub async fn note_delete(
 ) -> Result<bool, String> {
     let ok = state.notes.delete_note(&id).await;
     if ok {
-        // 关闭对应独立窗口属窗口系统阶段（P3），此处仅广播。
+        // 若该笔记有独立窗口，一并关闭（窗口系统 P3）
+        let _ = state.windows.close_note_window(&app, &id);
         let _ = app.emit(EVT_NOTE, NoteChangePayload::delete(id));
     }
     Ok(ok)

@@ -135,10 +135,10 @@ watch(
 
 <template>
   <header class="app-header">
-    <!-- 左侧：面包屑（拖拽区） -->
+    <!-- 左侧：面包屑（拖拽区，双击最大化由 Tauri 拖拽区原生处理） -->
     <div
       class="crumb"
-      @dblclick="toggleMaximize"
+      data-tauri-drag-region="deep"
     >
       <template v-if="!isNoteWindow && crumbNotebook">
         <AppIcon

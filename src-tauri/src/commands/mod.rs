@@ -32,5 +32,7 @@ pub fn invoke_handler() -> impl Fn(
         win::win_toggle_maximize,
         win::win_close,
         win::win_toggle_sidebar,
+        win::win_open_note,
+        win::win_close_note,
     ]
 }

@@ -12,6 +12,16 @@ pub fn run() {
       init_state(app)?;
       Ok(())
     })
+    // 把窗口事件路由到窗口注册表：原生改动（双击标题栏、贴靠）导致的最大化/还原态翻转推送 `win:maximize-state`；
+    // 窗口销毁时清理注册表（独立笔记窗口 label 均以 `note-` 为前缀）
+    .on_window_event(|window, event| {
+      let state = window.app_handle().state::<AppState>();
+      if matches!(event, tauri::WindowEvent::Destroyed) {
+        state.windows.on_window_destroyed(window.label());
+      } else {
+        state.windows.handle_window_event(window, event);
+      }
+    })
     .invoke_handler(commands::invoke_handler())
     .run(tauri::generate_context!())
     .expect("error while running tauri application");
@@ -19,6 +29,7 @@ pub fn run() {
 
 mod commands;
 mod db;
+mod window_state;
 
 use commands::state::AppState;
 use tauri::Manager;
@@ -53,6 +64,15 @@ fn init_state(app: &tauri::App) -> tauri::Result<()> {
   let notebooks = db::notebook::NotebookRepo::open(dir.join("notebooks.json"));
   let config = db::config::ConfigManager::open(dir.join("config.json"));
 
-  app.manage(AppState { notes, notebooks, config });
+  // 窗口注册表：注册主窗口（label="main"），主窗由 tauri.conf.json 的 windows 创建
+  let windows = window_state::WindowState::default();
+  windows.register_main("main");
+
+  app.manage(AppState {
+    notes,
+    notebooks,
+    config,
+    windows: std::sync::Arc::new(windows),
+  });
   Ok(())
 }
