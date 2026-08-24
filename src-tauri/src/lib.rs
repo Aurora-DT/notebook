@@ -1,6 +1,16 @@
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+      // 单实例锁：二次启动时唤起主窗口（对应 Electron requestSingleInstanceLock + second-instance）
+      if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+      }
+    }))
+    .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+    .plugin(tauri_plugin_dialog::init())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -10,6 +20,10 @@ pub fn run() {
         )?;
       }
       init_state(app)?;
+      // P5：系统托盘 + 全局快捷键
+      let handle = app.handle().clone();
+      let _ = system::setup_tray(&handle);
+      let _ = system::register_global_shortcuts(&handle);
       // P4：启动时按配置同步悬浮旗子（showQuickNote）。
       // 注意：sync_banner 是 async 函数，必须 .await，否则 future 被丢弃、启动时根本不创建 banner。
       {
@@ -39,6 +53,7 @@ pub fn run() {
 mod banner;
 mod commands;
 mod db;
+mod system;
 mod window_state;
 
 use commands::state::AppState;

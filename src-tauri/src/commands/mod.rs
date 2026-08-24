@@ -1,6 +1,7 @@
 //! IPC 命令注册：note / notebook / config 三组（P1 数据层）。
 
 pub mod config;
+pub mod image;
 pub mod note;
 pub mod notebook;
 pub mod state;
@@ -42,5 +43,6 @@ pub fn invoke_handler() -> impl Fn(
         banner::banner_drag_end,
         banner::banner_move,
         banner::banner_click,
+        image::image_pick,
     ]
 }
