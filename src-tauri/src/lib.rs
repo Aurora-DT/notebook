@@ -10,6 +10,14 @@ pub fn run() {
         )?;
       }
       init_state(app)?;
+      // P4：启动时按配置同步悬浮旗子（showQuickNote）
+      {
+        let handle = app.handle().clone();
+        tauri::async_runtime::spawn(async move {
+          let cfg = handle.state::<AppState>().config.get_config().await;
+          let _ = banner::sync_banner(&handle, &cfg);
+        });
+      }
       Ok(())
     })
     // 把窗口事件路由到窗口注册表：原生改动（双击标题栏、贴靠）导致的最大化/还原态翻转推送 `win:maximize-state`；
@@ -27,6 +35,7 @@ pub fn run() {
     .expect("error while running tauri application");
 }
 
+mod banner;
 mod commands;
 mod db;
 mod window_state;

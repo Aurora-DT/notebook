@@ -19,6 +19,8 @@ pub async fn config_set(
 ) -> Result<AppConfig, String> {
     let cfg = state.config.set_config(patch).await;
     let _ = app.emit(EVT_CONFIG, cfg.clone());
+    // 速记入口（悬浮旗子）开关即时生效
+    let _ = crate::banner::sync_banner(&app, &cfg).await;
     Ok(cfg)
 }
 
@@ -31,6 +33,8 @@ pub async fn config_set_debounced(
 ) -> Result<AppConfig, String> {
     let cfg = state.config.set_config_debounced(patch).await;
     let _ = app.emit(EVT_CONFIG, cfg.clone());
+    // 速记入口（悬浮旗子）开关即时生效
+    let _ = crate::banner::sync_banner(&app, &cfg).await;
     Ok(cfg)
 }
 

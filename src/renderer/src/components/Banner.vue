@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import { ipc } from '../services/ipc'
 
 const hovering = ref(false)
 const dragging = ref(false)
-let unsubHover: (() => void) | null = null
 
 /** 拖动阈值：超过此像素才判定为拖动，避免点击产生抖动 */
 const DRAG_THRESHOLD = 3
@@ -12,11 +11,27 @@ let pending = false
 let wasDrag = false
 let startScreenX = 0
 let startScreenY = 0
+/** 上一次 mousemove 的屏幕 Y，用于计算增量位移 */
+let lastScreenY = 0
 
 /** 点击：速记 —— 新建一条笔记并打开独立窗口（置顶与否由配置决定） */
 function handleClick(): void {
   if (wasDrag) return
   ipc.banner.click()
+}
+
+/** 鼠标进入窗口：展开 */
+function handleMouseEnter(): void {
+  if (dragging.value) return
+  hovering.value = true
+  ipc.banner.expand()
+}
+
+/** 鼠标离开窗口：收起（拖动期间交由 dragEnd 处理，避免与拖动打架） */
+function handleMouseLeave(): void {
+  if (dragging.value) return
+  hovering.value = false
+  ipc.banner.collapse()
 }
 
 function handleMouseDown(e: MouseEvent): void {
@@ -25,6 +40,7 @@ function handleMouseDown(e: MouseEvent): void {
   wasDrag = false
   startScreenX = e.screenX
   startScreenY = e.screenY
+  lastScreenY = e.screenY
   window.addEventListener('mousemove', handleMouseMove)
   window.addEventListener('mouseup', handleMouseUp)
 }
@@ -37,7 +53,17 @@ function handleMouseMove(e: MouseEvent): void {
     pending = false
     wasDrag = true
     dragging.value = true
+    lastScreenY = e.screenY
     ipc.banner.dragStart()
+    return
+  }
+  // 拖动中：按增量位移让窗口 Y 跟随鼠标（X 由 Rust 锁定在展开位）
+  if (dragging.value) {
+    const dy = e.screenY - lastScreenY
+    if (dy !== 0) {
+      lastScreenY = e.screenY
+      ipc.banner.move(dy)
+    }
   }
 }
 
@@ -54,19 +80,6 @@ function handleMouseUp(): void {
     wasDrag = false
   }, 0)
 }
-
-onMounted(() => {
-  // 监听主进程推送的 hover 状态（基于鼠标真实位置判定，可靠）
-  unsubHover = ipc.banner.onHoverState((state) => {
-    hovering.value = state
-  })
-})
-
-onBeforeUnmount(() => {
-  unsubHover?.()
-  window.removeEventListener('mousemove', handleMouseMove)
-  window.removeEventListener('mouseup', handleMouseUp)
-})
 </script>
 
 <template>
@@ -75,6 +88,8 @@ onBeforeUnmount(() => {
     :class="{ 'is-dragging': dragging }"
     @click="handleClick"
     @mousedown="handleMouseDown"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
   >
     <!-- 便签纸：略微倾斜，带折角与横线纹理 -->
     <svg

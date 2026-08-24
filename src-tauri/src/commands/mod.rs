@@ -6,6 +6,8 @@ pub mod notebook;
 pub mod state;
 pub mod win;
 
+use crate::banner;
+
 /// 在 `tauri::Builder` 上注册全部命令。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn invoke_handler() -> impl Fn(
@@ -34,5 +36,11 @@ pub fn invoke_handler() -> impl Fn(
         win::win_toggle_sidebar,
         win::win_open_note,
         win::win_close_note,
+        banner::banner_expand,
+        banner::banner_collapse,
+        banner::banner_drag_start,
+        banner::banner_drag_end,
+        banner::banner_move,
+        banner::banner_click,
     ]
 }

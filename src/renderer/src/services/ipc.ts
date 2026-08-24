@@ -62,9 +62,11 @@ export const ipc = {
     pick: () => invoke<PickedImage | null>('image_pick')
   },
   banner: {
-    onHoverState: (cb: (hovering: boolean) => void) => onEvent<boolean>('banner:hover-state', cb),
+    expand: () => invoke<boolean>('banner_expand'),
+    collapse: () => invoke<boolean>('banner_collapse'),
     dragStart: () => invoke<boolean>('banner_drag_start'),
     dragEnd: () => invoke<boolean>('banner_drag_end'),
+    move: (deltaY: number) => invoke<boolean>('banner_move', { deltaY }),
     click: () => invoke<boolean>('banner_click')
   }
 }
