@@ -10,12 +10,13 @@ pub fn run() {
         )?;
       }
       init_state(app)?;
-      // P4：启动时按配置同步悬浮旗子（showQuickNote）
+      // P4：启动时按配置同步悬浮旗子（showQuickNote）。
+      // 注意：sync_banner 是 async 函数，必须 .await，否则 future 被丢弃、启动时根本不创建 banner。
       {
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
           let cfg = handle.state::<AppState>().config.get_config().await;
-          let _ = banner::sync_banner(&handle, &cfg);
+          let _ = banner::sync_banner(&handle, &cfg).await;
         });
       }
       Ok(())
