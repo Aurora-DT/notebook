@@ -6,9 +6,11 @@
   "license": "MIT",
   "main": "out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "preview": "electron-vite preview",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "vite:dev": "vite",
+    "vite:build": "vite build",
+    "preview": "vite preview",
     "package": "electron-vite build && electron-builder",
     "package:win": "electron-vite build && electron-builder --win",
     "lint": "eslint .",
@@ -21,6 +23,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.11.1",
     "@tiptap/extension-bubble-menu": "^2.27.2",
     "@tiptap/extension-bullet-list": "^2.27.2",
     "@tiptap/extension-list-item": "^2.27.2",
@@ -37,6 +40,7 @@
     "vue": "^3.5.12"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.11.4",
     "@types/node": "^22.7.5",
     "@vitejs/plugin-vue": "^5.1.4",
     "@vitest/coverage-v8": "^4.1.11",
