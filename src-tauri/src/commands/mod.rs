@@ -4,6 +4,7 @@ pub mod config;
 pub mod note;
 pub mod notebook;
 pub mod state;
+pub mod win;
 
 /// 在 `tauri::Builder` 上注册全部命令。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -25,5 +26,11 @@ pub fn invoke_handler() -> impl Fn(
         config::config_set,
         config::config_set_debounced,
         config::app_flush,
+        win::win_toggle_top,
+        win::win_set_top,
+        win::win_minimize,
+        win::win_toggle_maximize,
+        win::win_close,
+        win::win_toggle_sidebar,
     ]
 }

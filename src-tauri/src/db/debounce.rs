@@ -3,22 +3,34 @@
 //! 连续空闲 `delay` 后才真正执行 `flush`。
 
 use std::future::Future;
-use std::sync::Mutex;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
-use std::sync::Arc;
 use tokio::sync::Notify;
-use tokio::task::JoinHandle;
+
+/// 把后台任务派发到恰当的 tokio 运行时：
+/// - 当前线程在 tokio 运行时内（单测 test_rt 的 current_thread、Tauri 命令线程）→ `tokio::spawn`；
+/// - 主线程 setup 等无运行时上下文处 → 回退 Tauri 全局 async runtime（`tauri::async_runtime::spawn`）。
+pub fn spawn_background<F>(fut: F)
+where
+    F: Future<Output = ()> + Send + 'static,
+{
+    if tokio::runtime::Handle::try_current().is_ok() {
+        tokio::spawn(fut);
+    } else {
+        tauri::async_runtime::spawn(fut);
+    }
+}
 
 pub struct DebouncedWriter {
     delay: Duration,
     notify: Arc<Notify>,
-    handle: Mutex<Option<JoinHandle<()>>>,
+    started: AtomicBool,
 }
 
 impl DebouncedWriter {
     pub fn new(delay: Duration) -> Self {
-        Self { delay, notify: Arc::new(Notify::new()), handle: Mutex::new(None) }
+        Self { delay, notify: Arc::new(Notify::new()), started: AtomicBool::new(false) }
     }
 
     /// 启动后台防抖循环（仅首次生效）。`flush` 在静默期结束后被调用一次。
@@ -27,20 +39,17 @@ impl DebouncedWriter {
         F: Fn() -> Fut + Send + Sync + 'static,
         Fut: Future<Output = ()> + Send + 'static,
     {
-        {
-            let mut guard = self.handle.lock().unwrap();
-            if guard.is_some() {
-                return;
-            }
-            let notify = self.notify.clone();
-            let delay = self.delay;
-            *guard = Some(tokio::spawn(async move {
-                loop {
-                    wait_quiet(&notify, delay).await;
-                    flush().await;
-                }
-            }));
+        if self.started.swap(true, Ordering::SeqCst) {
+            return;
         }
+        let notify = self.notify.clone();
+        let delay = self.delay;
+        spawn_background(async move {
+            loop {
+                wait_quiet(&notify, delay).await;
+                flush().await;
+            }
+        });
     }
 
     /// 登记一次触发：重置防抖倒计时，静默期结束后 flush。

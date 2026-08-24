@@ -47,7 +47,7 @@ impl ConfigManager {
         });
         {
             let me = mgr.clone();
-            tokio::spawn(async move { me.writer_loop().await });
+            debounce::spawn_background(async move { me.writer_loop().await });
         }
         mgr
     }

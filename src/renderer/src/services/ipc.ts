@@ -1,113 +1,72 @@
 /**
  * 渲染进程侧 IPC 调用封装
- * - 统一通过 window.notepad 暴露的 API
+ * - 统一通过 @tauri-apps/api 的 invoke + 事件监听（Tauri 后端 #[tauri::command]）
+ * - 函数签名/返回类型与 Electron 版逐字保留，store/组件零改动
  */
+import { invoke } from '@tauri-apps/api/core'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import type { Note, Notebook, AppConfig, NoteChangePayload, NotebookChangePayload, PickedImage } from '@shared/types'
 
-type NotepadApi = {
-  note: {
-    list: (notebookId?: string) => Promise<Note[]>
-    get: (id: string) => Promise<Note | null>
-    create: (partial?: Partial<Note>) => Promise<Note>
-    update: (id: string, patch: Partial<Note>) => Promise<Note | null>
-    delete: (id: string) => Promise<boolean>
-    onBroadcast: (cb: (payload: NoteChangePayload) => void) => () => void
-  }
-  notebook: {
-    list: () => Promise<Notebook[]>
-    get: (id: string) => Promise<Notebook | null>
-    create: (partial?: Partial<Notebook>) => Promise<Notebook>
-    update: (id: string, patch: Partial<Notebook>) => Promise<Notebook | null>
-    delete: (id: string) => Promise<boolean>
-    onBroadcast: (cb: (payload: NotebookChangePayload) => void) => () => void
-  }
-  config: {
-    get: () => Promise<AppConfig>
-    set: (patch: Partial<AppConfig>) => Promise<AppConfig>
-    setDebounced: (patch: Partial<AppConfig>) => Promise<AppConfig>
-    onBroadcast: (cb: (config: AppConfig) => void) => () => void
-  }
-  win: {
-    toggleTop: () => Promise<boolean>
-    setTop: (value: boolean) => Promise<boolean>
-    minimize: () => Promise<boolean>
-    toggleMaximize: () => Promise<boolean>
-    close: () => Promise<boolean>
-    onMaximizeState: (cb: (maximized: boolean) => void) => () => void
-    toggleSidebar: () => Promise<boolean>
-    openNoteWindow: (noteId: string) => Promise<boolean>
-    closeNoteWindow: (noteId: string) => Promise<boolean>
-    onFocusSearch: (cb: () => void) => () => void
-    onConfirmClose: (cb: () => void) => () => void
-    proceedClose: () => void
-  }
-  app: {
-    flush: () => Promise<boolean>
-  }
-  image: {
-    pick: () => Promise<PickedImage | null>
-  }
-  banner: {
-    onHoverState: (cb: (hovering: boolean) => void) => () => void
-    dragStart: () => void
-    dragEnd: () => void
-    click: () => Promise<boolean>
-  }
-}
-
-function getApi(): NotepadApi {
-  const api = (window as any).notepad
-  if (!api) throw new Error('window.notepad not exposed (preload 未加载)')
-  return api as NotepadApi
+/**
+ * 把 tauri 的异步 listen 封装为「同步拿到解绑函数」。
+ * tauri 的 listen() 返回 Promise<UnlistenFn>，但原 Electron 版 onBroadcast/onX
+ * 立即返回 () => void（调用方同步记录解绑），此处用闭包延后取值保持签名逐字不变。
+ */
+function onEvent<T>(event: string, cb: (payload: T) => void): () => void {
+  let unlisten: UnlistenFn | null = null
+  listen<T>(event, (e) => cb(e.payload)).then((fn) => {
+    unlisten = fn
+  })
+  return () => unlisten?.()
 }
 
 export const ipc = {
   note: {
-    list: (notebookId?: string) => getApi().note.list(notebookId),
-    get: (id: string) => getApi().note.get(id),
-    create: (p?: Partial<Note>) => getApi().note.create(p),
-    update: (id: string, patch: Partial<Note>) => getApi().note.update(id, patch),
-    delete: (id: string) => getApi().note.delete(id),
-    onBroadcast: (cb: (p: NoteChangePayload) => void) => getApi().note.onBroadcast(cb)
+    list: (notebookId?: string) => invoke<Note[]>('note_list', { notebookId }),
+    get: (id: string) => invoke<Note | null>('note_get', { id }),
+    create: (p?: Partial<Note>) => invoke<Note>('note_create', { partial: p }),
+    update: (id: string, patch: Partial<Note>) => invoke<Note | null>('note_update', { id, patch }),
+    delete: (id: string) => invoke<boolean>('note_delete', { id }),
+    onBroadcast: (cb: (p: NoteChangePayload) => void) => onEvent<NoteChangePayload>('note:broadcast', cb)
   },
   notebook: {
-    list: () => getApi().notebook.list(),
-    get: (id: string) => getApi().notebook.get(id),
-    create: (p?: Partial<Notebook>) => getApi().notebook.create(p),
-    update: (id: string, patch: Partial<Notebook>) => getApi().notebook.update(id, patch),
-    delete: (id: string) => getApi().notebook.delete(id),
-    onBroadcast: (cb: (p: NotebookChangePayload) => void) => getApi().notebook.onBroadcast(cb)
+    list: () => invoke<Notebook[]>('notebook_list'),
+    get: (id: string) => invoke<Notebook | null>('notebook_get', { id }),
+    create: (p?: Partial<Notebook>) => invoke<Notebook>('notebook_create', { partial: p }),
+    update: (id: string, patch: Partial<Notebook>) => invoke<Notebook | null>('notebook_update', { id, patch }),
+    delete: (id: string) => invoke<boolean>('notebook_delete', { id }),
+    onBroadcast: (cb: (p: NotebookChangePayload) => void) => onEvent<NotebookChangePayload>('notebook:broadcast', cb)
   },
   config: {
-    get: () => getApi().config.get(),
-    set: (patch: Partial<AppConfig>) => getApi().config.set(patch),
-    setDebounced: (patch: Partial<AppConfig>) => getApi().config.setDebounced(patch),
-    onBroadcast: (cb: (config: AppConfig) => void) => getApi().config.onBroadcast(cb)
+    get: () => invoke<AppConfig>('config_get'),
+    set: (patch: Partial<AppConfig>) => invoke<AppConfig>('config_set', { patch }),
+    setDebounced: (patch: Partial<AppConfig>) => invoke<AppConfig>('config_set_debounced', { patch }),
+    onBroadcast: (cb: (config: AppConfig) => void) => onEvent<AppConfig>('config:broadcast', cb)
   },
   win: {
-    toggleTop: () => getApi().win.toggleTop(),
-    setTop: (v: boolean) => getApi().win.setTop(v),
-    minimize: () => getApi().win.minimize(),
-    toggleMaximize: () => getApi().win.toggleMaximize(),
-    close: () => getApi().win.close(),
-    onMaximizeState: (cb: (maximized: boolean) => void) => getApi().win.onMaximizeState(cb),
-    toggleSidebar: () => getApi().win.toggleSidebar(),
-    openNoteWindow: (id: string) => getApi().win.openNoteWindow(id),
-    closeNoteWindow: (id: string) => getApi().win.closeNoteWindow(id),
-    onFocusSearch: (cb: () => void) => getApi().win.onFocusSearch(cb),
-    onConfirmClose: (cb: () => void) => getApi().win.onConfirmClose(cb),
-    proceedClose: () => getApi().win.proceedClose()
+    toggleTop: () => invoke<boolean>('win_toggle_top'),
+    setTop: (value: boolean) => invoke<boolean>('win_set_top', { value }),
+    minimize: () => invoke<boolean>('win_minimize'),
+    toggleMaximize: () => invoke<boolean>('win_toggle_maximize'),
+    close: () => invoke<boolean>('win_close'),
+    onMaximizeState: (cb: (maximized: boolean) => void) => onEvent<boolean>('win:maximize-state', cb),
+    toggleSidebar: () => invoke<boolean>('win_toggle_sidebar'),
+    openNoteWindow: (noteId: string) => invoke<boolean>('win_open_note', { noteId }),
+    closeNoteWindow: (noteId: string) => invoke<boolean>('win_close_note', { noteId }),
+    onFocusSearch: (cb: () => void) => onEvent('win:focus-search', () => cb()),
+    onConfirmClose: (cb: () => void) => onEvent('win:confirm-close', () => cb()),
+    proceedClose: () => invoke<boolean>('win_proceed_close')
   },
   app: {
-    flush: () => getApi().app.flush()
+    flush: () => invoke<boolean>('app_flush')
   },
   image: {
-    pick: () => getApi().image.pick()
+    pick: () => invoke<PickedImage | null>('image_pick')
   },
   banner: {
-    onHoverState: (cb: (hovering: boolean) => void) => getApi().banner.onHoverState(cb),
-    dragStart: () => getApi().banner.dragStart(),
-    dragEnd: () => getApi().banner.dragEnd(),
-    click: () => getApi().banner.click()
+    onHoverState: (cb: (hovering: boolean) => void) => onEvent<boolean>('banner:hover-state', cb),
+    dragStart: () => invoke<boolean>('banner_drag_start'),
+    dragEnd: () => invoke<boolean>('banner_drag_end'),
+    click: () => invoke<boolean>('banner_click')
   }
 }
