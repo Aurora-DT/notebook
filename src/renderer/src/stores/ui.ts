@@ -177,9 +177,12 @@ export const useUiStore = defineStore('ui', () => {
     autoSaveDelay.value = cfg.autoSaveDelay
     showQuickNote.value = cfg.showQuickNote
     quickNotePinned.value = cfg.quickNotePinned
+    const prevLayout = sidebarLayout.value
     sidebarLayout.value = cfg.sidebarLayout ?? 'views'
-    // 切换布局时回到双视图的笔记本层
-    if (cfg.sidebarLayout === 'views') sidebarSection.value = 'notebooks'
+    // 仅在布局真正切换时回到双视图的笔记本层，避免宽度等配置广播重置当前层级
+    if (sidebarLayout.value !== prevLayout && sidebarLayout.value === 'views') {
+      sidebarSection.value = 'notebooks'
+    }
     applyTheme()
   }
 

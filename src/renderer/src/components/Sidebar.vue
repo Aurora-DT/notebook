@@ -99,7 +99,7 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
             name="chevron-left"
             :size="13"
           />
-          <span class="back-label">笔记本</span>
+          <span class="back-label">切换到笔记本</span>
         </button>
       </template>
       <template v-else>
@@ -293,13 +293,25 @@ async function onDirSelect(order: 'asc' | 'desc'): Promise<void> {
 }
 .collapse {
   flex-shrink: 0;
+  /* 笔记本层顶部无其他元素时，收缩按钮靠右，与其他视图保持一致 */
+  margin-left: auto;
 }
-/* 双视图·笔记层的「返回笔记本」按钮：占满剩余并左对齐 */
+.sidebar.collapsed .collapse {
+  margin-left: 0;
+}
+/* 双视图·笔记层的「切换到笔记本」按钮：占满剩余并左对齐，带边框的可见按钮 */
 .back {
   flex: 1;
   min-width: 0;
   justify-content: flex-start;
   gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+}
+.back:hover {
+  background: var(--bg-hover);
+  color: var(--text);
 }
 .back-label {
   font-size: var(--fs-small);

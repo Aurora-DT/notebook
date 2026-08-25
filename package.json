@@ -53,5 +53,9 @@
     "vitest": "^4.1.11",
     "vue-tsc": "^2.1.6"
   },
-  "allowScripts": {}
+  "allowScripts": {
+    "electron": true,
+    "esbuild": true,
+    "vue-demi": true
+  }
 }
