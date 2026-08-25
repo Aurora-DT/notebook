@@ -162,6 +162,7 @@ pub struct AppConfig {
     pub auto_save: bool,
     // ---- window ----
     pub always_on_top: bool,
+    pub close_action: String,
     pub window_bounds: Option<WindowBounds>,
     // ---- quickNote ----
     pub show_quick_note: bool,
@@ -182,6 +183,7 @@ const FONT_FAMILY: [&str; 4] = ["mono", "system", "sans", "serif"];
 const NOTE_SORT_FIELD: [&str; 3] = ["updatedAt", "createdAt", "title"];
 const NOTE_SORT_ORDER: [&str; 2] = ["asc", "desc"];
 const SIDEBAR_LAYOUT: [&str; 2] = ["tree", "views"];
+const CLOSE_ACTION: [&str; 2] = ["quit", "tray"];
 
 impl Default for AppConfig {
     fn default() -> Self {
@@ -199,6 +201,7 @@ impl Default for AppConfig {
             auto_title: true,
             auto_save: true,
             always_on_top: false,
+            close_action: "quit".into(),
             window_bounds: None,
             show_quick_note: true,
             quick_note_pinned: true,
@@ -227,6 +230,7 @@ impl AppConfig {
         enum_keep(&mut self.note_sort_field, &NOTE_SORT_FIELD, "updatedAt");
         enum_keep(&mut self.note_sort_order, &NOTE_SORT_ORDER, "desc");
         enum_keep(&mut self.sidebar_layout, &SIDEBAR_LAYOUT, "views");
+        enum_keep(&mut self.close_action, &CLOSE_ACTION, "quit");
     }
 }
 

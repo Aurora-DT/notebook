@@ -15,6 +15,8 @@ const SIDEBAR_MAX = configSchema.sidebar.sidebarWidth.max ?? 360
 
 export const useUiStore = defineStore('ui', () => {
   const alwaysOnTop = ref(false)
+  /** 关闭主窗口时的行为：quit 完全退出 / tray 最小化到托盘 */
+  const closeAction = ref<NonNullable<AppConfig['closeAction']>>('quit')
   const sidebarWidth = ref(220)
   const sidebarCollapsed = ref(false)
   const theme = ref<NonNullable<AppConfig['theme']>>('system')
@@ -160,6 +162,7 @@ export const useUiStore = defineStore('ui', () => {
    */
   function syncConfig(cfg: AppConfig): void {
     alwaysOnTop.value = cfg.alwaysOnTop
+    closeAction.value = cfg.closeAction ?? 'quit'
     sidebarWidth.value = cfg.sidebarWidth
     sidebarCollapsed.value = cfg.sidebarCollapsed
     theme.value = cfg.theme
@@ -209,6 +212,7 @@ export const useUiStore = defineStore('ui', () => {
     if ('palette' in patch) palette.value = patch.palette!
     if ('cornerStyle' in patch) cornerStyle.value = patch.cornerStyle!
     if ('alwaysOnTop' in patch) alwaysOnTop.value = patch.alwaysOnTop!
+    if ('closeAction' in patch) closeAction.value = patch.closeAction ?? 'quit'
     if ('sidebarWidth' in patch) sidebarWidth.value = patch.sidebarWidth!
     if ('sidebarCollapsed' in patch) sidebarCollapsed.value = patch.sidebarCollapsed!
     if ('noteSortField' in patch) noteSortField.value = patch.noteSortField!
@@ -304,6 +308,7 @@ export const useUiStore = defineStore('ui', () => {
 
   return {
     alwaysOnTop,
+    closeAction,
     sidebarWidth,
     sidebarCollapsed,
     theme,

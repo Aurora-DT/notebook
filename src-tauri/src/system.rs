@@ -34,7 +34,13 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         ],
     )?;
 
+    let icon = app
+        .default_window_icon()
+        .cloned()
+        .ok_or(tauri::Error::WindowNotFound)?;
+
     let _tray = TrayIconBuilder::with_id(TRAY_ID)
+        .icon(icon)
         .tooltip("桌面记事本")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -49,10 +55,12 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             _ => {}
         })
         .on_tray_icon_event(move |tray, event| {
-            // 左键单击切换主窗显隐
+            // 左键单击：始终显示并聚焦主窗口（幂等）。
+            // 注意不能用 toggle_main_window：Windows 上单次点击可能触发多次 Click 事件，
+            // 会导致「出现又立刻消失」的翻转闪屏。
             if let tauri::tray::TrayIconEvent::Click { .. } = event {
                 let app = tray.app_handle();
-                toggle_main_window(app);
+                show_main(app);
             }
         })
         .build(app)?;

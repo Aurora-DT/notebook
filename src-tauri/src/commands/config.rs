@@ -44,3 +44,11 @@ pub async fn app_flush(state: State<'_, AppState>) -> Result<bool, String> {
     state.notes.flush().await;
     Ok(true)
 }
+
+/// 完全退出整个应用（closeAction=quit 时点击主窗口关闭按钮）。
+/// 不能只销毁主窗口，否则悬浮旗子/托盘会让进程驻留且 main 句柄失效。
+#[tauri::command]
+pub fn app_exit(app: AppHandle) -> Result<bool, String> {
+    app.exit(0);
+    Ok(true)
+}

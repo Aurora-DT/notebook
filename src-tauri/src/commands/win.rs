@@ -3,6 +3,7 @@
 
 use super::state::AppState;
 use serde_json::json;
+use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Emitter, State, Window};
 
 /// 最大化状态变更事件（主进程 → 渲染进程，boolean = 是否最大化）
@@ -45,8 +46,29 @@ pub fn win_toggle_maximize(window: Window) -> Result<bool, String> {
     Ok(next)
 }
 
+/// 主窗口点击关闭（自绘标题栏 X / 系统菜单）：
+/// 按 config.closeAction 决定——`tray` 隐藏到托盘，`quit` 先落盘再彻底退出。
+/// 独立笔记窗口则放行 `window.close()`（渲染层 onCloseRequested 处理未保存确认）。
+/// 全部在 Rust 侧决策，避免依赖渲染层 close-requested 往返（更稳定）。
 #[tauri::command]
-pub fn win_close(window: Window) -> Result<bool, String> {
+pub async fn win_close(
+    app: AppHandle,
+    window: Window,
+    state: State<'_, AppState>,
+) -> Result<bool, String> {
+    if window.label() == "main" {
+        let cfg = state.config.get_config().await;
+        if cfg.close_action == "tray" {
+            window.hide().map_err(|e| e.to_string())?;
+        } else {
+            // quit：先落盘笔记缓存，再彻底退出整个应用（含托盘/悬浮旗子）
+            state.notes.flush().await;
+            state.exiting_main.store(true, Ordering::Relaxed);
+            app.exit(0);
+        }
+        return Ok(true);
+    }
+    // 独立笔记窗口：正常关闭（渲染层负责未保存确认）
     window.close().map_err(|e| e.to_string())?;
     Ok(true)
 }

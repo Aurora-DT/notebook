@@ -39,6 +39,34 @@ pub fn run() {
     // 窗口销毁时清理注册表（独立笔记窗口 label 均以 `note-` 为前缀）
     .on_window_event(|window, event| {
       let state = window.app_handle().state::<AppState>();
+      // 主窗口的关闭请求（Alt+F4 / 系统菜单关闭，不含自绘 X——X 走 win_close 命令）：
+      // 按 config.closeAction 决定收起托盘或完全退出。异步读配置，先 prevent_close 再决策。
+      if window.label() == "main" && matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+          // 已在完全退出流程（win_close quit 已置位）：放行原生关闭，避免递归
+          if state.exiting_main.load(std::sync::atomic::Ordering::Relaxed) {
+            return;
+          }
+          // 先阻止默认关闭，再异步按配置决定收起托盘或完全退出
+          api.prevent_close();
+          let app = window.app_handle().clone();
+          let win = window.clone();
+          let config = state.config.clone();
+          let notes = state.notes.clone();
+          let exiting = state.exiting_main.clone();
+          tauri::async_runtime::spawn(async move {
+            let cfg = config.get_config().await;
+            if cfg.close_action == "tray" {
+              let _ = win.hide();
+            } else {
+              notes.flush().await;
+              exiting.store(true, std::sync::atomic::Ordering::Relaxed);
+              app.exit(0);
+            }
+          });
+          return;
+        }
+      }
       if matches!(event, tauri::WindowEvent::Destroyed) {
         state.windows.on_window_destroyed(window.label());
       } else {
@@ -98,6 +126,7 @@ fn init_state(app: &tauri::App) -> tauri::Result<()> {
     notebooks,
     config,
     windows: std::sync::Arc::new(windows),
+    exiting_main: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
   });
   Ok(())
 }

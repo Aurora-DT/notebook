@@ -29,6 +29,7 @@ pub fn invoke_handler() -> impl Fn(
         config::config_set,
         config::config_set_debounced,
         config::app_flush,
+        config::app_exit,
         win::win_toggle_top,
         win::win_set_top,
         win::win_minimize,

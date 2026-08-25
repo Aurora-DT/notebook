@@ -56,7 +56,8 @@ export const ipc = {
     onFocusSearch: (cb: () => void) => onEvent('win:focus-search', () => cb())
   },
   app: {
-    flush: () => invoke<boolean>('app_flush')
+    flush: () => invoke<boolean>('app_flush'),
+    exit: () => invoke<boolean>('app_exit')
   },
   image: {
     pick: () => invoke<PickedImage | null>('image_pick')

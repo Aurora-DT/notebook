@@ -136,6 +136,14 @@ export const configSchema = {
       mainOnly: true,
       label: '窗口置顶'
     },
+    closeAction: {
+      type: 'enum',
+      options: ['quit', 'tray'] as const,
+      default: 'quit',
+      label: '关闭主窗口时',
+      optionLabels: { quit: '完全退出', tray: '最小化到托盘' },
+      description: '点击主窗口关闭按钮时的行为：完全退出应用，或最小化到系统托盘'
+    },
     windowBounds: {
       type: 'bounds',
       default: undefined,

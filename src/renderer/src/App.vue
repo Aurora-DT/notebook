@@ -43,15 +43,20 @@ let unsubFocusSearch: (() => void) | null = null
 let unsubConfig: (() => void) | null = null
 
 /**
- * 关闭前确认（Tauri 渲染层全权处理，原 CONFIRM_CLOSE/PROCEED_CLOSE 主进程往返已删）。
- * 有未保存内容时拦截关闭 → 弹窗询问 → 保存后 destroy 强制关闭；无未保存则放行默认关闭。
+ * 关闭前确认（仅独立笔记窗口走渲染层；主窗口的关闭由 Rust 统一决策）：
+ * - 主窗口 X / Alt+F4：Rust 侧按 config.closeAction 决定「最小化到托盘」或「完全退出」
+ *   （见 commands/win.rs win_close 与 lib.rs on_window_event）
+ * - 独立笔记窗口：有未保存时拦截 → 询问 → 保存 → destroy 关窗，不影响进程
  */
 async function handleCloseRequested(event: { preventDefault: () => void }): Promise<void> {
-  if (notes.saveStatus !== 'unsaved') return // 无未保存修改，放行
-  event.preventDefault() // 拦截本次关闭
+  // 主窗口由 Rust 处理，渲染层不干预
+  if (!isNoteWindow.value) return
+  const unsaved = notes.saveStatus === 'unsaved'
+  if (!unsaved) return // 无未保存，放行默认关闭（仅关该窗口）
+  event.preventDefault()
   const ok = await ui.confirm(
     '未保存提示',
-    '当前笔记有未保存的修改，是否保存后退出？',
+    '当前笔记有未保存的修改，是否保存后再关闭？',
     false
   )
   if (!ok) return // 用户取消，保持窗口
@@ -62,7 +67,7 @@ async function handleCloseRequested(event: { preventDefault: () => void }): Prom
     await notes.saveContent(id, ed.getHTML())
   }
   await notes.forceSave()
-  await getCurrentWindow().destroy() // 已保存完毕，强制关闭窗口（不再触发关闭确认）
+  await getCurrentWindow().destroy() // 已保存完毕，关闭独立笔记窗口
 }
 
 onMounted(async () => {

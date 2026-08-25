@@ -42,6 +42,7 @@ const valueMap = computed<Record<string, unknown>>(() => ({
   palette: ui.palette,
   cornerStyle: ui.cornerStyle,
   alwaysOnTop: ui.alwaysOnTop,
+  closeAction: ui.closeAction,
   sidebarWidth: ui.sidebarWidth,
   sidebarCollapsed: ui.sidebarCollapsed,
   noteSortField: ui.noteSortField,
